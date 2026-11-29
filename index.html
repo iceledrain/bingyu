@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.11.29.15';</script>
+<script>window.BYJ_VER='2026.11.29.16';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -696,6 +696,7 @@ for(const K of['evWipe','memWipe'])if(!s[K]||typeof s[K]!=='object')s[K]={};if(!
   {const A=s.api;
     if(A.profiles.some(isOldExample)){A.profiles=A.profiles.filter(p=>!isOldExample(p));if(!A.profiles.length)A.profiles=[API_BLANK(uid())];if(!A.profiles.some(p=>p.id===A.active))A.active=A.profiles[0].id}
     if(!A.capV){A.capV=1;A.profiles.forEach(p=>{if(/anthropic\.com|generativelanguage/.test(p.base||'')&&(+p.maxTokens||0)<=8192)p.maxTokens=64000;if(/anthropic\.com/.test(p.base||''))p.stream=true})}}
+  s.feed=s.feed.filter(p=>p.author!=='x');s.feed.forEach(p=>{if(Array.isArray(p.replies))p.replies=p.replies.filter(r=>r.author!=='x')});
   s.feed.forEach(p=>(Array.isArray(p.pics)?p.pics:[]).forEach(x=>delete x.dev));s.chars.forEach(c=>{if(c.mood)c.mood=softMood(c.mood);delete c.tide;delete c.tideLog;if(c.rel)for(const k of['theyBlocked','theyDeleted','at'])delete c.rel[k]});delete s.api.side;s.threads.forEach(t=>{delete t.clock;delete t.pc;delete t.pendWhy});s.books.forEach(b=>{delete b.scan;delete b.maxTok;delete b.maxN;(b.entries||[]).forEach(e=>{delete e.noRec;delete e.stopRec;delete e.was;if(e.pos==='after')delete e.pos})});
   s.chars.forEach(c=>{if(c.voice)delete c.voice.off;delete c.postAt;delete c.postNext;delete c.routine;delete c.sched;delete c.sign;delete c.today;delete c.past;delete c.phone;delete c.pphoto});s.masks.forEach(m=>{delete m.handle;delete m.bio;delete m.follow;delete m.fans;delete m.likes});
   s.stickers.groups.forEach(g=>(g.items||[]).forEach(x=>{x.name=stkName(x.name)||x.name}));
@@ -1223,7 +1224,7 @@ function buildCtx(t,o={}){
   if(el.length)tail.push('【最近别处的事】'+(others.length?'（群里的事你都看见了，想提就提，这里只回这里的话）':'')+'\n'+el.join('\n'));
   if(others.length)ctxs.push(mode==='offline'?`【只有两个人】在场的只有${cname}和${me.name}。${others.join('、')}在别处，只在话里提起，${me.name}写了他们来才出场。`:`【这是私聊】只有${cname}和${me.name}两个人，${others.join('、')}看不到这里，聊起他们就是背后说。`);
   {const kn=chars.map(x=>{const o=S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id||y.name===c.name)&&knows(x,c)).map(c=>c.name).slice(0,8);return o.length?`${x.name}认识${o.join('、')}`:''}).filter(Boolean);
-    if(kn.length)ctxs.push(`【认识的人】${kn.join('；')}。关系按人设和世界书，别的人都是生人。`)}
+    if(kn.length)ctxs.push(`【认识的人】${kn.join('；')}。`)}
   {const song=songById(S.music.cur);if(song&&mState.playing&&chars.some(c=>c.id===S.music.with))tail.push(`【一起听】《${song.title}》${song.artist||''}`)}
   if(mode==='call'){const video=o.kind==='video';
     rules.push(video
@@ -1262,7 +1263,6 @@ function buildCtx(t,o={}){
       const mine=cs.filter(k=>k.dir!=='out'),theirs=cs.filter(k=>k.dir==='out');
       if(cs.length)tail.push(`【亲属卡】${mine.length?`你给${me.name}开了（${mine.map(q).join('；')}）。`:''}${theirs.length?`${me.name}给你开了（${theirs.map(q).join('；')}），用时写 [刷亲属卡:东西:金额]。`:''}`)}
     const pend=!group&&[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');
-    if(!group&&boughtRecently(t))tail.push(`【刚买过】刚给${me.name}买过东西，这次换别的法子疼TA。`);
     if(!group){const way=t.msgs.filter(m=>m.from==='me'&&(m.type==='order'||m.type==='parcel')&&m.state!=='done'&&m.eta>Date.now()).slice(-3);
       if(way.length)tail.push(`【还在路上】${me.name}给你买的还没到：${way.map(m=>`${m.content}（大约${gapText(m.eta-Date.now())}后到）`).join('、')}。到了才算收到。`)}
     {const q=!group&&[...t.msgs].reverse().find(m=>m.from==='me'&&m.type==='pay'&&m.state==='new');if(q)tail.push(`【代付】${me.name}想让你替TA付 ¥${q.amt}：${q.content}，写 [代付] 或 [不付]。`)}
@@ -1566,7 +1566,7 @@ async function maybeSummarize(t){
   summing=true;try{await summarize(t,false);toast('已自动总结前情')}catch(e){}finally{summing=false}
 }
 
-function authorOf(a,r){if(a==='x')return{name:r?.nick||'路人',handle:'路人',avatar:''};if(a==='me'){const m=mask();return{name:m.name,handle:m.handle,avatar:m.avatar}}const c=charById(a);return c?{name:dn(c),handle:c.handle||c.name,avatar:c.avatar}:{name:'（已删除）',handle:'deleted',avatar:''}}
+function authorOf(a,r){if(a==='me'){const m=mask();return{name:m.name,handle:m.handle,avatar:m.avatar}}const c=charById(a);return c?{name:dn(c),handle:c.handle||c.name,avatar:c.avatar}:{name:'（已删除）',handle:'deleted',avatar:''}}
 const XI={reply:'<svg viewBox="0 0 24 24"><path d="M4 12a7 7 0 0 1 7-7h2a7 7 0 0 1 0 14H8l-4 3z"/></svg>',rt:'<svg viewBox="0 0 24 24"><path d="M7 7h10l-3-3M17 17H7l3 3M7 7v6M17 17v-6"/></svg>',
   like:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>'};
 const postPics=p=>Array.isArray(p?.pics)?p.pics:[];
@@ -1607,8 +1607,8 @@ async function charPost(c){
   const recent=t?t.msgs.slice(-12).map(m=>(m.from==='me'?me.name:c.name)+'：'+pv(m)).join('\n'):'';
   const before=S.feed.filter(p=>p.author===c.id).slice(-4).map(postDesc);
   const st=statusOf(c),wd=worldFor([c]);
-  const txt=await callAI(sysFor(c,charLore(c,recent)+'你在发微信朋友圈。'+extraFor(c)+(st==='sleep'?'':`，${c.name}${STATUS_TXT[st]}`)+(wd?'\n\n'+wd:'')),[{role:'user',content:(recent?`最近和${me.name}的聊天（只是背景）：\n${recent}\n\n`:'')+(before.length?`你最近发过的朋友圈（别重复）：\n${before.join('\n')}\n\n`:'')+
-    `以${c.name}的身份发一条朋友圈。朋友圈是发给所有好友看的，写${c.name}自己的生活：这会儿在做的、看到的、想到的都行，不用和${me.name}有关。发什么、配不配图你自己定。和${me.name}之间的事只说真发生过的。\n格式：正文直接写，每张照片写 [图片:一句话说照片里拍的是什么]。`}],{max:1024,side:true,temp:1.05});
+  const txt=await callAI(sysFor(c,charLore(c,recent)+'你在发微信朋友圈。'+extraFor(c)+(st==='sleep'?'':`，${c.name}${STATUS_TXT[st]}`)+(wd?'\n\n'+wd:'')),[{role:'user',content:(recent?`最近和${me.name}的聊天（只是背景）：\n${recent}\n\n`:'')+(before.length?`你最近发过的朋友圈：\n${before.join('\n')}\n\n`:'')+
+    `以${c.name}的身份发一条朋友圈。朋友圈是发给所有好友看的，写${c.name}自己的生活：这会儿在做的、看到的、想到的都行，不用和${me.name}有关。发什么、配不配图你自己定。\n格式：正文直接写，每张照片写 [图片:一句话说照片里拍的是什么]。`}],{max:1024,side:true,temp:1.05});
   const pics=[],lines=[];
   for(const l of String(txt).split('\n')){let rest=l;for(const m of l.matchAll(/\[(?:图片|照片|图)[:：]\s*([^\]]+)\]/g)){pics.push({desc:m[1].trim()});rest=rest.replace(m[0],'')}rest=rest.trim();if(rest)lines.push(rest)}
   const text=lines.join('\n').replace(/^["“「]|["”」]$/g,'').trim().slice(0,300);
@@ -1627,15 +1627,10 @@ async function buzzMine(p){const me=mask(),pool=S.chars.filter(visible).sort(()=
   if(!api()?.key)return;
   const who=pool.slice(0,Math.min(pool.length,1+Math.floor(Math.random()*3)));
   for(const c of who){await sleep(2000+Math.random()*6000);if(!S.feed.includes(p))return;await charReply(p,c);ref()}
-  const cs=p.replies.filter(r=>r.author!=='me'&&r.author!=='x');
+  const cs=p.replies.filter(r=>r.author!=='me');
   if(cs.length>=2&&Math.random()<.6){const r=cs[cs.length-1],a=charById(r.author),b=charById(cs[0].author);if(a&&b&&a.id!==b.id&&visible(b)){await sleep(3000+Math.random()*5000);await charReply(p,b,r.text,r.id,a.name);ref()}}
   const c=who[0],t=c&&S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);
-  if(t&&Math.random()<.35&&(t.mode||'online')==='online'){await sleep(8000+Math.random()*25000);if(!busy.has(t.id)&&!call)reply(t,`（你刚在朋友圈刷到${me.name}发的：「${postDesc(p)}」，也在下面评论过了。想就这条私聊TA几句。）`)}}
-async function npcReply(p,nick,mine){const c=charById(p.author),me=mask(c);
-  const thr=(p.replies||[]).slice(-8).map(r=>authorOf(r.author,r).name+'：'+r.text).join('\n');
-  const out=await callAI(c?sysFor(c,charLore(c,postDesc(p))+`现在你替你生活里的「${nick}」说话。`):'你在模拟朋友圈里的熟人。',[{role:'user',content:`${authorOf(p.author,p).name}的朋友圈：「${postDesc(p)}」\n评论区：\n${thr}\n\n${me.name}刚回复了「${nick}」：「${mine.text}」。写「${nick}」回复${me.name}的一句话，25字以内，口语。只输出这句话。`}],{max:512,side:true});
-  let line=String(out).split('\n').map(s=>s.trim()).filter(Boolean)[0]||'';if(line.startsWith(nick))line=line.slice(nick.length).replace(/^\s*[:：]\s*/,'');if(!line)return;
-  p.replies.push({id:uid(),author:'x',nick,text:line.slice(0,80),t:Date.now(),likes:[],to:mine.id});save()}
+  if(t&&(t.mode||'online')==='online'){await sleep(8000+Math.random()*25000);if(!busy.has(t.id)&&!call)reply(t,`（你刚在朋友圈刷到${me.name}发的：「${postDesc(p)}」，也在下面评论过了。想就这条私聊TA几句。）`,null,1)}}
 const fmt=s=>{s=Math.max(0,Math.floor(+s||0));return Math.floor(s/60)+':'+pad(s%60)};
 let pendShare=null;
 function shareSheet(m){const chars=S.chars.filter(visible);
@@ -2486,14 +2481,13 @@ const A={
   delPost(el){confirmTap(el,()=>{S.feed=S.feed.filter(x=>x.id!==el.dataset.id);save();if(cur().v==='post')back();else render(true)})},
   async replyPost(){const v=cur(),p=S.feed.find(x=>x.id===v.id),tx=$('#replyIn').value.trim();if(!tx)return;const rq=v.rq;v.rq=null;
     const mine={id:uid(),author:'me',text:tx,t:Date.now(),likes:[],...(rq?{to:rq.id}:{})};(p.replies||=[]).push(mine);
-    logEvent(p.author==='me'||p.author==='x'?null:p.author,`${mask().name}在${p.author==='me'?'自己':authorOf(p.author,p).name}的朋友圈下${rq?'回复'+rq.name:'评论'}：${tx}`);save();render();
+    logEvent(p.author==='me'?null:p.author,`${mask().name}在${p.author==='me'?'自己':authorOf(p.author,p).name}的朋友圈下${rq?'回复'+rq.name:'评论'}：${tx}`);save();render();
     const tgt=rq?p.replies.find(x=>x.id===rq.id):null;let c=null;
-    if(tgt){if(tgt.author!=='me'&&tgt.author!=='x')c=charById(tgt.author)}
+    if(tgt){if(tgt.author!=='me')c=charById(tgt.author)}
     else if(p.author!=='me')c=charById(p.author);
     else{const pool=S.chars.filter(visible);c=pool[Math.floor(Math.random()*pool.length)]}
     if(c&&!visible(c))c=null;
-    try{if(c){v.wait=dn(c);render(true);try{await charReply(p,c,tx,mine.id)}finally{v.wait=0}if(cur()?.id===p.id)render(true)}
-      if(tgt&&tgt.author==='x'){await npcReply(p,tgt.nick||'路人',mine);if(cur()?.id===p.id)render(true)}}catch(e){toast(e.message,5600);if(cur()?.id===p.id)render(true)}},
+    try{if(c){v.wait=dn(c);render(true);try{await charReply(p,c,tx,mine.id)}finally{v.wait=0}if(cur()?.id===p.id)render(true)}}catch(e){toast(e.message,5600);if(cur()?.id===p.id)render(true)}},
   moreMsgs(){const v=cur();v.more=(v.more||120)+120;const c=$('#content');const h=c.scrollHeight;c.innerHTML=msgsHTML(thread(v.id));c.scrollTop=c.scrollHeight-h;fillPics()},
   plus(){const t=thread(cur().id),dm=t.type==='dm';const it=(a,ic,l,ex='')=>`<button class="pi" data-a="${a}" ${ex}><span class="ic">${ICONS[ic]}</span>${l}</button>`;
     sheet(`<div class="pgrid">
