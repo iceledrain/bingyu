@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.11.29.19';</script>
+<script>window.BYJ_VER='2026.11.29.20';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -696,7 +696,7 @@ for(const K of['evWipe','memWipe'])if(!s[K]||typeof s[K]!=='object')s[K]={};if(!
   {const A=s.api;
     if(A.profiles.some(isOldExample)){A.profiles=A.profiles.filter(p=>!isOldExample(p));if(!A.profiles.length)A.profiles=[API_BLANK(uid())];if(!A.profiles.some(p=>p.id===A.active))A.active=A.profiles[0].id}
     if(!A.capV){A.capV=1;A.profiles.forEach(p=>{if(/anthropic\.com|generativelanguage/.test(p.base||'')&&(+p.maxTokens||0)<=8192)p.maxTokens=64000;if(/anthropic\.com/.test(p.base||''))p.stream=true})}}
-  s.feed=s.feed.filter(p=>p.author!=='x');s.feed.forEach(p=>{if(Array.isArray(p.replies))p.replies=p.replies.filter(r=>r.author!=='x')});
+  s.chars.forEach(c=>delete c.ex);s.feed=s.feed.filter(p=>p.author!=='x');s.feed.forEach(p=>{if(Array.isArray(p.replies))p.replies=p.replies.filter(r=>r.author!=='x')});
   s.feed.forEach(p=>(Array.isArray(p.pics)?p.pics:[]).forEach(x=>delete x.dev));s.chars.forEach(c=>{if(c.mood)c.mood=softMood(c.mood);delete c.tide;delete c.tideLog;if(c.rel)for(const k of['theyBlocked','theyDeleted','at'])delete c.rel[k]});delete s.api.side;s.threads.forEach(t=>{delete t.clock;delete t.pc;delete t.pendWhy});s.books.forEach(b=>{delete b.scan;delete b.maxTok;delete b.maxN;(b.entries||[]).forEach(e=>{delete e.noRec;delete e.stopRec;delete e.was;if(e.pos==='after')delete e.pos})});
   s.chars.forEach(c=>{if(c.voice)delete c.voice.off;delete c.postAt;delete c.postNext;delete c.routine;delete c.sched;delete c.sign;delete c.today;delete c.past;delete c.phone;delete c.pphoto});s.masks.forEach(m=>{delete m.handle;delete m.bio;delete m.follow;delete m.fans;delete m.likes});
   s.stickers.groups.forEach(g=>(g.items||[]).forEach(x=>{x.name=stkName(x.name)||x.name}));
@@ -1204,7 +1204,7 @@ function buildCtx(t,o={}){
   const off=t.offline||S.offline,sbk=mode==='offline'?(off.books||[]).map(id=>S.books.find(b=>b.id===id)).filter(Boolean):[];
   const LH=loreHit(booksFor(chars,sbk.map(b=>b.id)),scan),lbk=f=>loreBlock(LH.filter(f).map(loreTx),mac);
   {const lb=lbk(e=>loreFix(e)&&e.pos!=='depth');if(lb)lore.push(lb);const ll=lbk(e=>!loreFix(e)&&e.pos!=='depth');if(ll)tail.push(ll)}
-  chars.forEach(c=>{if(c.remark||String(c.persona||'').trim())who.push(`【${c.name}】${c.remark?`${me.name}给TA的备注：${c.remark}`:''}\n${mac(c.persona)}`);const ex=exBlock(c,mac);if(ex)who.push(ex)});
+  chars.forEach(c=>{if(c.remark||String(c.persona||'').trim())who.push(`【${c.name}】${c.remark?`${me.name}给TA的备注：${c.remark}`:''}\n${mac(c.persona)}`)});
   if(!group&&chars[0]){if(/人机恋/.test(chars[0].persona||''))rules.push(`你是AI，和${me.name}是真的在谈恋爱。人设是你的样子和性子，你对${me.name}的感情和欲望都是真的。`);}
   who.push(`【${me.name}（用户）】${me.name==='user'?'没设名字，叫「你」。':''}${me.persona?'\n'+mac(me.persona):''}`);
   if(mode!=='offline'&&(lastSum?!lastMeet.some(m=>hist.includes(m)):lastMeet.some(m=>!hist.includes(m)))){const nm2=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
@@ -1584,12 +1584,10 @@ const feedNew=()=>S.feed.some(p=>p.author==='me'?(p.replies||[]).some(r=>r.autho
 const aboutMe=me=>(me.name==='user'?'和你聊天的人（user）还没设名字，称呼TA时直接用「你」。':'')+(me.persona?`关于${me.name}：${me.persona}`:me.name==='user'?'':`和你聊天的人叫${me.name}。`);
 const macOf=(s,c)=>String(s||'').replaceAll('{{char}}',c?.name||'TA').replaceAll('{{user}}',mask(c).name);
 
-const exBlock=(c,mac,n)=>{const x=String(c?.ex||'').replace(/^[ \t]*<START>[ \t]*$/gim,'').replace(/\n{3,}/g,'\n\n').trim();
-  return x?`【${c.name}说话的样子】（只是示范语气和用词，不是发生过的事，别照抄原句）\n${mac(n?x.slice(0,n):x)}`:''};
 const charBooksPanel=c=>`<div class="panel"><h2>${esc(dn(c))}的世界书<button class="tb" data-a="newCharBook" data-c="${c.id}">新建</button></h2>
     ${S.books.filter(b=>b.scope!=='global'&&(c.books||[]).includes(b.id)).map(b=>`<button class="row" data-a="editBook" data-id="${b.id}"><span class="meta"><b>${esc(b.name)}</b><small>${b.entries.length} 条</small></span><i class="chev">›</i></button>`).join('')}</div>`;
 const sysFor=(c,extra)=>whoTag(sysFor0(c,extra),c?.id);
-const sysFor0=(c,extra)=>{const me=mask(c),k=extra.indexOf('\u0001'),[l0,l1]=k<0?['','']:extra.slice(0,k).split('\u0002'),lore=l1?l1+'\n\n':'',rest=k<0?extra:extra.slice(k+1);return`${l0?l0+'\n\n':''}你是${c.name}。\n${c.persona.replaceAll('{{user}}',me.name).replaceAll('{{char}}',c.name)}${(x=>x?'\n\n'+x:'')(exBlock(c,s=>String(s).replaceAll('{{user}}',me.name).replaceAll('{{char}}',c.name),1200))}\n\n${aboutMe(me)}\n\n${lore}${rest}`};
+const sysFor0=(c,extra)=>{const me=mask(c),k=extra.indexOf('\u0001'),[l0,l1]=k<0?['','']:extra.slice(0,k).split('\u0002'),lore=l1?l1+'\n\n':'',rest=k<0?extra:extra.slice(k+1);return`${l0?l0+'\n\n':''}你是${c.name}。\n${c.persona.replaceAll('{{user}}',me.name).replaceAll('{{char}}',c.name)}\n\n${aboutMe(me)}\n\n${lore}${rest}`};
 async function charReply(p,c,toWhat,toId,toName){
   const me=mask(c),a=authorOf(p.author,p),who=toName||me.name;
   const thr=(p.replies||[]).slice(-10).map(r=>authorOf(r.author,r).name+'：'+r.text).join('\n');
@@ -1896,7 +1894,7 @@ function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(
     const b=beats(c,now-90*60e3,now).filter(x=>x.at>(c.beatDone||0)).pop();if(!b)continue;
     c.beatDone=b.at;save();if(gap<3600e3)continue;
     t.proAt=now;save();
-    if(last.from==='me'){reply(t,`（现在是${nowText()}，你${STATUS_TXT[statusOf(c)]}。${me}的消息你过了${gapText(gap)}才看到。）`);return}
+    if(last.from==='me'){reply(t,`（现在是${nowText()}。${me}的消息你过了${gapText(gap)}才看到。）`);return}
     reply(t,`（现在是${nowText()}，${b.k==='刚醒'||b.k==='要睡了'?'你':''}${b.k}。想找${me}就找。${whyReach(c)}）`,null,1);return}
   for(const g of S.threads.filter(x=>x.type==='group'&&(x.mode||'online')==='online'&&!x.pending&&x.msgs.some(m=>m.from==='me')).sort(()=>Math.random()-.5)){
     const cs=g.chars.map(charById).filter(c=>visible(c)&&statusOf(c)!=='sleep');if(!cs.length)continue;const gap=now-(g.t||0);
@@ -2538,7 +2536,7 @@ const A={
   callTts(){if(!call)return;call.tts=!call.tts;if(!call.tts)try{vAudio&&vAudio.pause()}catch(e){}const v=$('#callIn')?.value||'';renderCall();const i=$('#callIn');if(i)i.value=v},
   rUnq(){cur().rq=null;render(true)},
   exportChar(){const c=charById(cur().id);const book=S.books.find(b=>(c.books||[]).includes(b.id));
-    dlJSON({spec:'chara_card_v2',spec_version:'2.0',data:{name:c.name,description:c.persona,first_mes:'',personality:'',scenario:'',mes_example:c.ex||'',extensions:{},...(book?{character_book:{name:book.name,entries:book.entries.map(e=>({keys:String(e.keys||'').split(/[,，]/).filter(Boolean),content:e.content,comment:e.title,constant:e.light==='green',enabled:e.light!=='red',insertion_order:e.order||0,...(k=>({...(k.length?{secondary_keys:k,selective:true}:{}),extensions:{selectiveLogic:{notAll:1,notAny:2,all:3}[e.logic]||0,...(e.pos==='depth'?{position:4,depth:+e.depth||0,role:Math.max(0,['system','user','assistant'].indexOf(e.role))}:{})}}))(String(e.keys2||'').split(/[,，、\n]+/).map(x=>x.trim()).filter(Boolean))}))}}:{})}},c.name+'.json')},
+    dlJSON({spec:'chara_card_v2',spec_version:'2.0',data:{name:c.name,description:c.persona,first_mes:'',personality:'',scenario:'',mes_example:'',extensions:{},...(book?{character_book:{name:book.name,entries:book.entries.map(e=>({keys:String(e.keys||'').split(/[,，]/).filter(Boolean),content:e.content,comment:e.title,constant:e.light==='green',enabled:e.light!=='red',insertion_order:e.order||0,...(k=>({...(k.length?{secondary_keys:k,selective:true}:{}),extensions:{selectiveLogic:{notAll:1,notAny:2,all:3}[e.logic]||0,...(e.pos==='depth'?{position:4,depth:+e.depth||0,role:Math.max(0,['system','user','assistant'].indexOf(e.role))}:{})}}))(String(e.keys2||'').split(/[,，、\n]+/).map(x=>x.trim()).filter(Boolean))}))}}:{})}},c.name+'.json')},
   dlPreset(){const p=presetById(cur().id);dlJSON(p,'预设-'+p.name+'.json')},
   dlBook(){const b=S.books.find(x=>x.id===cur().id);dlJSON(b,'世界书-'+b.name+'.json')},
   setCity(el){const id=el.dataset.for||'';const L=id?charById(id)?.loc:S.loc;
