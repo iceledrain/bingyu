@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.11.29.8';</script>
+<script>window.BYJ_VER='2026.11.29.9';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1511,7 +1511,7 @@ const awSeg=(x,n)=>{const out=[],put=()=>{if(b.join('').trim())out.push([cur,b.j
   for(const l of String(x).split(/\r?\n/)){const m=l.match(AWM);if(!m||+m[1]<1||+m[1]>n){b.push(l);continue}
     put();cur=Math.max(cur,+m[1]-1);const r=m[2].replace(/^[（(]?\s*(?:今天|昨天|前天|\d+天前)?\s*\d{1,2}[:：]\d{2}\s*[）)]?\s*(?:[（(][^）)]*[）)])?\s*/,'');if(r)b.push(r)}
   put();return out};
-async function reply(t,extra,stamps){
+async function reply(t,extra,stamps,free){
   if(busy.has(t.id))return;busy.add(t.id);onThreadUpdate(t);
   try{
     await Promise.all([...STKP.values(),ensureWx(S.loc),...t.chars.map(id=>ensureWx(charById(id)?.loc))].map(p=>p.catch(()=>{})));
@@ -1520,7 +1520,7 @@ async function reply(t,extra,stamps){
     await linkLoad(t);const ctx=buildCtx(t,{ev:1,pro:!!extra}),at=t.msgs.length,tg=extra?{tag:'auto'}:{};if(extra)ctx.msgs.push({role:'user',content:extra});
     const offMax=ctx.mode==='offline'?{max:Math.max((num(api()?.maxTokens)||2048)-4096,Math.round((num((t.offline||S.offline).words)||1000)*3)+2000)}:{};
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,...tg,...offMax});
-    if(ctx.mode==='online'&&/\[(已读不回|沉默)\]/.test(r.text)&&!r.text.replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/\[[^\]\n]*\]/g,'').trim()){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,...tg});if(r2.text)r=r2}catch(e){}}
+    if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(r.text)&&!r.text.replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/\[[^\]\n]*\]/g,'').trim()){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,...tg});if(r2.text)r=r2}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
     const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(ctx.mode==='online')ex.text=noAct(ex.text);
     applyMood(ctx,ex);applyActs(ctx,ex);if(!ctx.group&&ctx.chars[0]){applyMoney(t,ex,ctx.chars[0]);applyCards(t,ex,ctx.chars[0])}save();
@@ -1878,6 +1878,11 @@ function dayOff(d){const H=S.hol?.[d.getFullYear()];if(H){const x=H[ds(d)];retur
 function statusOf(c,d=new Date()){const s=defSched(c);d=locDate(+d,c?.loc||S.loc);const h=d.getHours()+d.getMinutes()/60,inR=(a,b)=>a<=b?h>=a&&h<b:h>=a||h<b;
   return inR(s.sleep,s.wake)?'sleep':'free'}
 const STATUS_TXT={sleep:'在睡觉',free:'有空'};
+function beats(c,from,to){const s=defSched(c),L=locDate(to,c?.loc||S.loc),mid=to-(L.getHours()*3600+L.getMinutes()*60+L.getSeconds())*1e3,out=[];
+  const H=[['刚醒',s.wake,1],['中午了',12,1.5],['傍晚了',18,1.5],['要睡了',(s.sleep<12?s.sleep+24:s.sleep)-1,1]];
+  for(let d=-3;d<=0;d++){const base=mid+d*864e5,day=Math.round(base/864e5);
+    for(const[k,h,w]of H){let x=2166136261;for(const ch of c.id+k+day)x=Math.imul(x^ch.charCodeAt(0),16777619)>>>0;const at=base+(h+(x%1000)/1000*w)*3600e3;if(at>from&&at<=to)out.push({k,at})}}
+  return out.sort((a,b)=>a.at-b.at)}
 let memDay='',postBusy=false;
 function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(d.getFullYear());if(d.getMonth()===11)ensureHolidays(d.getFullYear()+1)}
   shopTick(now);if(memDay!==dayKey()&&api()?.key){memDay=dayKey();S.chars.forEach(c=>{if(!visible(c))return;memRoll(c)})}
@@ -1900,19 +1905,18 @@ function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(
   for(const t of dms){const c=charById(t.chars[0]),me=mask(c).name;if(!visible(c)||statusOf(c)==='sleep')continue;
     const last=[...t.msgs].reverse().find(m=>m.type!=='sys');if(!last)continue;const gap=now-last.t;
     const lastMe=t.msgs.filter(m=>m.from==='me').slice(-1)[0]?.t||0;
-    if(last.from===c.id&&gap<3600e3){
+    if(last.from===c.id&&gap<2*3600e3){
       if(!t.chase||t.chase.me!==lastMe)t.chase={me:lastMe,n:0,j:Math.random()};const ch=t.chase;
-      if(ch.n<2&&gap>=(ch.n?10+10*ch.j:3+3*ch.j)*60e3){ch.n++;ch.j=Math.random();save();
+      if(ch.n<2&&gap>=(ch.n?30+30*ch.j:15+15*ch.j)*60e3){ch.n++;ch.j=Math.random();save();
         reply(t,ch.n===1
-          ?`（现在是${nowText()}。你上一条消息${me}还没回，过了${gapText(gap)}。按你的性子追发1到2条。）`
-          :`（${me}还是没回。最后追1条，之后等TA。）`);return}
-      continue}
-    if(gap<3600e3||(t.proAt&&t.proAt>lastMe&&now-t.proAt<6*3600e3))continue;
-    if(Math.random()>1-Math.pow(1-.04,mins))continue;
+          ?`（现在是${nowText()}，${me}过了${gapText(gap)}还没回。追不追，看你。）`
+          :`（${me}还没回。最后一次，追不追看你。）`,null,1);return}}
+    const b=beats(c,now-90*60e3,now).filter(x=>x.at>(c.beatDone||0)).pop();if(!b)continue;
+    c.beatDone=b.at;save();if(gap<3600e3)continue;
     t.proAt=now;save();
     if(last.from==='me'){reply(t,`（现在是${nowText()}，你${STATUS_TXT[statusOf(c)]}。${me}的消息你过了${gapText(gap)}才看到。）`);return}
-    if(statusOf(c)==='free'&&Math.random()<.18){incomingCall(t,Math.random()<.3?'video':'voice');return}
-    reply(t,`（现在是${nowText()}，你${STATUS_TXT[statusOf(c)]}。${me}已经${gapText(gap)}没找你了，你想找TA。${whyReach(c)}）`);return}
+    if(Math.random()<.18){incomingCall(t,Math.random()<.3?'video':'voice');return}
+    reply(t,`（现在是${nowText()}，${b.k==='刚醒'||b.k==='要睡了'?'你':''}${b.k}。想找${me}就找。${whyReach(c)}）`,null,1);return}
   for(const g of S.threads.filter(x=>x.type==='group'&&(x.mode||'online')==='online'&&!x.pending&&x.msgs.some(m=>m.from==='me')).sort(()=>Math.random()-.5)){
     const cs=g.chars.map(charById).filter(c=>visible(c)&&statusOf(c)!=='sleep');if(!cs.length)continue;const gap=now-(g.t||0);
     if(gap<3600e3||(g.proAt&&now-g.proAt<4*3600e3))continue;if(Math.random()>1-Math.pow(1-.03,mins))continue;g.proAt=now;save();
@@ -1922,13 +1926,10 @@ function awayCatch(from,now){
   const dms=S.threads.filter(t=>t.type==='dm'&&!t.pending&&(t.mode||'online')==='online'&&t.msgs.some(m=>m.type!=='sys')).sort((a,b)=>(b.t||0)-(a.t||0));
   for(const t of dms){const c=charById(t.chars[0]),me=mask(c).name;if(!visible(c))continue;
     const last=[...t.msgs].reverse().find(m=>m.type!=='sys');if(!last||last.from==='me'||now-last.t>3*864e5)continue;
-    const a=Math.max(from,last.t)+10*60e3,b=now-3*60e3;if(b-a<75*60e3)continue;
-    const n=Math.min(2,1+Math.floor((b-a)/(6*3600e3))),st=[];
-    for(let i=0;i<60&&st.length<n;i++){const x=a+Math.random()*(b-a);if(statusOf(c,new Date(x))!=='sleep'&&st.every(y=>Math.abs(y-x)>20*60e3))st.push(x)}
-    if(!st.length)continue;st.sort((x,y)=>x-y);
-    const lab=x=>{const k=dayDiff(x);return(k>0?dayWord(k):'')+hm(x)+'（你当时'+STATUS_TXT[statusOf(c,new Date(x))]+'）'};
-    t.proAt=now;save();
-    reply(t,`（现在是${nowText()}。${me}已经${gapText(now-Math.max(from,last.t))}没看手机，到现在还没回。这期间你给TA发过${st.length}次消息：${st.map((x,i)=>'#'+(i+1)+' '+lab(x)).join('、')}。按顺序写，每次先单独一行写 #1、#2…，下面是那次发的；发什么、发几条看你当时在干嘛、什么心情。）`,st);return true}
+    const st=beats(c,Math.max(from,last.t)+10*60e3,now-3*60e3).filter(x=>x.at>(c.beatDone||0)).slice(-6);if(!st.length)continue;
+    const lab=x=>{const k=dayDiff(x.at);return(k>0?dayWord(k):'')+hm(x.at)+' '+x.k};
+    c.beatDone=st[st.length-1].at;t.proAt=now;save();
+    reply(t,`（现在是${nowText()}，${me}${gapText(now-Math.max(from,last.t))}没看手机了。这期间：${st.map((x,i)=>'#'+(i+1)+' '+lab(x)).join('、')}。想发的那次，先单独一行写 #几，下面写发的。）`,st.map(x=>x.at));return true}
   for(const g of S.threads.filter(t=>t.type==='group'&&!t.pending&&(t.mode||'online')==='online'&&t.msgs.some(m=>m.from==='me'))){const cs=g.chars.map(charById).filter(visible);if(!cs.length)continue;
     const last=[...g.msgs].reverse().find(m=>m.type!=='sys');if(!last||last.from==='me'||now-last.t>3*864e5)continue;const a=Math.max(from,last.t)+10*60e3,b=now-3*60e3;if(b-a<90*60e3)continue;
     const n=Math.min(3,1+Math.floor((b-a)/(180*60e3))),st=[];for(let i=0;i<60&&st.length<n;i++){const x=a+Math.random()*(b-a);if(cs.some(c=>statusOf(c,new Date(x))!=='sleep')&&st.every(y=>Math.abs(y-x)>20*60e3))st.push(x)}
