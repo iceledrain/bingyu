@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.11.29.18';</script>
+<script>window.BYJ_VER='2026.11.29.19';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -227,7 +227,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .scard b{font:400 15px var(--display)}
 .scard .ss{font-size:12px;color:var(--muted)}
 .scard p{margin:3px 0 0;font-size:13px;line-height:1.6;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;padding:4px 0 8px}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;padding:4px 0 8px}.pgrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pi{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;font-size:12px;color:var(--ink);padding:0;cursor:pointer;position:relative}
 .pi .ic{width:54px;height:54px;border-radius:18px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;color:var(--deep)}
 .pi .ic svg{width:24px;height:24px}
@@ -2490,9 +2490,9 @@ const A={
     try{if(c){v.wait=dn(c);render(true);try{await charReply(p,c,tx,mine.id)}finally{v.wait=0}if(cur()?.id===p.id)render(true)}}catch(e){toast(e.message,5600);if(cur()?.id===p.id)render(true)}},
   moreMsgs(){const v=cur();v.more=(v.more||120)+120;const c=$('#content');const h=c.scrollHeight;c.innerHTML=msgsHTML(thread(v.id));c.scrollTop=c.scrollHeight-h;fillPics()},
   plus(){const t=thread(cur().id),dm=t.type==='dm';const it=(a,ic,l,ex='')=>`<button class="pi" data-a="${a}" ${ex}><span class="ic">${ICONS[ic]}</span>${l}</button>`;
-    sheet(`<div class="pgrid">
-      <label class="pi"><span class="ic">${ICONS.image}</span>照片<input type="file" accept="image/*" data-img="chatimg" class="vh" aria-label="发照片"></label>${it('stickerPicker','smile','表情包')}${it('pPic','camera','文字图片')}${it('pVoice','mic','语音')}
-      ${it('pLoc','pin','位置')}${it('meetGo','contacts','见面')}${dm?it('pMoney','gift','红包','data-k="hb"')+it('pMoney','yen','转账','data-k="tf"')+it('pPay','yen','代付')+it('cardAdd','wallet','亲属卡',`data-to="${t.chars[0]}"`)+it('pCall','phone','语音通话','data-k="voice"')+it('pCall','video','视频通话','data-k="video"')+it('pShop','bowl','点外卖','data-k="food"')+it('pShop','shop','网购','data-k="goods"'):''}${it('open','music','音乐','data-v="music"')}
+    sheet(`<div class="pgrid${dm?'':' g3'}">
+      <label class="pi"><span class="ic">${ICONS.image}</span>照片<input type="file" accept="image/*" data-img="chatimg" class="vh" aria-label="发照片"></label>${it('pPic','camera','文字图片')}${it('stickerPicker','smile','表情包')}${it('pVoice','mic','语音')}
+      ${dm?it('pCallPick','phone','通话'):''}${it('pLoc','pin','位置')}${it('meetGo','contacts','见面')}${dm?it('pBuy','shop','买东西')+it('pMoney','gift','红包','data-k="hb"')+it('pMoney','yen','转账','data-k="tf"')+it('pPay','yen','代付')+it('cardAdd','wallet','亲属卡',`data-to="${t.chars[0]}"`):''}
     </div><button class="opt" data-a="closeSheet">关闭</button>`)},
   pLoc(){sheet(`<h3>发送位置</h3><input type="text" id="locIn" aria-label="地点"><input type="text" id="locSub" aria-label="备注">
     <div class="btns"><button class="btn o" data-a="pLocHere">定位当前位置</button>${S.loc?`<button class="btn o" data-a="pLocCity">${esc(S.loc.name)}</button>`:''}</div><button class="btn" data-a="pLocGo">发送</button>${CANCEL}`)},
@@ -2526,7 +2526,9 @@ const A={
   thTap(el){const m=thread(cur().id)?.msgs[+el.dataset.i];if(!m)return;m.to=!m.to;el.classList.toggle('open',m.to);save()},
   hsTap(el){const m=thread(cur().id)?.msgs[+el.dataset.i];if(!m)return;m.ho=!m.ho;el.classList.toggle('open',m.ho);save()},
   voice(el){const t=thread(cur().id),m=t.msgs[+el.dataset.i];if(!m)return;m.open=!m.open;el.classList.toggle('open',m.open);save();if(m.open&&m.from!=='me')speak(m.content,charById(m.from),m.id)},
-  pCall(el){startCall(thread(cur().id),el.dataset.k)},
+  pCall(el){closeSheet();startCall(thread(cur().id),el.dataset.k)},
+  pCallPick(){sheet(`<h3>通话</h3><button class="opt" data-a="pCall" data-k="voice">语音通话</button><button class="opt" data-a="pCall" data-k="video">视频通话</button>${CANCEL}`)},
+  pBuy(){sheet(`<h3>买东西</h3><button class="opt" data-a="pShop" data-k="food">点外卖</button><button class="opt" data-a="pShop" data-k="goods">网购</button>${CANCEL}`)},
   callAccept(){if(!call)return;clearTimeout(call.ring);callOn();callTurn()},
   callEnd(){if(!call)return;endCall(call.status==='in'?'declined':'done')},
   callSend(){const i=$('#callIn');if(!i)return;const v=i.value;i.value='';callSay(v)},
