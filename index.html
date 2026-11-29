@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.11.29.11';</script>
+<script>window.BYJ_VER='2026.11.29.12';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1374,15 +1374,15 @@ function parseReply(out,ctx){
   const lines=out.split(/\n+/).map(s=>s.trim()).filter(Boolean),res=[];
   for(let i=0;i<lines.length;i++){const m=lines[i].match(/^\[语音[:：]\s*([^\]]{1,14})\]\s*(.*)$/);if(!m||!VTONE.test(m[1]))continue;
     const say=m[2]||lines[i+1]||'';if(!say||/[\[\]]/.test(say))continue;lines[i]=`[语音:${say}]`;if(!m[2])lines.splice(i+1,1)}
-  let last=ctx.chars[0]?.id;
-  for(const ln of lines){
+  let last=ctx.chars[0]?.id,li=0;
+  for(const ln of lines){li++;
     let from=last,text=ln;
     if(ctx.group){const m=ln.match(/^\**([^:：*]{1,30})\**\s*[:：]\s*(.*)$/);
       if(m){const nm=m[1].trim().toLowerCase();const c=ctx.chars.find(c=>c.name.toLowerCase()===nm||(c.remark||'').toLowerCase()===nm);if(c){from=c.id;text=m[2]}else if(nm===mask(ctx.t).name.toLowerCase())continue}}
     else text=text.replace(new RegExp('^'+(ctx.chars[0]?.name||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:：]\\s*'),'');
     const ga=[];if(ctx.group)text=text.replace(/\[(退群|邀请[:：]\s*([^\]]+))\]/g,(_,a,n)=>{ga.push({from,type:'gact',who:(n||'').trim()});return''}).trim();
     if(!text){res.push(...ga);continue}last=from;
-    for(const p of splitStickers(text)){if(p.type==='text'&&ctx.mode==='online')for(const x of casual(p.content))res.push({from,type:'text',content:x});else res.push({from,...p})}res.push(...ga);
+    for(const p of splitStickers(text)){if(p.type==='text'&&ctx.mode==='online')for(const x of casual(p.content))res.push({from,type:'text',content:x,_g:li});else res.push({from,...p,_g:li})}res.push(...ga);
   }
   {const seen={};const r2=res.filter(p=>{if(p.type!=='sticker')return true;const u=seen[p.from]||=recentStk(ctx.t,p.from);if(u.has(p.content))return false;u.add(p.content);return true});res.length=0;res.push(...r2)}
   for(let i=0;i<res.length;i++){const v=res[i];if(v.type!=='voice')continue;const nk=x=>String(x||'').replace(/[\s\p{P}]/gu,'');
@@ -1391,15 +1391,12 @@ function parseReply(out,ctx){
     for(let n;(n=res[i+1])&&n.from===v.from&&n.type==='text';){const a=nk(v.content),b=nk(n.content);
       if(a&&b&&(a.includes(b)||b.includes(a))){if(b.length>a.length)v.content=n.content}else break;res.splice(i+1,1)}
     v.dur=voiceDur(v.content)}
-  return ctx.mode==='online'?capBubbles(res):res;
+  return ctx.mode==='online'?capBubbles(res):res.map(p=>(delete p._g,p));
 }
 const recentStk=(t,id)=>new Set((t?.msgs||[]).slice(-30).filter(m=>m.type==='sticker'&&(!id||m.from===id)).slice(-4).map(m=>m.content));
 const BUBBLE_MAX=6,CALL_MAX=3;
-function capBubbles(res){const cap=BUBBLE_MAX,n={};
-  for(;;){const c={};res.forEach(p=>c[p.from]=(c[p.from]||0)+1);const f=Object.keys(c).find(k=>c[k]>cap);if(!f)break;let b=-1,bl=1e9;
-    for(let i=0;i<res.length-1;i++){const x=res[i],y=res[i+1],l=x.content?.length+y.content?.length;if(x.from===f&&y.from===f&&x.type==='text'&&y.type==='text'&&l<bl){bl=l;b=i}}
-    if(b<0)break;res.splice(b,2,{...res[b],content:res[b].content+'，'+res[b+1].content})}
-  return res.filter(p=>(n[p.from]=(n[p.from]||0)+1)<=cap)}
+function capBubbles(res){const g={};
+  return res.filter(p=>{const k=p._g;delete p._g;const G=g[p.from]||=new Set();if(k!==undefined&&!G.has(k)){if(G.size>=BUBBLE_MAX)return false;G.add(k)}return true})}
 function applyMood(ctx,ex){
   for(const x of ex.mood||[]){const m=x.match(/^(?:([^:：|｜]{1,30})[:：])?\s*(?:-?\d{1,3}\s*[|｜/]\s*)?(.+)$/);if(!m)continue;
     const c=m[1]?ctx.chars.find(c=>c.name===m[1].trim()||c.remark===m[1].trim()):ctx.chars[0];if(c)c.mood=softMood(m[2].trim().slice(0,12))}
