@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.11.29.9';</script>
+<script>window.BYJ_VER='2026.11.29.10';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1915,7 +1915,6 @@ function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(
     c.beatDone=b.at;save();if(gap<3600e3)continue;
     t.proAt=now;save();
     if(last.from==='me'){reply(t,`（现在是${nowText()}，你${STATUS_TXT[statusOf(c)]}。${me}的消息你过了${gapText(gap)}才看到。）`);return}
-    if(Math.random()<.18){incomingCall(t,Math.random()<.3?'video':'voice');return}
     reply(t,`（现在是${nowText()}，${b.k==='刚醒'||b.k==='要睡了'?'你':''}${b.k}。想找${me}就找。${whyReach(c)}）`,null,1);return}
   for(const g of S.threads.filter(x=>x.type==='group'&&(x.mode||'online')==='online'&&!x.pending&&x.msgs.some(m=>m.from==='me')).sort(()=>Math.random()-.5)){
     const cs=g.chars.map(charById).filter(c=>visible(c)&&statusOf(c)!=='sleep');if(!cs.length)continue;const gap=now-(g.t||0);
