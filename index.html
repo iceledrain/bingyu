@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.11.29.10';</script>
+<script>window.BYJ_VER='2026.11.29.11';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1524,8 +1524,7 @@ async function reply(t,extra,stamps,free){
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
     const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(ctx.mode==='online')ex.text=noAct(ex.text);
     applyMood(ctx,ex);applyActs(ctx,ex);if(!ctx.group&&ctx.chars[0]){applyMoney(t,ex,ctx.chars[0]);applyCards(t,ex,ctx.chars[0])}save();
-    const callWas=spUse(t).callN,askedCall=/电话|视频|语音|通话|打给|打过来/.test(String([...t.msgs].reverse().find(m=>m.from==='me')?.content||''));
-    const callAct=(callWas<0||callWas>=25||askedCall)&&ex.acts.find(a=>a==='语音通话'||a==='视频通话');
+    const callAct=ex.acts.find(a=>a==='语音通话'||a==='视频通话');
     if(!ex.text&&!ex.acts.some(a=>a!=='沉默')){if(extra||stamps)return;throw new Error(r.cut?'光顾着想了，还没说话长度就用完了：把接口里的最大长度调大，或把思考深度调低':'回复是空的，再试一次')}
     const bought=boughtRecently(t),sAt=[],segs=stamps?awSeg(ex.text,stamps.length):[[-1,ex.text]],marked=segs.some(([s])=>s>=0),parts=ex.text?segs.flatMap(([s,x])=>{const P=parseReply(x,ctx).filter(p=>!(bought&&(p.type==='order'||p.type==='parcel'))&&!(p.type==='pic'&&/^(收到|已?存|保存|放大|截图|点开|看了|好的?$)/.test(String(p.content||'').trim())));P.forEach(()=>sAt.push(Math.max(0,s)));return P}):[];
     const posted=[];
@@ -1773,14 +1772,6 @@ function renderCall(){let e=$('#call');if(!call){if(e)e.remove();return}
 function updCall(){if(call?.mini){renderCall();return}const s=$('#callSubs');if(s){s.innerHTML=callSubsHTML();s.scrollTop=s.scrollHeight}const st=$('#callSt');if(st)st.textContent=callStatus()}
 function startCall(t,kind){if(call)return;const c=charById(t.chars[0]);if(!visible(c)){toast('现在打不通');return}if(!api()?.key){toast('先在「设置 · 聊天」填 Key');return}
   closeSheet();call={tid:t.id,kind,status:'out',lines:[],start:0,tts:true,dir:'out'};renderCall();setTimeout(()=>{if(call&&call.status==='out')callTurn()},1400+Math.random()*1600)}
-function spUse(t){let rounds=0,run=false,last=-1,callN=-1,n=0;
-  for(let i=t.msgs.length-1;i>=0&&n<80;i--,n++){const m=t.msgs[i];
-    if(callN<0&&(m.type==='call'||(m.type==='sys'&&/通话/.test(m.content||''))))callN=n;
-    if(m.type==='sys'||m.type==='call')continue;
-    if(m.from==='me'){run=false;continue}
-    if(!run){run=true;rounds++}
-    if(last<0&&!['text','sticker','narr'].includes(m.type))last=rounds}
-  return{rounds,last,callN}}
 function incomingCall(t,kind){if(call)return;const c=charById(t.chars[0]);if(!visible(c))return;
   call={tid:t.id,kind,status:'in',lines:[],start:0,tts:true,dir:'in'};renderCall();try{navigator.vibrate&&navigator.vibrate([300,200,300])}catch(e){}
   call.ring=setTimeout(()=>{if(call&&call.status==='in')endCall('missed')},30000)}
