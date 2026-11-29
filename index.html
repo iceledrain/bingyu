@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.11.29.7';</script>
+<script>window.BYJ_VER='2026.11.29.8';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1367,11 +1367,12 @@ const noTail=y=>String(y||'').trim().replace(/(?<=[\p{L}\p{N}])[。．.，,、�
 function casual(line){if(/\[/.test(line)||/^[\p{P}\p{S}\s]+$/u.test(line))return[line];
   return line.split(/(?<=(?<!。)。)(?!。|$)|\s*，\s*|\s*,\s*(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff！？!?~～…])\s+(?=[\u3400-\u9fff])/).map(x=>(x||'').replace(/[\s，,、；;]+$/,'').trim()).filter(Boolean)}
 function offFix(out){return String(out||'').replace(/“([^”\n]*)”/g,'「$1」').replace(/"([^"\n]*)"/g,'「$1」')}
+const VTONE=/声音|嗓音|语气|语调|低沉|沙哑|低低|轻声|闷闷|带笑|含笑|带着|哑着/;
 function parseReply(out,ctx){
   out=demd(out);
   if(ctx.mode==='offline'){out=offFix(out.replace(/^\s*\[线下\]\s*/,''));return out?[{from:ctx.chars[0]?.id,type:'narr',content:out}]:[]}
   const lines=out.split(/\n+/).map(s=>s.trim()).filter(Boolean),res=[];
-  for(let i=0;i<lines.length;i++){const m=lines[i].match(/^\[语音[:：]\s*([^\]]{1,14})\]\s*(.*)$/);if(!m||!/声音|嗓音|语气|低沉|沙哑|低低|轻声|闷闷|带笑|含笑|带着|哑着/.test(m[1]))continue;
+  for(let i=0;i<lines.length;i++){const m=lines[i].match(/^\[语音[:：]\s*([^\]]{1,14})\]\s*(.*)$/);if(!m||!VTONE.test(m[1]))continue;
     const say=m[2]||lines[i+1]||'';if(!say||/[\[\]]/.test(say))continue;lines[i]=`[语音:${say}]`;if(!m[2])lines.splice(i+1,1)}
   let last=ctx.chars[0]?.id;
   for(const ln of lines){
@@ -1385,6 +1386,7 @@ function parseReply(out,ctx){
   }
   {const seen={};const r2=res.filter(p=>{if(p.type!=='sticker')return true;const u=seen[p.from]||=recentStk(ctx.t,p.from);if(u.has(p.content))return false;u.add(p.content);return true});res.length=0;res.push(...r2)}
   for(let i=0;i<res.length;i++){const v=res[i];if(v.type!=='voice')continue;const nk=x=>String(x||'').replace(/[\s\p{P}]/gu,'');
+    {const x=v.content,q=x.search(/["“「『]/),Q=q>0&&VTONE.test(x.slice(0,q))?x.slice(q).match(/["“「『][^"”」』]+["”」』]/g):null,m=Q?null:x.match(/^(.{2,40}?)(?:——|—|[:：])\s*(.+)$/);if(Q)v.content=Q.map(y=>y.slice(1,-1)).join(' ');else if(m&&VTONE.test(m[1]))v.content=m[2]}
     if(!mm28())v.content=v.content.replace(/[（(][^）)]*[）)]/g,'').trim()||v.content;
     for(let n;(n=res[i+1])&&n.from===v.from&&n.type==='text';){const a=nk(v.content),b=nk(n.content);
       if(a&&b&&(a.includes(b)||b.includes(a))){if(b.length>a.length)v.content=n.content}else break;res.splice(i+1,1)}
@@ -1577,7 +1579,7 @@ const postDesc=p=>{const ps=postPics(p);return(p.text||'')+(ps.length?`${p.text?
 const likeName=x=>x==='me'?mask().name:String(x).startsWith('x:')?String(x).slice(2):charById(x)?dn(charById(x)):'';
 const postDraft={pics:[],text:''};
 function postHTML(p,full){const a=authorOf(p.author,p),liked=(p.likes||[]).includes('me'),rs=p.replies||[],ps=postPics(p),lk=(p.likes||[]).map(likeName).filter(Boolean);
-  const pics=ps.length?`<div class="mo-g${ps.length===1?' one':ps.length===4?' four':''}">${ps.map((x,i)=>`<button class="mo-pic${x.img?'':' tp'}" data-a="moPic" data-id="${p.id}" data-i="${i}">${x.img?`<img ${picAttr(x.img)} alt="${esc(x.desc||'照片')}" loading="lazy">`:`${ICONS.camera}<span>${esc(x.desc||'照片')}</span>`}</button>`).join('')}</div>`:'';
+  const pics=ps.length?`<div class="mo-g${ps.length===1?' one':ps.length===4?' four':''}">${ps.map((x,i)=>`<button class="mo-pic${x.img?'':' tp'}" data-a="moPic" data-id="${p.id}" data-i="${i}">${x.img?`<img ${picAttr(x.img)} alt="${esc(x.desc||'照片')}" loading="lazy">`:`<span>${esc(x.desc||'照片')}</span>`}</button>`).join('')}</div>`:'';
   const show=full?rs:rs.slice(-6);
   const cm=show.map(r=>{const to=r.to?rs.find(x=>x.id===r.to):null;return`<button class="mo-c" data-a="moRq" data-id="${p.id}" data-r="${r.id}"><b>${esc(authorOf(r.author,r).name)}</b>${to?`回复<b>${esc(authorOf(to.author,to).name)}</b>`:''}：${esc(r.text)}</button>`}).join('');
   const box=lk.length||rs.length?`<div class="mo-box">${lk.length?`<div class="mo-lk">${XI.like}<span>${esc(lk.join('，'))}</span></div>`:''}${rs.length?`<div class="mo-cm">${!full&&rs.length>show.length?`<button class="mo-c more" data-a="openPost" data-id="${p.id}">共 ${rs.length} 条评论，查看全部</button>`:''}${cm}</div>`:''}</div>`:'';
@@ -1873,7 +1875,7 @@ function ensureHolidays(y=new Date().getFullYear()){if((S.hol||={})[y]||Date.now
   fetch(`https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master/${y}.json`).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.days)){const m={};d.days.forEach(x=>{if(x?.date)m[x.date]=[!!x.isOffDay,x.name||'']});S.hol[y]=m;save()}}).catch(()=>{})}
 const FIXED_OFF={'1-1':'元旦','5-1':'劳动节','10-1':'国庆节','10-2':'国庆节','10-3':'国庆节'};
 function dayOff(d){const H=S.hol?.[d.getFullYear()];if(H){const x=H[ds(d)];return x?{off:x[0],name:x[1]}:null}const n=FIXED_OFF[(d.getMonth()+1)+'-'+d.getDate()];return n?{off:true,name:n}:null}
-function statusOf(c,d=new Date()){const s=defSched(c),h=d.getHours()+d.getMinutes()/60,inR=(a,b)=>a<=b?h>=a&&h<b:h>=a||h<b;
+function statusOf(c,d=new Date()){const s=defSched(c);d=locDate(+d,c?.loc||S.loc);const h=d.getHours()+d.getMinutes()/60,inR=(a,b)=>a<=b?h>=a&&h<b:h>=a||h<b;
   return inR(s.sleep,s.wake)?'sleep':'free'}
 const STATUS_TXT={sleep:'在睡觉',free:'有空'};
 let memDay='',postBusy=false;
@@ -1921,7 +1923,7 @@ function awayCatch(from,now){
   for(const t of dms){const c=charById(t.chars[0]),me=mask(c).name;if(!visible(c))continue;
     const last=[...t.msgs].reverse().find(m=>m.type!=='sys');if(!last||last.from==='me'||now-last.t>3*864e5)continue;
     const a=Math.max(from,last.t)+10*60e3,b=now-3*60e3;if(b-a<75*60e3)continue;
-    const n=Math.min(4,1+Math.floor((b-a)/(150*60e3))+(Math.random()<.5?1:0)),st=[];
+    const n=Math.min(2,1+Math.floor((b-a)/(6*3600e3))),st=[];
     for(let i=0;i<60&&st.length<n;i++){const x=a+Math.random()*(b-a);if(statusOf(c,new Date(x))!=='sleep'&&st.every(y=>Math.abs(y-x)>20*60e3))st.push(x)}
     if(!st.length)continue;st.sort((x,y)=>x-y);
     const lab=x=>{const k=dayDiff(x);return(k>0?dayWord(k):'')+hm(x)+'（你当时'+STATUS_TXT[statusOf(c,new Date(x))]+'）'};
@@ -2733,7 +2735,7 @@ document.addEventListener('input',e=>{if(e.target.id==='mRange'){mSeek(+e.target
   bind(e)});
 document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IMG'||!/^https?:/.test(el.getAttribute('src')||''))return;const b=el.closest('.pmsg'),f=el.closest('.mo-pic');
   if(b&&b.nextElementSibling?.classList.contains('pcap')){b.nextElementSibling.remove();b.outerHTML=`<button class="tphoto" data-a="msg" data-i="${esc(b.dataset.i)}">${esc(el.alt)}</button>`}
-  else if(f){f.classList.add('tp');f.innerHTML=ICONS.camera+`<span>${esc(el.alt)}</span>`}},true);
+  else if(f){f.classList.add('tp');f.innerHTML=`<span>${esc(el.alt)}</span>`}},true);
 document.addEventListener('change',async e=>{const el=e.target;bind(e);
   if(el.id==='e-pos'){render(true);return}
   if(el.dataset.a2==='bookOn'){const b=S.books.find(x=>x.id===el.dataset.id);if(b){if(el.checked)delete b.off;else b.off=true;save();render(true)}return}
