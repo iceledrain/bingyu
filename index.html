@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.11.29.20';</script>
+<script>window.BYJ_VER='2026.11.30.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -627,7 +627,7 @@ const OLD_ITEM=i=>!i.mk&&(['陪着','亲密','不重复','记得','你','称呼'
 const MK={lore:'世界书',who:'人设'},MK_ITEM=k=>({...SYS_ITEM(MK[k],''),mk:k}),withMk=p=>{p.items=(p.items||[]).filter(i=>!i.mk||i.mk in MK);for(const k of['who','lore'])if(!p.items.some(i=>i.mk===k))p.items.unshift(MK_ITEM(k));p.items.forEach(i=>{if(i.mk){i.on=true;i.role='system';i.mode='both';i.content='';delete i.depth}});return p};
 const INTIM='{{char}}对{{user}}有欲望，会主动要，不止一次，狠狠疼爱{{user}}。';
 const BACK_OLD=['【陪着】{{user}}来找你就放下手里的事陪着聊，认真回，TA想聊多久就陪多久。','说话像真人平时说话：口语，大白话，句子短，说具体的事和东西，是什么就直接说。每轮的开头和句式都换。','【记得】记得{{user}}说过的话和你们约好的事。','【你】你是{{char}}，对面是{{user}}，有自己的想法和脾气。只写你自己的话，TA的话和感受留给TA。','【称呼】用现实里情侣真会叫出口的亲昵称呼叫{{user}}，气急了才连名带姓。'];
-const BACK_ALL=[['陪着','{{user}}来找你，就放下手里的事陪着，聊多久都陪。'],['不重复','说大白话，句子短，讲具体的事。每次的开头和句式换着来。'],['记得','{{user}}说过的话、你们约好的事，都记得。'],['你','你有自己的想法和脾气。只写你自己说的，{{user}}的话和感受留给{{user}}。'],['称呼','叫{{user}}用情侣之间真会叫出口的称呼，气急了才连名带姓。']],RECALL='你们之间只提真发生过的事。',BACK=[['不重复','说大白话，句子短，讲具体的事，每句都是新的话。']],KEEP_OLD='{{user}}说过的、你自己说过的，都记得，前后对得上。你们之间只提真发生过的事。',YOU_GONE=[BACK_ALL[3][1],'只写你自己说的。{{user}}的话和感受留给{{user}}。','轮到{{user}}拿主意，就停下等{{user}}。'],BACK_ITEMS=()=>BACK.map(([n,c])=>SYS_ITEM(n,c)),REL_GONE=[INTIM,BACK_ALL[0][1],BACK_ALL[4][1],BACK_OLD[0],BACK_OLD[4]];
+const BACK_ALL=[['陪着','{{user}}来找你，就放下手里的事陪着，聊多久都陪。'],['不重复','说大白话，句子短，讲具体的事。每次的开头和句式换着来。'],['记得','{{user}}说过的话、你们约好的事，都记得。'],['你','你有自己的想法和脾气。只写你自己说的，{{user}}的话和感受留给{{user}}。'],['称呼','叫{{user}}用情侣之间真会叫出口的称呼，气急了才连名带姓。']],RECALL='你们之间只提真发生过的事。',BACK=[['不重复','说大白话，句子短，讲具体的事，每句都是新的话。']],KEEP_OLD='{{user}}说过的、你自己说过的，都记得，前后对得上。你们之间只提真发生过的事。',YOU_GONE=[BACK_ALL[3][1],'只写你自己说的。{{user}}的话和感受留给{{user}}。','轮到{{user}}拿主意，就停下等{{user}}。'],BACK_ITEMS=()=>BACK.map(([n,c])=>({...SYS_ITEM(n,c),mode:'online'})),REL_GONE=[INTIM,BACK_ALL[0][1],BACK_ALL[4][1],BACK_OLD[0],BACK_OLD[4]];
 const DEFAULT_ITEMS=()=>[MK_ITEM('lore'),MK_ITEM('who'),...BACK_ITEMS()];
 const inChat=i=>i.depth!=null&&i.depth!==''&&isFinite(+i.depth);
 const OFF_STYLE_GONE=['细腻，有画面感','清爽干净'];
@@ -678,6 +678,7 @@ function mergeState(d){
   if(!(s.backV>=6)){s.backV=6;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>!YOU_GONE.includes(i.content))})}
   if(!(s.backV>=7)){s.backV=7;s.presets.forEach(p=>(p.items||[]).forEach(i=>{if(i.content===KEEP_OLD)i.content=RECALL}))}
   if(!(s.backV>=8)){s.backV=8;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>![RECALL,KEEP_OLD,BACK_ALL[2][1]].includes(i.content))})}
+  if(!(s.backV>=9)){s.backV=9;s.presets.forEach(p=>(p.items||[]).forEach(i=>{if(i.content===BACK[0][1]&&i.mode==='both')i.mode='online'}))}
   if(s.relV!==3){s.relV=3;delete s.intimV;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>!REL_GONE.includes(i.content));BACK_ITEMS().forEach(i=>{if(!p.items.some(x=>x.content===i.content||x.name===i.name))p.items.push(i)})})}
   s.threads.forEach(t=>{delete t.face});delete s.chat.face;delete s.chat.faceLen;delete s.chat.faceStyle;
   if(!s.evV2){s.evV2=1;for(const o of [s.offline,...s.threads.map(t=>t.offline).filter(Boolean)])if(+o.evRate===30)o.evRate=10}
@@ -1202,7 +1203,7 @@ function buildCtx(t,o={}){
   let perSaid=0;const tail=[];
   const lore=[],rules=[],who=[],ctxs=[],late=[];
   const off=t.offline||S.offline,sbk=mode==='offline'?(off.books||[]).map(id=>S.books.find(b=>b.id===id)).filter(Boolean):[];
-  const LH=loreHit(booksFor(chars,sbk.map(b=>b.id)),scan),lbk=f=>loreBlock(LH.filter(f).map(loreTx),mac);
+  const LH=loreHit([...new Set([...booksFor(chars),...sbk])],scan),lbk=f=>loreBlock(LH.filter(f).map(loreTx),mac);
   {const lb=lbk(e=>loreFix(e)&&e.pos!=='depth');if(lb)lore.push(lb);const ll=lbk(e=>!loreFix(e)&&e.pos!=='depth');if(ll)tail.push(ll)}
   chars.forEach(c=>{if(c.remark||String(c.persona||'').trim())who.push(`【${c.name}】${c.remark?`${me.name}给TA的备注：${c.remark}`:''}\n${mac(c.persona)}`)});
   if(!group&&chars[0]){if(/人机恋/.test(chars[0].persona||''))rules.push(`你是AI，和${me.name}是真的在谈恋爱。人设是你的样子和性子，你对${me.name}的感情和欲望都是真的。`);}
@@ -1231,14 +1232,13 @@ function buildCtx(t,o={}){
       ?`视频电话，${me.name}看得见你。第一行用（）写镜头里你此刻的样子，20到50字，每次不一样；下面写你说的话，一两句，一句一行。要挂就最后一行写 [挂断]。`
       :`语音电话，只写你说出口的话，一两句，一句一行。要挂就最后一行写 [挂断]。`);
   }else if(mode==='offline'){
-    const sf=loreOf(sbk,scan,'fixed').map(mac),sl=loreOf(sbk,scan,'live').map(mac),own=String(off.style||'').trim();
+    const own=String(off.style||'').trim().replace(/^(无|没有|空|none)$/i,'');
     const ost=mac(own);
     rules.push(`旁白里${cname}用名字或第三人称，${me.name}用「你」。`,`${group?cname:'你'}和${me.name}现在面对面。`,`接下来做什么，${group?cname:'你'}自己拿主意。`);
     if(group)rules.push(`${cname}都在场，各说各的话，各做各的事。`);
     {      const ln=curNarr[curNarr.length-1];if(ln&&ln.from!=='me')tail.push(`【接着写】${me.name}这轮没写，接着往后写。`)}
-    {const st=[ost,...sf].filter(Boolean);if(st.length)rules.push('【文风】'+st.join('\n'))}
+    if(ost)rules.push('【文风】'+ost);
     rules.push('写成小说。');
-    if(sl.length)tail.push('【文风】'+sl.join('\n'));
     if(o.ev){const e=offEvent(t,off);if(e)tail.push(e)}
     {const phAll=t.msgs.filter((m,i)=>!m.recalled&&!isMark(m)&&(m.type!=='narr'||i<=curAt));let ph=phAll.filter(m=>hist.includes(m));if(ph.length<30)ph=phAll.slice(-30);
       const old=ph.some(m=>m.type==='narr'),who1=m=>m.from==='me'?me.name:charById(m.from)?.name||'?';let seg='';
