@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.01.2';</script>
+<script>window.BYJ_VER='2026.12.01.3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -984,7 +984,7 @@ const TOKTAG={chat:'聊天',auto:'主动消息',bg:'后台生成',other:'其他'
 const isMM=model=>/minimax-m3\.1/i.test(model||'');
 const EFFS=['low','medium','high','xhigh','max'];
 const rzOf=d=>d.reasoning_content||(typeof d.reasoning==='string'?d.reasoning:'')||(Array.isArray(d.reasoning_details)?d.reasoning_details.map(x=>x?.text||'').join(''):'')||'';
-const antHdr=(base,key)=>/anthropic\.com/.test(base)?{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+key};
+const antHdr=(base,key)=>/anthropic\.com/.test(base)?{'x-api-key':key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+key};
 const deNote=x=>String(x||'').replace(/\]?<\]?minimax\[?>\[?/gi,'').replace(/<\/?voice_?call[^>\n]{0,20}>/gi,'[语音通话]').replace(/<\/?video_?call[^>\n]{0,20}>/gi,'[视频通话]').replace(/【(语音通话|视频通话|查手机|拉黑|解除拉黑|挂断|拒接)】/g,'[$1]').replace(/(\[(?:语音通话|视频通话)\])\s*\1/g,'$1').replace(/<[!！]\s*-{1,2}[\s\S]*?-{1,2}\s*>/g,'').replace(/^[ \t]*<[!！]\s*-{1,2}[^\n]*$/gm,'').replace(/\n{3,}/g,'\n\n');
 const isDS=p=>/deepseek/i.test((p?.base||'')+' '+(p?.model||''));
 const isKimi=base=>/moonshot\.(cn|ai)|kimi\.(com|ai)/.test(base||'');
@@ -2306,7 +2306,7 @@ apiEdit(v){
   ${v.more?`<div class="panel"><h2>输出</h2><div class="seg">${[[false,'非流式'],[true,'流式']].map(([k,l])=>`<button class="${!!p.stream===k?'on':''}" data-a="setStream" data-v="${k?1:''}">${l}</button>`).join('')}</div></div>
   ${isKimi(p.base)||/claude/i.test(p.model||'')?`<div class="panel"><h2>缓存时长</h2><div class="seg">${[['5m','5 分钟'],['1h','1 小时']].map(([k,l])=>`<button class="${(['5m','1h'].includes(p.cache)?p.cache:/claude/i.test(p.model||'')?'1h':'5m')===k?'on':''}" data-a="setCache" data-v="${k}">${l}</button>`).join('')}</div>
     </div>`:''}
-  <div class="panel"><h2>参数</h2>${/anthropic\.com/.test(p.base||'')&&/claude-(opus|sonnet|haiku|fable|mythos)-(5|4-[78])/.test(p.model||'')?'':`
+  <div class="panel"><h2>参数</h2>${provOf(p)==='claude'?'':`
     <label class="f">温度<span class="inline"><input type="range" id="a-temp" min="0" max="2" step="0.05" data-s="api" data-k="temp" value="${p.temp??1}"><output>${p.temp??1}</output></span></label>
     <div class="grid2"><label class="f">Top P<input type="number" id="a-topp" min="0" max="1" step="0.01" data-s="api" data-k="topP" data-null="1" value="${p.topP??''}"></label>
     <label class="f">Top K<input type="number" id="a-topk" min="0" max="500" step="1" data-s="api" data-k="topK" data-null="1" value="${p.topK??''}"></label></div>`}
