@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.01.1';</script>
+<script>window.BYJ_VER='2026.12.01.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -421,7 +421,7 @@ html.eco .bar,html.eco .call .ln{-webkit-backdrop-filter:none;backdrop-filter:no
 .tabbar.wx button svg{width:25px;height:25px}.tabbar.wx button.on{color:var(--deep)}
 .tabbar.wx .wxn{top:2px;right:auto;left:calc(50% + 6px)}
 .chat .msg{gap:9px}.chat .msg.me{justify-content:flex-end}
-.chat .msg .col{max-width:calc(100% - 110px)}
+.chat .msg .col{max-width:calc(100% - 110px)}.chat .thr{padding-left:49px;margin-bottom:-6px}.chat .thr .col{max-width:calc(100% - 61px)}
 .chat .bub{border-radius:6px!important;box-shadow:none;position:relative}
 .chat .msg.ai .bub{background:var(--panel)}
 .chat .msg.me .bub{background:var(--accent);color:#fff;font-weight:500;text-shadow:0 0 1px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.3)}
@@ -1441,7 +1441,7 @@ function bubble(t,m,i){
   if(m.type==='narr')return`${th?`<div class="msg ai"><div class="col">${th}</div></div>`:''}<button class="narr${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${esc(m.content)}</button>`;
   const inner=m.type==='sticker'?(()=>{const s=findSticker(m.content);return`<button class="stk" data-a="msg" data-i="${i}">${s?`<img src="${esc(s.src)}" alt="${esc(m.content)}">`:`<span class="bub">[${esc(m.content)}]</span>`}</button>`})()
     :richBody(t,m,i,mine);
-  return`<div class="msg ${mine?'me':'ai'}" data-mi="${i}">${mine?'':av(c||{name:'?'},40)}<div class="col">${grp&&!mine?`<span class="who">${esc(dn(c))}</span>`:''}${th}${inner}${!mine&&m.hs?`<button class="hs${m.ho?' open':''}" data-a="hsTap" data-i="${i}" aria-label="心声">♡<span>${esc(m.hs)}</span></button>`:''}${mine?(m.by?`<span class="qt">${esc(dn(charById(m.by)))} 用你的手机发的</span>`:''):''}</div>${mine?av(mask(t),40):''}</div>`;
+  return`${th?`<div class="msg ai thr"><div class="col">${th}</div></div>`:''}<div class="msg ${mine?'me':'ai'}" data-mi="${i}">${mine?'':av(c||{name:'?'},40)}<div class="col">${grp&&!mine?`<span class="who">${esc(dn(c))}</span>`:''}${inner}${!mine&&m.hs?`<button class="hs${m.ho?' open':''}" data-a="hsTap" data-i="${i}" aria-label="心声">♡<span>${esc(m.hs)}</span></button>`:''}${mine?(m.by?`<span class="qt">${esc(dn(charById(m.by)))} 用你的手机发的</span>`:''):''}</div>${mine?av(mask(t),40):''}</div>`;
 }
 function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
   switch(m.type){
