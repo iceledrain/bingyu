@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.01.4';</script>
+<script>window.BYJ_VER='2026.12.01.5';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1107,7 +1107,7 @@ async function callAI0(system,messages,o={}){
 async function sseData(res,prov){const rd=res.body.getReader(),dec=new TextDecoder();let buf='',txt='',th='',usage=null,parts=[],fin='',inU={},outT=0,mdl='';
   const on=j=>{mdl=mdl||j.model||j.modelVersion||j.message?.model||'';if(prov==='openai'){const d=j.choices?.[0]?.delta||{};txt+=d.content||'';th+=rzOf(d);if(j.choices?.[0]?.finish_reason)fin=j.choices[0].finish_reason;if(j.usage)usage=j.usage}
     else if(prov==='gemini'){const c=j.candidates?.[0];if(c){parts.push(...(c.content?.parts||[]));if(c.finishReason)fin=c.finishReason}if(j.usageMetadata)usage=j.usageMetadata}
-    else{if(j.type==='content_block_delta'&&j.delta?.type==='text_delta')txt+=j.delta.text;if(j.type==='content_block_delta'&&j.delta?.type==='thinking_delta')th+=j.delta.thinking||'';if(j.type==='message_start')inU=j.message?.usage||{};if(j.type==='message_delta'){outT=j.usage?.output_tokens||0;if(j.delta?.stop_reason)fin=j.delta.stop_reason}if(j.type==='error')throw Object.assign(new Error(j.error?.message||'出错了'),{api:1})}};
+    else{if(j.type==='content_block_delta'&&j.delta?.type==='text_delta')txt+=j.delta.text;if(j.type==='content_block_delta'&&j.delta?.type==='thinking_delta')th+=j.delta.thinking||'';if(j.type==='message_start')inU=j.message?.usage||{};if(j.type==='message_delta'){outT=j.usage?.output_tokens||0;if(j.delta?.stop_reason)fin=j.delta.stop_reason}if(j.type==='error'){const t=j.error?.type,st={overloaded_error:529,rate_limit_error:429,api_error:500,timeout_error:504}[t]||0;throw Object.assign(new Error(st===529?'那边人太多，忙不过来，再试一次':st===429?'发太快被限流了，等一会儿再发':'接口那边出错了：'+(j.error?.message||t||'')),{api:1,...(st?{status:st}:{})})}}};
   for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
     while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l.startsWith('data:'))continue;const d=l.slice(5).trim();if(!d||d==='[DONE]')continue;let j;try{j=JSON.parse(d)}catch(e){continue}on(j)}}
   if(prov==='openai')return{choices:[{message:{content:txt,reasoning_content:th},finish_reason:fin}],usage:usage||{},model:mdl};
