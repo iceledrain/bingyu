@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.01.5';</script>
+<script>window.BYJ_VER='2026.12.01.6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -645,7 +645,7 @@ const def=()=>({v:4,loc:null,wx:{},
   presets:[{id:'p1',name:'默认',items:DEFAULT_ITEMS()}],activePreset:'p1',loreV:1,coreV:1,
   offline:{style:'',words:1000,evRate:10,books:[]},
   offStyles:[],cards:[],
-  threads:[],feed:[],orders:[],shop:{food:[],goods:[]},days:[],cal:{per:[]},
+  threads:[],feed:[],orders:[],wlog:[],shop:{food:[],goods:[]},days:[],cal:{per:[]},
   music:{songs:[],cur:null,with:null,mode:'all'},
   stickers:{groups:[{id:'g1',name:'默认',items:[]}]},
   lastTick:0,events:[],evWipe:{},memWipe:{},evGone:[],bkKey:false,lastSeen:0,
@@ -658,7 +658,7 @@ function mergeState(d){
   s.chat=Object.assign(CHAT_DEF(),d.chat||{});delete s.chat.ban;delete s.banV;if(!s.ctxV){if(+s.chat.ctx===40)s.chat.ctx=80;s.ctxV=1}if(!s.sumV){if(+s.chat.sumEvery===30)s.chat.sumEvery=60;s.sumV=1}if(!s.ctxV2){if(+s.chat.ctx===80)s.chat.ctx=40;if(+s.chat.sumEvery===60)s.chat.sumEvery=30;s.ctxV2=1}
   s.api=d.api&&Array.isArray(d.api.profiles)&&d.api.profiles.length?d.api:def().api;
   s.offline=Object.assign(def().offline,d.offline||{});
-  for(const k of ['chars','books','presets','masks','threads','feed','events','orders','days'])if(!Array.isArray(s[k]))s[k]=def()[k];
+  for(const k of ['chars','books','presets','masks','threads','feed','events','orders','days','wlog'])if(!Array.isArray(s[k]))s[k]=def()[k];
   delete s.soc;delete s.regex;
   s.shop=s.shop&&typeof s.shop==='object'?s.shop:{};for(const k of ['food','goods'])if(!Array.isArray(s.shop[k]))s.shop[k]=[];
   s.music=Object.assign(def().music,d.music&&typeof d.music==='object'?d.music:{});if(!Array.isArray(s.music.songs))s.music.songs=[];delete s.music.rec;
@@ -1813,9 +1813,10 @@ async function genPeek(c,how){const me=mask(c),t=dmFor(c.id);
     const a=l.match(/^\[(替发|拉黑|删除|删除好友)[:：]\s*([^:：\]]+?)\s*(?:[:：]\s*([^\]]+))?\]\s*$/);if(a){acts.push({k:a[1].replace('好友',''),who:a[2],text:(a[3]||'').trim()});continue}const p=l.split(/[｜|]/).map(s=>s.trim());if(p.length>=2)steps.push({app:p[0],saw:p[1],think:p[2]||''})}
   if(!steps.length)throw new Error('TA没看出什么，再试一次');
   return{steps,say,acts}}
+const wlog=(n,a)=>{S.wlog.push({id:uid(),t:Date.now(),n,a});if(S.wlog.length>200)S.wlog.splice(0,S.wlog.length-200)};
 function applyPeekActs(c,acts){const me=mask(c),done=[];
   for(const a of acts||[]){
-    if(a.k==='充钱'){const n=Math.round(Math.min(100000,Math.max(0,+a.amt||0))*100)/100;if(!n)continue;S.wallet=Math.round(((+S.wallet||0)+n)*100)/100;
+    if(a.k==='充钱'){const n=Math.round(Math.min(100000,Math.max(0,+a.amt||0))*100)/100;if(!n)continue;S.wallet=Math.round(((+S.wallet||0)+n)*100)/100;wlog(dn(c)+' 给你充的'+(a.text?' · '+a.text:''),n);
       logEvent(c.id,`${c.name}看到${me.name}钱包没什么钱，给TA充了¥${n}${a.text?'：'+a.text:''}`);done.push(`往你钱包里充了 ${money(n)}${a.text?'（'+a.text+'）':''}`);continue}const nm=String(a.who||'').trim().toLowerCase(),x=S.chars.find(y=>y.id!==c.id&&visible(y)&&[y.name,y.remark].some(n=>n&&n.toLowerCase()===nm));if(!x)continue;const r=rel(x),t2=dmFor(x.id);
     if(a.k==='替发'&&a.text){if(!visible(x))continue;t2.msgs.push({id:uid(),from:'me',type:'text',content:a.text.slice(0,200),by:c.id,t:Date.now()});t2.t=Date.now();
       if(!t2.pending&&!busy.has(t2.id))t2.pending=Date.now()+(60+Math.random()*240)*1000;
@@ -2226,11 +2227,17 @@ ctxPeek(v){const t=thread(v.id);if(!t)return{title:'不见了',body:''};const cs
   return{title:'记忆',body:`<div class="panel"><h2>近事<button class="tb red" data-a="evClr">清空</button></h2>
     ${ev.map(e=>`<div class="wrow"><span><b style="font-weight:400">${esc(e.text)}</b><small>${ago(e.t)}</small></span><button class="tb" data-a="evDel" data-id="${e.id}" aria-label="删除">×</button></div>`).join('')}
     ${old.map(c=>`<div class="wrow"><span><b style="font-weight:400">${esc(c.longMem)}</b><small>${esc(c.name)} · 很久以前</small></span><button class="tb" data-a="memDel" data-id="${c.id}" aria-label="删除">×</button></div>`).join('')}</div>`}},
-wallet(v){const ins=cardsNow().filter(k=>k.dir!=='out');
-  const L=[...S.threads.flatMap(t=>t.msgs.filter(m=>m.from==='me'&&!m.wh&&['order','parcel','hb','tf'].includes(m.type)).map(m=>({id:m.id,t:m.t,n:({order:'外卖',parcel:'网购',hb:'红包',tf:'转账'})[m.type]+' · '+dn(charById(t.chars[0]))+(m.content&&m.type!=='hb'?' · '+m.content:''),a:m.amt})))].sort((a,b)=>b.t-a.t).slice(0,80);
+wallet(v){const ins=cardsNow().filter(k=>k.dir!=='out'),nm=id=>dn(charById(id)),K={order:'外卖',parcel:'网购',hb:'红包',tf:'转账',pay:'代付'},L=[];
+  for(const t of S.threads)for(const m of t.msgs){if(m.wh||!(m.amt>0))continue;const who=m.from==='me'?nm(t.chars[0]):nm(m.from),tx=m.content&&m.type!=='hb'?' · '+m.content:'';
+    if(m.from==='me'&&K[m.type]&&m.type!=='pay'){L.push({id:m.id,t:m.t,n:K[m.type]+' · '+who+tx,a:-m.amt});if(m.state==='back')L.push({id:m.id,t:m.t+1,n:K[m.type]+'退回 · '+who,a:m.amt})}
+    else if(m.from!=='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='got')L.push({id:m.id,t:m.t,n:K[m.type]+' · '+who+tx,a:m.amt});
+    else if(m.from!=='me'&&m.type==='pay'&&m.state==='paid')L.push({id:m.id,t:m.t,n:'代付 · '+who+tx,a:-m.amt})}
+  for(const o of S.orders)if(!o.wh&&!o.card&&o.amt>0)L.push({id:o.id,t:o.t,n:(oKind(o)==='food'?'外卖':'网购')+' · '+o.content,a:-o.amt});
+  for(const x of S.wlog)if(!x.wh)L.push({id:x.id,t:x.t,n:x.n,a:x.a});
+  L.sort((a,b)=>b.t-a.t);L.length=Math.min(L.length,80);
   return{title:'钱包',body:`<div class="wbal"><small>余额</small><b>${money(S.wallet)}</b><button class="btn" data-a="topUp" style="margin-top:8px">充值</button></div>
-    <div class="panel"><h2>亲属卡</h2>${ins.map(k=>{const c=charById(k.charId),lim=+k.limit||0;return`<button class="kcard" data-a="cardEdit" data-id="${k.id}">${av(c,34)}<span><b>${esc(k.name||dn(c)+'的亲属卡')}</b><small>${lim?'额度 '+money(lim)+' · ':''}本月已用 ${money(k.used)}</small></span><em>${lim?money(lim-k.used):'不限'}</em></button>`}).join('')}</div>
-    <div class="panel"><h2>消费记录${L.length?'<button class="tb red" data-a="walletClr">清空</button>':''}</h2>${L.map(x=>`<div class="wrow"><span><b>${esc(x.n)}</b><small>${ago(x.t)}</small></span><em>-${money(x.a)}</em><button class="tb" data-a="walletDel" data-id="${x.id}" aria-label="删除">×</button></div>`).join('')}</div>`}},
+    ${ins.length?`<div class="panel"><h2>亲属卡</h2>${ins.map(k=>{const c=charById(k.charId),lim=+k.limit||0;return`<button class="kcard" data-a="cardEdit" data-id="${k.id}">${av(c,34)}<span><b>${esc(k.name||dn(c)+'的亲属卡')}</b><small>${lim?'额度 '+money(lim)+' · ':''}本月已用 ${money(k.used)}</small></span><em>${lim?money(lim-k.used):'不限'}</em></button>`}).join('')}</div>`:''}
+    ${L.length?`<div class="panel"><h2>记录<button class="tb red" data-a="walletClr">清空</button></h2>${L.map(x=>`<div class="wrow"><span><b>${esc(x.n)}</b><small>${ago(x.t)}</small></span><em>${x.a<0?'-':'+'}${money(Math.abs(x.a))}</em><button class="tb" data-a="walletDel" data-id="${x.id}" aria-label="删除">×</button></div>`).join('')}</div>`:''}`}},
 data(v){
   const msgs=S.threads.reduce((n,t)=>n+t.msgs.length,0),size=new Blob([JSON.stringify(S)]).size,mb=x=>x>=1048576?(x/1048576).toFixed(1)+' MB':Math.max(1,Math.round(x/1024))+' KB';
   const last=S.lastBackup?ago(S.lastBackup):'还没备份过';
@@ -2601,10 +2608,10 @@ const A={
     sheet(`<h3>${esc(k.name||'亲属卡')}</h3><input type="text" id="cdN" value="${esc(k.name||'')}" aria-label="名字"><input type="number" id="cdL" value="${k.limit||''}" inputmode="decimal" aria-label="额度"><input type="number" id="cdU" value="${k.used}" inputmode="decimal" aria-label="已用"><button class="btn" data-a="cardSave" data-id="${k.id}">保存</button><button class="opt red" data-a="cardDel" data-id="${k.id}">解绑</button>${CANCEL}`)},
   cardSave(el){const k=S.cards.find(x=>x.id===el.dataset.id);k.name=$('#cdN').value.trim();k.limit=Math.max(0,+$('#cdL').value||0);k.used=Math.max(0,+$('#cdU').value||0);save();closeSheet();render(true)},
   cardDel(el){confirmTap(el,()=>{S.cards=S.cards.filter(k=>k.id!==el.dataset.id);save();closeSheet();render(true)})},
-  walletDel(el){const id=el.dataset.id;for(const x of S.threads.flatMap(t=>t.msgs))if(x.id===id)x.wh=1;save();render(true)},
-  walletClr(el){confirmTap(el,()=>{for(const x of S.threads.flatMap(t=>t.msgs))if(x.from==='me'||x.kind)x.wh=1;save();render(true)})},
+  walletDel(el){const id=el.dataset.id;for(const x of [...S.threads.flatMap(t=>t.msgs),...S.orders,...S.wlog])if(x.id===id)x.wh=1;save();render(true)},
+  walletClr(el){confirmTap(el,()=>{for(const x of [...S.threads.flatMap(t=>t.msgs),...S.orders,...S.wlog])if(x.amt>0||x.a)x.wh=1;save();render(true)})},
   topUp(){sheet(`<h3>充值</h3><div class="chips" style="justify-content:center">${[50,100,200,500,1000,5000].map(n=>`<button data-a="topUpGo" data-v="${n}">${n}</button>`).join('')}</div><input type="number" id="topIn" step="0.01" min="0" aria-label="充值金额"><button class="btn" data-a="topUpGo">充值</button>${CANCEL}`)},
-  topUpGo(el){const a=Math.round((+(el?.dataset?.v||$('#topIn')?.value)||0)*100)/100;if(!(a>0)){toast('填个金额');return}S.wallet=Math.round(((+S.wallet||0)+a)*100)/100;save();closeSheet();render(true);toast('充了 '+money(a))},
+  topUpGo(el){const a=Math.round((+(el?.dataset?.v||$('#topIn')?.value)||0)*100)/100;if(!(a>0)){toast('填个金额');return}S.wallet=Math.round(((+S.wallet||0)+a)*100)/100;wlog('充值',a);save();closeSheet();render(true);toast('充了 '+money(a))},
   charMenu(){sheet(`<h3>添加</h3><button class="opt" data-a="newChar">新角色</button><button class="opt" data-a="newMask">新面具</button>${CANCEL}`)},
   newChar(){const c={id:uid(),name:'',remark:'',handle:'',avatar:'',persona:'',books:[]};S.chars.push(c);save();closeSheet();go({v:'charEdit',id:c.id})},
   editChar(el){closeSheet();go({v:'charEdit',id:el.dataset.id})},
