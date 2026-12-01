@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.11.30.2';</script>
+<script>window.BYJ_VER='2026.12.01.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -425,11 +425,12 @@ html.eco .bar,html.eco .call .ln{-webkit-backdrop-filter:none;backdrop-filter:no
 .chat .bub{border-radius:6px!important;box-shadow:none;position:relative}
 .chat .msg.ai .bub{background:var(--panel)}
 .chat .msg.me .bub{background:var(--accent);color:#fff;font-weight:500;text-shadow:0 0 1px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.3)}
-.chat .msg .col>.bub::before{content:"";position:absolute;top:10px;width:0;height:0;border:6px solid transparent}
-.chat .msg.ai .col>.bub::before{left:-11px;border-right-color:var(--panel)}
-.chat .msg.me .col>.bub::before{right:-11px;border-left-color:var(--accent)}
-.chat .msg .col>.who+.bub::before{top:10px}
-html.dark .chat .msg.me .bub{background:var(--bub-me);color:#fff;text-shadow:none}html.dark .chat .msg.me .col>.bub::before{border-left-color:var(--bub-me)}
+.chat .msg .col>.bub{--bl:rgba(255,255,255,.6);border-color:transparent!important}.chat .msg.me .col>.bub{--bl:rgba(255,255,255,.45)}html.dark .chat .msg .col>.bub{--bl:rgba(255,255,255,.06)}
+.chat .msg .col>.bub::before{content:"";position:absolute;top:16px;left:-1px;width:8.5px;height:8.5px;box-sizing:border-box;background:inherit;border:0 solid var(--bl);border-width:0 0 1px 1px;transform:translate(-50%,-50%) rotate(45deg);-webkit-clip-path:polygon(0 0,0 100%,100% 100%);clip-path:polygon(0 0,0 100%,100% 100%);pointer-events:none}
+.chat .msg.me .col>.bub::before{left:calc(100% + 1px);border-width:1px 1px 0 0;-webkit-clip-path:polygon(0 0,100% 0,100% 100%);clip-path:polygon(0 0,100% 0,100% 100%)}
+.chat .msg .col>.bub::after{content:"";position:absolute;inset:-1px;border:1px solid var(--bl);border-radius:inherit;pointer-events:none;--cut:linear-gradient(#000 11px,transparent 0 23px,#000 0);-webkit-mask:var(--cut) 0 0/2px 100% no-repeat,linear-gradient(#000,#000) 2px 0/calc(100% - 2px) 100% no-repeat;mask:var(--cut) 0 0/2px 100% no-repeat,linear-gradient(#000,#000) 2px 0/calc(100% - 2px) 100% no-repeat}
+.chat .msg.me .col>.bub::after{-webkit-mask:var(--cut) 100% 0/2px 100% no-repeat,linear-gradient(#000,#000) 0 0/calc(100% - 2px) 100% no-repeat;mask:var(--cut) 100% 0/2px 100% no-repeat,linear-gradient(#000,#000) 0 0/calc(100% - 2px) 100% no-repeat}
+html.dark .chat .msg.me .bub{background:var(--bub-me);color:#fff;text-shadow:none}
 html.dark .mheart svg{fill:#3a3a3c;stroke:#77777c}
 html.dark{--bg:#000;--bg2:#141416;--ink:#e8e8ea;--muted:#8e8e8e;--line:rgba(255,255,255,.12);--panel-rgb:28,28,30;--accent:#48484a;--accent-rgb:72,72,74;--accent-soft:#2c2c2e;--deep:#d1d1d1;--dbg:#d1d1d1;--accent-ink:#f2f2f2;--red:#636366;
   --bub:#2c2c2e;--bub-me:#4a4a4a;--lift:none;--ts:rgba(0,0,0,.6);color-scheme:dark;background:#000!important}
@@ -446,8 +447,8 @@ html.dark.wp .polaroid{background:rgba(255,255,255,.13);border-color:rgba(255,25
 html.dark.wp .ava .av{background:rgba(44,44,46,.45);border-color:rgba(255,255,255,.35)}
 html.wp{--bub-ai:rgba(var(--panel-rgb),max(.3,calc(var(--alpha) - .2)))}
 html.wp:not(.dark){--bub-me:rgba(112,112,122,max(.4,calc(var(--alpha) - .18)))}
-html.wp .chat .msg.ai .bub{background:var(--bub-ai)}html.wp .chat .msg.ai .col>.bub::before{border-right-color:var(--bub-ai)}
-html.wp .chat .msg.me .bub{background:var(--bub-me)}html.wp .chat .msg.me .col>.bub::before{border-left-color:var(--bub-me)}
+html.wp .chat .msg.ai .bub{background:var(--bub-ai)}
+html.wp .chat .msg.me .bub{background:var(--bub-me)}
 html.wp{--frost:blur(14px) saturate(1.5)}
 html.wp .ic-g::before{-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
 html.wp .ic-g::before{background:var(--bub-ai)}
