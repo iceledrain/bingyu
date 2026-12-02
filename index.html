@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.02.6';</script>
+<script>window.BYJ_VER='2026.12.02.7';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -90,7 +90,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .ck{display:flex;align-items:center;gap:9px;font-size:14.5px}
 .ck input,.cbx{width:20px;height:20px;accent-color:var(--accent);flex:none}
 input[type=text],input[type=password],input[type=number],input[type=url],textarea,select{font:16px/1.5 var(--body);color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;width:100%;box-sizing:border-box}
-textarea{min-height:96px;resize:vertical}
+textarea{min-height:96px;resize:vertical;overscroll-behavior:none}
 textarea.tall{min-height:220px}
 input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent-soft))}
@@ -1828,7 +1828,7 @@ function applyPeekActs(c,acts){const me=mask(c),done=[];
   if(done.length){sysMsg(dmFor(c.id),`${dn(c)} 动了你的手机：${done.join('；')}`);toast(`${dn(c)} 动了你的手机：${done.join('；')}`,6000)}
   return done}
 
-const noLead=x=>String(x||'').replace(/^\s*\n/,'');
+const noLead=x=>String(x||'').replace(/^[\s\u200b-\u200d\u2060\ufeff]*[\n\u2028\u2029]/,'');
 const money=a=>'¥'+(+a||0).toFixed(2);
 const parcelStage=m=>{if(m.state==='done')return'已签收';const f=(Date.now()-(m.t0||m.t||Date.now()))/Math.max(1,m.eta-(m.t0||m.t||m.eta));return f<.3?'已发货':'约'+gapText(Math.max(60e3,m.eta-Date.now()))+'后到'};
 function shopTick(now){const me=mask().name;
