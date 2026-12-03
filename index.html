@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.03.3';</script>
+<script>window.BYJ_VER='2026.12.03.4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1275,20 +1275,21 @@ function buildCtx(t,o={}){
     {const q=!group&&[...t.msgs].reverse().find(m=>m.from==='me'&&m.type==='pay'&&m.state==='new');if(q)tail.push(`【代付】${me.name}想让你替TA付 ¥${q.amt}：${q.content}，写 [代付] 或 [不付]。`)}
     if(pend)tail.push(`【没收的钱】${me.name}发来${pend.type==='hb'?'红包':'转账'}¥${pend.amt}${pend.content?'：'+pend.content:''}，写 [收下] 或 [退回]。`);
   }
-  if(!group&&mode!=='call')rules.push(`开头先写一行 <think>…</think>：一句话写接下来怎么做`);
+  if(!group&&mode!=='call')rules.push('开头先写一行 [念头:内容]：一句话写接下来怎么做');
   if(!group&&mode!=='call')rules.push('末尾另起一行写此刻的心情 [心情:词]');
   if(!group&&mode==='online')rules.push('再另起一行写此刻没说出口的心里话 [心声:内容]，8字以内，句子、词语、单字、一个符号都行');
   const pre=items.filter(i=>i.role!=='system'&&!inChat(i)).map(i=>({role:i.role,content:mac(i.content)}));
   const nameOf=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
   const imgAll=hist.map((m,i)=>m.type==='img'&&m.img?i:-1).filter(i=>i>=0),imgIdx=new Set(imgAll.slice(Math.max(0,Math.floor(imgAll.length/3)-1)*3));
-  const rows=[];let run=null,runK=null,dk0='';
+  const rows=[];let run=null,runK=null,mem=0,dk0='';
   hist.forEach((m,i)=>{
     if(isQuiet(m))return;
+    const sk=mode!=='offline'&&m.type==='narr'?sumOf(histStart+i):null;if(sk&&runK===sk)return;
     if(mode!=='offline'&&m.t){const k=dayLabel(m.t);if(k!==dk0){dk0=k;rows.push({role:'user',content:`（—— ${k} ——）`});run=null}}
     if(mode==='offline'){if(m.type==='narr'&&histStart+i>curAt)rows.push({role:m.from==='me'?'user':'assistant',content:m.content});return}
-    if(m.type==='narr'){const sk=sumOf(histStart+i);if(sk&&runK===sk)return;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
-    if(!isMark(m))run=null;
-    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name),...(imgIdx.has(i)?{imgs:[m.img]}:{}),...(isMark(m)?{bg:1}:{})})});
+    if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
+    if(!isMark(m))run=null,mem=0;
+    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name),...(imgIdx.has(i)?{imgs:[m.img]}:{}),...(isMark(m)&&mem?{bg:1}:{})})});
   const msgs=[...pre,...rows,...(o.lines||[])];
   {const end=msgs.length,la=msgs.map(x=>x.role).lastIndexOf('assistant')+1;
     [...items.filter(inChat),...LH.filter(e=>e.pos==='depth').map(e=>({dep:1,role:e.role,depth:e.role==='assistant'?1e9:+e.depth||0,content:(e.role==='user'||e.role==='assistant'?'':'【世界书】\n')+loreTx(e)}))].map(i=>({i,d:Math.max(0,Math.floor(+i.depth))})).sort((a,b)=>b.d-a.d)
@@ -1348,6 +1349,7 @@ function extractExtras(out,chat=true,keep=false){
   out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【(（]\s*心声\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d)=>hp(a??b??c??d));
   const tk=(x,first)=>{x=String(x||'').replace(/<\/?[a-z]{1,10}>/gi,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');if(x)first?tks.unshift(x):tks.push(x);return''};
   out=String(out).replace(/<\/t>/gi,'</think>').replace(new RegExp(`<(${THINK_TAG})>([\\s\\S]*?)<\\/\\1>`,'gi'),(_,t,x)=>tk(x)).replace(new RegExp(`^([\\s\\S]*?)<\\/(?:${THINK_TAG})>`,'i'),(_,x)=>tk(x,1));
+  let nt='';out=out.replace(/<念头>([\s\S]*?)<\/念头>|[\[【(（]\s*念头\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*[\[【(（]?\s*念头\s*[:：][ \t]*(.+)$/gm,(_,a,b,c)=>{const x=String(a??b??c).trim();if(x&&!nt)nt=x;return''});
   out=out.replace(new RegExp(`^\\s*<(?:${THINK_TAG})>([\\s\\S]*)$`,'i'),(_,x)=>{const f=stripForeign(x,keep);if(f.plan){tk(f.plan);return f.out}const j=x.indexOf('\n');if(j<0||(chat&&[...x].length>200)){tk(x);return''}tk(x.slice(0,j));return x.slice(j+1)});
   out=out.replace(/<(inner|now|todo|待办|profile)>[\s\S]*?<\/\1>/gi,'').replace(/<inner>[\s\S]*?(?=<tide>|$)/i,'').replace(/<\/?reply>/gi,'');
   out=stripForeign(out,keep).out;if(chat)out=stripPlan(out);
@@ -1355,7 +1357,7 @@ function extractExtras(out,chat=true,keep=false){
   out=out.replace(/<tide>([\s\S]*?)<\/tide>|\[心情[:：]\s*([^\]\n]*)\]/gi,(_,a,b)=>{mood.push((a??b).trim());return''});
   out=out.replace(/\[送亲属卡[:：]\s*([\d.]*)[^\]]*\]/g,(_,a)=>{cards.push({give:1,amt:Math.max(0,+a||0)});return''}).replace(/\[刷亲属卡[:：]([^:：\]]+)[:：]\s*([\d.]+)[^\]]*\]/g,(_,w,a)=>{cards.push({what:w.trim(),amt:+a||0});return''});
   out=out.replace(/\[已读不回\]/g,'[沉默]').replace(/\[(拉黑|解除拉黑|删除好友|沉默|收下|退回|代付|不付|语音通话|视频通话|拒接|挂断|查手机|回群)\]/g,(_,x)=>{acts.push(x);return''});
-  return{text:out.trim(),mood,acts,cards,hs,think:thinkCut(tks.filter(x=>x.split('\n').length<3).pop()||tks[tks.length-1]||'')};
+  return{text:out.trim(),mood,acts,cards,hs,think:thinkCut(nt||tks.filter(x=>x.split('\n').length<3).pop()||tks[tks.length-1]||'')};
 }
 const AWM=/^\s*[#＃]\s*(\d{1,2})(?:\s*[.、:：)）]\s*|\s+|$)(.*)$/;
 async function sortLeak(ex,ctx){const lines=ex.text.split('\n').map(l=>l.trim()).filter(Boolean),mark=l=>/^\[[^\]]+\]$/.test(l)||AWM.test(l);
