@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.03.8';</script>
+<script>window.BYJ_VER='2026.12.03.9';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -406,7 +406,8 @@ html.eco .bar,html.eco .call .ln{-webkit-backdrop-filter:none;backdrop-filter:no
 .wx .wxg>.row+.row::before,.wx .wxg>.wxr+.wxr::before{content:"";position:absolute;top:0;right:0;left:72px;border-top:1px solid var(--line)}
 .wx .wxg>.wxr+.wxr::before{left:54px}
 .wx .wxg>.row:active,.wx .wxg>.wxr:active{background:rgba(var(--accent-rgb),.1)}
-.wx .row .av,.msg .av,.tabbar.wx .av{border-radius:8px}
+.wx .row .av,.msg .av,.tabbar.wx .av,.wxme .av{border-radius:8px}
+.wxme{display:flex;align-items:center;gap:16px;width:100%;border:0;background:transparent;padding:30px 16px 28px 24px;text-align:left;color:var(--ink);font:inherit}.wxme b{flex:1;font-size:22px;font-weight:600}
 .wx .xn{display:flex;align-items:baseline;gap:8px}.wx .xn b{flex:1;max-width:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:16px}
 .wx .xn i{font-style:normal;font-size:11.5px;color:var(--muted);flex:none}
 .wx .row small{font-size:13px;margin-top:3px}
@@ -2073,19 +2074,20 @@ threads(v){dropBlank();
   const bar=[['dm',ICONS.messages,'聊天'],['people',ICONS.contacts,'通讯录'],['find',ICONS.plaza,'朋友圈'],['me',ICONS.person,'我']].map(([k,ic,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-t="${k}">${ic}<span>${l}</span>${k==='dm'&&un?`<i class="wxn">${un>99?'99+':un}</i>`:''}${k==='find'&&tab!=='find'&&feedNew()?'<i class="wxn dot"></i>':''}</button>`).join('');
   const nav={foot:bar,footCls:'tabbar wx'},go_=(a,ic,l,ex='',side='')=>`<button class="wxr" data-a="${a}" ${ex}><span class="wxi">${ICONS[ic]}</span><b>${l}</b>${side?`<em>${side}</em>`:''}<i class="chev">›</i></button>`;
   if(tab==='find'){const P=VIEWS.plaza(v);return{...P,...nav}}
-  if(tab==='me')return{title:'我',cls:'wx',...nav,body:`<div class="wxg">${go_('walletOpen','wallet','钱包','',money(S.wallet))}</div>
-    <div class="wxg">${go_('open','smile','表情包','data-v="stickers"')}${go_('chatSet','settings','聊天设置')}${go_('open','weather','天气','data-v="weather"',S.loc?esc(S.loc.name):'没设城市')}</div>`}
-  if(tab==='people')return{title:'通讯录',cls:'wx',...nav,right:`<button class="tb" data-a="charMenu" aria-label="添加">${ICONS.plus}</button>`,
+  if(tab==='me'){const m=mask();return{title:'',cls:'wx',...nav,body:`<div class="wxg"><button class="wxme" data-a="editMask" data-id="${m.id}">${av(m,64)}<b>${esc(m.name)}</b><i class="chev">›</i></button></div>
+    <div class="wxg">${go_('walletOpen','wallet','钱包','',money(S.wallet))}</div>
+    <div class="wxg">${go_('open','person','面具','data-v="masks"')}${go_('open','smile','表情包','data-v="stickers"')}${go_('open','weather','天气','data-v="weather"',S.loc?esc(S.loc.name):'没设城市')}</div>
+    <div class="wxg">${go_('chatSet','settings','聊天设置')}</div>`}}
+  if(tab==='people')return{title:'通讯录',cls:'wx',...nav,right:`<button class="tb" data-a="newChar" aria-label="添加">${ICONS.plus}</button>`,
     body:(S.chars.some(c=>!rel(c).youDeleted)?`<div class="wxg">`:'<div>')+(S.chars.filter(c=>!rel(c).youDeleted).map(c=>`<button class="row" data-a="editChar" data-hold="charHold" data-id="${c.id}">${av(c,40)}<span class="meta"><b>${esc(dn(c))}</b>${c.remark?`<small>${esc(c.name)}</small>`:''}</span>${rel(c).youBlocked?`<span class="pill">${rel(c).blockBy&&charById(rel(c).blockBy)?esc(dn(charById(rel(c).blockBy)))+'拉黑的':'已拉黑'}</span>`:''}</button>`).join(''))+`</div>`+
-    (S.chars.some(c=>rel(c).youDeleted)?`<div class="sec">已删除的好友</div><div class="wxg">`+S.chars.filter(c=>rel(c).youDeleted).map(c=>`<div class="row">${av(c,40)}<span class="meta"><b>${esc(dn(c))}</b><small>${rel(c).blockBy&&charById(rel(c).blockBy)?esc(dn(charById(rel(c).blockBy)))+' 用你手机删的 · ':''}聊天记录还留着</small></span><span class="side h"><button class="tb" data-a="reAdd" data-id="${c.id}">重新添加</button><button class="tb red" data-a="delChar" data-id="${c.id}">删除</button></span></div>`).join('')+`</div>`:'')+
-    `<div class="wxg">`+
-    S.masks.map(m=>`<div class="row">${av(m,40)}<button class="meta" data-a="editMask" data-id="${m.id}"><b>${esc(m.name)}</b><small>${(()=>{const b=S.chars.filter(c=>c.mask===m.id).map(dn);return b.length?esc('绑定：'+b.join('、'))+' · ':''})()}${esc((m.persona||'').replace(/\n/g,' '))}</small></button><span class="side">${m.id===S.activeMask?'<span class="pill fill">戴着</span>':`<button class="tb" data-a="useMask" data-id="${m.id}">戴上</button>`}</span></div>`).join('')+`</div>`};
+    (S.chars.some(c=>rel(c).youDeleted)?`<div class="sec">已删除的好友</div><div class="wxg">`+S.chars.filter(c=>rel(c).youDeleted).map(c=>`<div class="row">${av(c,40)}<span class="meta"><b>${esc(dn(c))}</b><small>${rel(c).blockBy&&charById(rel(c).blockBy)?esc(dn(charById(rel(c).blockBy)))+' 用你手机删的 · ':''}聊天记录还留着</small></span><span class="side h"><button class="tb" data-a="reAdd" data-id="${c.id}">重新添加</button><button class="tb red" data-a="delChar" data-id="${c.id}">删除</button></span></div>`).join('')+`</div>`:'')};
   const list=S.threads.filter(t=>!(t.type==='dm'&&rel(charById(t.chars[0])||{rel:{}}).youDeleted)).sort((a,b)=>(b.t||0)-(a.t||0));
   const rows=list.map(t=>{const cs=t.chars.map(charById).filter(Boolean);const lm=t.msgs[t.msgs.length-1];
     return`<button class="row" data-a="openThread" data-id="${t.id}"><span class="wxa">${t.type==='dm'?av(cs[0]||{name:'?'},48):(t.avatar?av(t,48):`<span class="grpav">${cs.slice(0,4).map(c=>av(c,22)).join('')}</span>`)}${t.unread?`<i class="wxn">${t.unread>99?'99+':t.unread}</i>`:''}</span><span class="meta"><span class="xn"><b>${esc(threadTitle(t))}</b><i>${lm?ago(lm.t):''}</i></span><small>${t.mode==='offline'?'[线下] ':''}${esc(lastPreview(t))}</small></span></button>`}).join('');
   return{title:un?`聊天(${un})`:'聊天',cls:'wx',right:`<button class="tb" data-a="newThread" aria-label="新建">${ICONS.plus}</button>`,...nav,
     body:rows?`<div class="wxg">${rows}</div>`:''};
 },
+masks(){return{title:'面具',cls:'wx',right:`<button class="tb" data-a="newMask" aria-label="添加">${ICONS.plus}</button>`,body:`<div class="wxg">`+S.masks.map(m=>`<div class="row">${av(m,40)}<button class="meta" data-a="editMask" data-id="${m.id}"><b>${esc(m.name)}</b><small>${(()=>{const b=S.chars.filter(c=>c.mask===m.id).map(dn);return b.length?esc('绑定：'+b.join('、'))+' · ':''})()}${esc((m.persona||'').replace(/\n/g,' '))}</small></button><span class="side">${m.id===S.activeMask?'<span class="pill fill">戴着</span>':`<button class="tb" data-a="useMask" data-id="${m.id}">戴上</button>`}</span></div>`).join('')+`</div>`}},
 chat(v){
   const t=thread(v.id);if(!t)return{title:'不见了',body:''};if(t.unread){t.unread=0;save()}
   if(v.off==null)v.off=t.mode==='offline'?1:0;
@@ -2649,7 +2651,6 @@ const A={
   walletClr(el){confirmTap(el,()=>{for(const x of [...S.threads.flatMap(t=>t.msgs),...S.orders,...S.wlog])if(x.amt>0||x.a)x.wh=1;save();render(true)})},
   topUp(){sheet(`<h3>充值</h3><div class="chips" style="justify-content:center">${[50,100,200,500,1000,5000].map(n=>`<button data-a="topUpGo" data-v="${n}">${n}</button>`).join('')}</div><input type="number" id="topIn" step="0.01" min="0" aria-label="充值金额"><button class="btn" data-a="topUpGo">充值</button>${CANCEL}`)},
   topUpGo(el){const a=Math.round((+(el?.dataset?.v||$('#topIn')?.value)||0)*100)/100;if(!(a>0)){toast('填个金额');return}S.wallet=Math.round(((+S.wallet||0)+a)*100)/100;wlog('充值',a);save();closeSheet();render(true);toast('充了 '+money(a))},
-  charMenu(){sheet(`<h3>添加</h3><button class="opt" data-a="newChar">新角色</button><button class="opt" data-a="newMask">新面具</button>${CANCEL}`)},
   newChar(){const c={id:uid(),name:'',remark:'',handle:'',avatar:'',persona:'',books:[]};S.chars.push(c);save();closeSheet();go({v:'charEdit',id:c.id})},
   editChar(el){closeSheet();go({v:'charEdit',id:el.dataset.id})},
   pShop(el){const t=thread(cur().id);closeSheet();go({v:el.dataset.k==='goods'?'goods':'food',to:t.chars[0]})},
