@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.03.4';</script>
+<script>window.BYJ_VER='2026.12.03.5';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1288,7 +1288,7 @@ function buildCtx(t,o={}){
     if(mode!=='offline'&&m.t){const k=dayLabel(m.t);if(k!==dk0){dk0=k;rows.push({role:'user',content:`（—— ${k} ——）`});run=null}}
     if(mode==='offline'){if(m.type==='narr'&&histStart+i>curAt)rows.push({role:m.from==='me'?'user':'assistant',content:m.content});return}
     if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
-    if(!isMark(m))run=null,mem=0;
+    if(!isMark(m)){run=null;if(m.type!=='sys')mem=0}
     rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name),...(imgIdx.has(i)?{imgs:[m.img]}:{}),...(isMark(m)&&mem?{bg:1}:{})})});
   const msgs=[...pre,...rows,...(o.lines||[])];
   {const end=msgs.length,la=msgs.map(x=>x.role).lastIndexOf('assistant')+1;
@@ -1344,12 +1344,28 @@ function stripPlan(out){const me=mask().name,lines=out.split('\n');
     if(/你|您|[\[<？?｜|]/.test(l))break;
     if(!(who.test(l)&&PLAN_CUE.test(l)&&mulls(l))&&mulls(l)<3)break;lines.shift()}
   return lines.join('\n').trim()||out}
+const NT_PAIR={'[':']','【':'】','(':')','（':'）'};
+function takeNote(text){const own=[],mid=[],keep=[],ok=a=>a.map(x=>x.replace(/[*\s]+$/,'').trim()).filter(x=>x&&!/^(内容|…+|\.{2,})$/.test(x));
+  const bal=(s,o)=>{const c=NT_PAIR[o];let d=1;for(let i=0;i<s.length;i++){if(s[i]===o)d++;else if(s[i]===c&&!--d)return i}return -1};
+  const L=String(text).replace(/<念头>([\s\S]*?)<\/念头>/g,(_,x)=>{own.push(x);return'\n'}).split('\n');
+  for(let i=0;i<L.length;i++){const l=L[i];
+    let m=l.match(/^[\s*]*(?:<念头>|[\[【]\s*念头\s*[\]】]|念头\s*[:：])\s*(.*)$/);
+    if(m){own.push(m[1].replace(/[\]】*\s]+$/,''));continue}
+    m=l.match(/^(.*?)([\[【(（])\s*念头\s*[:：]\s*(.*)$/)||l.match(/^([\s*]*)([\[【])\s*念头\s+(.*)$/);
+    const pre=m?m[1].replace(/[\s*]/g,''):'';
+    if(!m||(pre&&/[(（]/.test(m[2]))){keep.push(l);continue}
+    let x=m[3],k=bal(x,m[2]),rest='';
+    if(k>=0){rest=x.slice(k+1);x=x.slice(0,k)}
+    else if(i+1<L.length&&!/^\s*[\[【(（<]/.test(L[i+1])){const k2=bal(L[i+1],m[2]);if(k2>=0){x+='\n'+L[i+1].slice(0,k2);rest=L[i+1].slice(k2+1);i++}}
+    (pre?mid:own).push(x);
+    const r=(m[1]+' '+rest).replace(/^[\s*]+|[\s*]+$/g,'');if(r)keep.push(r)}
+  const a=ok(own),b=ok(mid);return{out:keep.join('\n'),nt:a[0]||b[b.length-1]||''}}
 function extractExtras(out,chat=true,keep=false){
   const tks=[];let hs='';const hp=x=>{x=noTail(x);if(x)hs=x;return''};
   out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【(（]\s*心声\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d)=>hp(a??b??c??d));
   const tk=(x,first)=>{x=String(x||'').replace(/<\/?[a-z]{1,10}>/gi,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');if(x)first?tks.unshift(x):tks.push(x);return''};
   out=String(out).replace(/<\/t>/gi,'</think>').replace(new RegExp(`<(${THINK_TAG})>([\\s\\S]*?)<\\/\\1>`,'gi'),(_,t,x)=>tk(x)).replace(new RegExp(`^([\\s\\S]*?)<\\/(?:${THINK_TAG})>`,'i'),(_,x)=>tk(x,1));
-  let nt='';out=out.replace(/<念头>([\s\S]*?)<\/念头>|[\[【(（]\s*念头\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*[\[【(（]?\s*念头\s*[:：][ \t]*(.+)$/gm,(_,a,b,c)=>{const x=String(a??b??c).trim();if(x&&!nt)nt=x;return''});
+  let nt='';{const y=takeNote(out);out=y.out;nt=y.nt;for(let i=tks.length-1;i>=0&&!nt;i--)nt=takeNote(tks[i]).nt}
   out=out.replace(new RegExp(`^\\s*<(?:${THINK_TAG})>([\\s\\S]*)$`,'i'),(_,x)=>{const f=stripForeign(x,keep);if(f.plan){tk(f.plan);return f.out}const j=x.indexOf('\n');if(j<0||(chat&&[...x].length>200)){tk(x);return''}tk(x.slice(0,j));return x.slice(j+1)});
   out=out.replace(/<(inner|now|todo|待办|profile)>[\s\S]*?<\/\1>/gi,'').replace(/<inner>[\s\S]*?(?=<tide>|$)/i,'').replace(/<\/?reply>/gi,'');
   out=stripForeign(out,keep).out;if(chat)out=stripPlan(out);
@@ -1526,7 +1542,7 @@ async function reply(t,extra,stamps,free){
     await linkLoad(t);const ctx=buildCtx(t,{ev:1,pro:!!extra}),at=t.msgs.length,tg=extra?{tag:'auto'}:{};if(extra)ctx.msgs.push({role:'user',content:extra});
     const offMax=ctx.mode==='offline'?{max:Math.max((num(api()?.maxTokens)||2048)-4096,Math.round((num((t.offline||S.offline).words)||1000)*3)+2000)}:{};
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,...tg,...offMax});
-    if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(r.text)&&!r.text.replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/\[[^\]\n]*\]/g,'').trim()){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,...tg});if(r2.text)r=r2}catch(e){}}
+    if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(r.text)&&!extractExtras(r.text,true,ctx.chars.some(langOf)).text.replace(/\[[^\]\n]*\]/g,'').trim()){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,...tg});if(r2.text)r=r2}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
     const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(ctx.mode==='online')ex.text=noAct(ex.text);
     applyMood(ctx,ex);applyActs(ctx,ex);if(!ctx.group&&ctx.chars[0]){applyMoney(t,ex,ctx.chars[0]);applyCards(t,ex,ctx.chars[0])}save();
