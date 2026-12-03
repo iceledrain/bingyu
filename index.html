@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.03.2';</script>
+<script>window.BYJ_VER='2026.12.03.3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1344,7 +1344,7 @@ function stripPlan(out){const me=mask().name,lines=out.split('\n');
     if(!(who.test(l)&&PLAN_CUE.test(l)&&mulls(l))&&mulls(l)<3)break;lines.shift()}
   return lines.join('\n').trim()||out}
 function extractExtras(out,chat=true,keep=false){
-  const tks=[];let hs='';const hp=x=>{x=noTail([...noTail(x)].slice(0,8).join(''));if(x)hs=x;return''};
+  const tks=[];let hs='';const hp=x=>{x=noTail(x);if(x)hs=x;return''};
   out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【(（]\s*心声\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d)=>hp(a??b??c??d));
   const tk=(x,first)=>{x=String(x||'').replace(/<\/?[a-z]{1,10}>/gi,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');if(x)first?tks.unshift(x):tks.push(x);return''};
   out=String(out).replace(/<\/t>/gi,'</think>').replace(new RegExp(`<(${THINK_TAG})>([\\s\\S]*?)<\\/\\1>`,'gi'),(_,t,x)=>tk(x)).replace(new RegExp(`^([\\s\\S]*?)<\\/(?:${THINK_TAG})>`,'i'),(_,x)=>tk(x,1));
@@ -1355,7 +1355,7 @@ function extractExtras(out,chat=true,keep=false){
   out=out.replace(/<tide>([\s\S]*?)<\/tide>|\[心情[:：]\s*([^\]\n]*)\]/gi,(_,a,b)=>{mood.push((a??b).trim());return''});
   out=out.replace(/\[送亲属卡[:：]\s*([\d.]*)[^\]]*\]/g,(_,a)=>{cards.push({give:1,amt:Math.max(0,+a||0)});return''}).replace(/\[刷亲属卡[:：]([^:：\]]+)[:：]\s*([\d.]+)[^\]]*\]/g,(_,w,a)=>{cards.push({what:w.trim(),amt:+a||0});return''});
   out=out.replace(/\[已读不回\]/g,'[沉默]').replace(/\[(拉黑|解除拉黑|删除好友|沉默|收下|退回|代付|不付|语音通话|视频通话|拒接|挂断|查手机|回群)\]/g,(_,x)=>{acts.push(x);return''});
-  return{text:out.trim(),mood,acts,cards,hs,think:thinkCut(tks.find(x=>x.split('\n').length<3)||tks[0]||'')};
+  return{text:out.trim(),mood,acts,cards,hs,think:thinkCut(tks.filter(x=>x.split('\n').length<3).pop()||tks[tks.length-1]||'')};
 }
 const AWM=/^\s*[#＃]\s*(\d{1,2})(?:\s*[.、:：)）]\s*|\s+|$)(.*)$/;
 async function sortLeak(ex,ctx){const lines=ex.text.split('\n').map(l=>l.trim()).filter(Boolean),mark=l=>/^\[[^\]]+\]$/.test(l)||AWM.test(l);
