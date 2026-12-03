@@ -2,8 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.03.11';</script>
-<link rel="stylesheet" href="fonts/manhei/font.css">
+<script>window.BYJ_VER='2026.12.03.12';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -408,7 +407,6 @@ html.eco .bar,html.eco .call .ln{-webkit-backdrop-filter:none;backdrop-filter:no
 .wx .wxg>.wxr+.wxr::before{left:54px}
 .wx .wxg>.row:active,.wx .wxg>.wxr:active{background:rgba(var(--accent-rgb),.1)}
 .wx .row .av,.msg .av,.tabbar.wx .av,.wxme .av{border-radius:8px}
-html.zt{--body:"LXGW Marker Gothic",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
 .wxme{display:flex;align-items:center;gap:16px;width:100%;border:0;background:transparent;padding:30px 16px 28px 24px;text-align:left;color:var(--ink);font:inherit}.wxme b{flex:1;font-size:20px;font-weight:400}
 .wx .xn{display:flex;align-items:baseline;gap:8px}.wx .xn b{flex:1;max-width:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:16px}
 .wx .xn i{font-style:normal;font-size:11.5px;color:var(--muted);flex:none}
@@ -660,7 +658,7 @@ const def=()=>({v:4,loc:null,wx:{},
 function mergeState(d){
   const b=def();if(!d||typeof d!=='object'||![2,3,4].includes(d.v))return b;
   const s=Object.assign(b,d);
-  s.look=Object.assign(def().look,d.look||{});for(const k of['alpha','clear','clV','font','customFont','appWalls','dark','icons','homeIcon','order','caption','v5'])delete s.look[k];
+  s.look=Object.assign(def().look,d.look||{});for(const k of['alpha','clear','clV','font','customFont','zt','appWalls','dark','icons','homeIcon','order','caption','v5'])delete s.look[k];
   s.chat=Object.assign(CHAT_DEF(),d.chat||{});delete s.chat.ban;delete s.banV;if(!s.ctxV){if(+s.chat.ctx===40)s.chat.ctx=80;s.ctxV=1}if(!s.sumV){if(+s.chat.sumEvery===30)s.chat.sumEvery=60;s.sumV=1}if(!s.ctxV2){if(+s.chat.ctx===80)s.chat.ctx=40;if(+s.chat.sumEvery===60)s.chat.sumEvery=30;s.ctxV2=1}
   s.api=d.api&&Array.isArray(d.api.profiles)&&d.api.profiles.length?d.api:def().api;
   s.offline=Object.assign(def().offline,d.offline||{});
@@ -744,7 +742,7 @@ const isNight=()=>{const h=locNow().getHours();return h<7||h>=19};
 const darkOn=()=>{const n=S.look.theme||'auto';return n==='on'||(n==='auto'&&isNight())};
 function applyLook(){
   const L=S.look,r=document.documentElement;r.classList.toggle('full',!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches));
-  setAppH();r.style.setProperty('--fs',L.fs+'px');r.classList.toggle('zt',L.zt==='manhei');
+  setAppH();r.style.setProperty('--fs',L.fs+'px');
   const dk=darkOn();r.classList.toggle('dark',dk);
   {const wp=L.wallpaper||'',W=$('#wall');r.classList.toggle('wp',!!wp);
     if(W&&W._wp!==wp){W._wp=wp;W.style.background=wp?`url("${String(wp).replace(/"/g,'%22')}") center/cover no-repeat`:''}
@@ -2309,8 +2307,7 @@ settings(v){
     <div class="panel"><h2>壁纸</h2>${L.wallpaper?`<div class="wpv" style="background-image:url(${L.wallpaper})"></div>`:''}
       <div class="btns">${fileBtn(L.wallpaper?'换一张':'选一张','accept="image/*" data-img="wall"')}${L.wallpaper?'<button class="btn o" data-a="clrWall">去掉</button>':''}</div>
       </div>
-    <div class="panel"><h2>夜间</h2><div class="chips">${[['auto',S.loc?'跟'+esc(S.loc.name)+'时间':'跟时间'],['off','日间'],['on','夜间']].map(([k,n])=>`<button class="${(L.theme||'auto')===k?'on':''}" data-a="lookTheme" data-v="${k}">${n}</button>`).join('')}</div></div>
-    <div class="panel"><h2>字体</h2><div class="chips">${[['','手机自带'],['manhei','霞鹜漫黑']].map(([k,n])=>`<button class="${(L.zt||'')===k?'on':''}" data-a="lookFont" data-v="${k}">${n}</button>`).join('')}</div></div>`}}
+    <div class="panel"><h2>夜间</h2><div class="chips">${[['auto',S.loc?'跟'+esc(S.loc.name)+'时间':'跟时间'],['off','日间'],['on','夜间']].map(([k,n])=>`<button class="${(L.theme||'auto')===k?'on':''}" data-a="lookTheme" data-v="${k}">${n}</button>`).join('')}</div></div>`}}
   if(tab==='chat'){
     const card=p=>`<div class="row apic${p.id===S.api.active?' on':''}"><span class="pv">${esc((p.name||'?')[0])}</span><button class="meta" data-a="editApi" data-id="${p.id}"><b>${esc(p.name)}</b><small>${esc(p.model||'没填模型')}${hostOf(p.base)?' · '+esc(hostOf(p.base)):''}${p.key?'':' · 没填 Key'}</small></button><span class="side h">${p.id===S.api.active?'<span class="pill fill">默认</span>':`<button class="tb" data-a="useApiId" data-id="${p.id}">设为默认</button>`}${(n=>n?`<small class="pill">${n} 个角色在用</small>`:'')(S.chars.filter(c=>c.api===p.id).length)}</span></div>`;
     return{title:'设置',body:head+`
@@ -2637,7 +2634,6 @@ const A={
     try{const b=await ttsAudio(line);try{vAudio&&vAudio.pause()}catch(e){}vAudio=new Audio(URL.createObjectURL(b));vAudio.play().catch(()=>{});toast('连上啦 🫧')}catch(e){toast(e.message,6500)}
     finally{if(el.isConnected){el.disabled=false;el.textContent='测试连接'}}},
   lookTheme(el){S.look.theme=el.dataset.v;save();applyLook();render(true)},
-  lookFont(el){S.look.zt=el.dataset.v;save();applyLook();render(true)},
   clrWall(){S.look.wallpaper='';save();applyLook();render(true)},
   useMask(el){S.activeMask=el.dataset.id;save();closeSheet();render(true);toast('现在戴着：'+mask().name)},
   editMask(el){closeSheet();go({v:'maskEdit',id:el.dataset.id})},

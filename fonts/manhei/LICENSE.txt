@@ -1,5 +1,0 @@
-霞鹜漫黑 LXGW Marker Gothic
-作者 LXGW，SIL Open Font License 1.1
-https://github.com/lxgw/LxgwMarkerGothic
-https://openfontlicense.org
-网页切片来自中文网字计划（npm: cn-fontsource-lxgw-marker-gothic-regular 1.0.1）
