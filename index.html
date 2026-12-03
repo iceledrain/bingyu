@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.03.1';</script>
+<script>window.BYJ_VER='2026.12.03.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1320,8 +1320,10 @@ function splitStickers(line){const out=[];let rest=line;const re=/\[(sticker|表
     else if(k==='语音')out.push({type:'voice',content:v,dur:voiceDur(v)});
     else if(k==='分享歌曲'){const [ti,ar]=splitSong(v);if(ti)out.push({type:'share',kind:'song',title:ti,sub:ar})}
     else if(/代付/.test(k)){const p=v.split(/[:：]/);out.push({type:'pay',content:p[0].trim(),amt:Math.max(.01,Math.round((parseFloat(String(p[1]||'').replace(/[^\d.]/g,''))||20)*100)/100),state:'new'})}
-    else if(k==='网购'){const p=v.split(/[:：]/);out.push({type:'parcel',content:p[0].trim(),amt:Math.max(1,Math.round((parseFloat(String(p[1]||'').replace(/[^\d.]/g,''))||99)*100)/100),state:'go',t0:Date.now(),eta:parcelEta()})}
-    else if(k==='外卖'){const p=v.split(/[:：]/);out.push({type:'order',content:p[0].trim(),amt:Math.max(1,Math.round((parseFloat(String(p[1]||'').replace(/[^\d.]/g,''))||25)*100)/100),state:'go',eta:foodEta()})}
+    else if(k==='网购'||k==='外卖'){const p=v.split(/[:：]/),u=p.length<2&&p[0].match(/^(.*?)[\s，,·]*(?:[¥￥]\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*[元块])\s*$/),w=(u?u[1]:p[0]).trim(),a=parseFloat(u?u[2]||u[3]:String(p[1]||'').replace(/[^\d.]/g,''));
+      if(!(a>0)||!w){if(w)out.push({type:'text',content:w})}
+      else if(k==='网购')out.push({type:'parcel',content:w,amt:Math.max(1,Math.round(a*100)/100),state:'go',t0:Date.now(),eta:parcelEta()});
+      else out.push({type:'order',content:w,amt:Math.max(1,Math.round(a*100)/100),state:'go',eta:foodEta()})}
     else{const p=v.split(/[:：]/),a=Math.round((parseFloat(String(p[0]).replace(/[^\d.]/g,''))||5.2)*100)/100;out.push({type:k==='红包'?'hb':'tf',amt:Math.max(.01,a),content:p.slice(1).join('：').trim()||(k==='红包'?'恭喜发财':''),state:'new'})}
     rest=rest.slice(m.index+m[0].length)}
   rest=hit?cl(rest):rest.trim();if(rest)out.push({type:'text',content:rest});return out}
