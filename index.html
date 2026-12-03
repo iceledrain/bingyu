@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.03.13';</script>
+<script>window.BYJ_VER='2026.12.03.14';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1623,8 +1623,6 @@ const feedNew=()=>S.feed.some(p=>p.author==='me'?(p.replies||[]).some(r=>r.autho
 const aboutMe=me=>(me.name==='user'?'和你聊天的人（user）还没设名字，称呼TA时直接用「你」。':'')+(me.persona?`关于${me.name}：${me.persona}`:me.name==='user'?'':`和你聊天的人叫${me.name}。`);
 const macOf=(s,c)=>String(s||'').replaceAll('{{char}}',c?.name||'TA').replaceAll('{{user}}',mask(c).name);
 
-const charBooksPanel=c=>`<div class="panel"><h2>${esc(dn(c))}的世界书<button class="tb" data-a="newCharBook" data-c="${c.id}">新建</button></h2>
-    ${S.books.filter(b=>b.scope!=='global'&&(c.books||[]).includes(b.id)).map(b=>`<button class="row" data-a="editBook" data-id="${b.id}"><span class="meta"><b>${esc(b.name)}</b><small>${b.entries.length} 条</small></span><i class="chev">›</i></button>`).join('')}</div>`;
 const sysFor=(c,extra)=>whoTag(sysFor0(c,extra),c?.id);
 const sysFor0=(c,extra)=>{const me=mask(c),k=extra.indexOf('\u0001'),[l0,l1]=k<0?['','']:extra.slice(0,k).split('\u0002'),lore=l1?l1+'\n\n':'',rest=k<0?extra:extra.slice(k+1);return`${l0?l0+'\n\n':''}你是${c.name}。\n${c.persona.replaceAll('{{user}}',me.name).replaceAll('{{char}}',c.name)}\n\n${aboutMe(me)}\n\n${lore}${rest}`};
 async function charReply(p,c,toWhat,toId,toName){
@@ -2094,7 +2092,7 @@ chat(v){
   const t=thread(v.id);if(!t)return{title:'不见了',body:''};if(t.unread){t.unread=0;save()}
   if(v.off==null)v.off=t.mode==='offline'?1:0;
   talkMode(t,v.off?'offline':'online');
-  const right=HEART+`<button class="tb" data-a="chatMenu" aria-label="聊天设置">···</button>`,after=()=>{const c=$('#content');c.scrollTop=c.scrollHeight;const ta=$('#msgIn');if(ta)ta.addEventListener('input',()=>{ta.style.height='40px';ta.style.height=Math.min(140,ta.scrollHeight)+'px'})};
+  const right=HEART+`<button class="tb" data-a="chatMenu" aria-label="更多">···</button>`,after=()=>{const c=$('#content');c.scrollTop=c.scrollHeight;const ta=$('#msgIn');if(ta)ta.addEventListener('input',()=>{ta.style.height='40px';ta.style.height=Math.min(140,ta.scrollHeight)+'px'})};
   if(v.off)return{title:threadTitle(t),sub:'见面中',cls:'chat offv',right,body:msgsHTML(t),
     foot:`<textarea id="msgIn" rows="1" aria-label="你的动作和话"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`,
     after};
@@ -2330,8 +2328,8 @@ settings(v){
       <div class="btns">${fileBtn('恢复数据','accept=".json,application/json,text/plain" id="impFile"')}</div></div>
     <div class="panel"><h2>清空</h2><button class="btn red" data-a="resetAll" style="align-self:flex-start">清空全部数据</button></div>`,after:D.after};
 },
-chatPrefs(v){const C=S.chat,T=v?.tid&&thread(v.tid),cs=T?T.chars.map(charById).filter(Boolean):[];
-  return{title:'聊天设置',sub:T?threadTitle(T):'',body:`${cs.map(charBooksPanel).join('')}    <div class="panel"><h2>记忆</h2>
+chatPrefs(){const C=S.chat;
+  return{title:'聊天设置',body:`<div class="panel"><h2>记忆</h2>
       <label class="f">读最近几条<span class="inline"><input type="range" id="ch-ctx" min="6" max="200" step="2" data-s="chat" data-k="ctx" value="${C.ctx}"><output>${C.ctx}</output></span></label>
       <label class="f">每几条总结一次<span class="inline"><input type="range" id="ch-every" min="10" max="100" step="5" data-s="chat" data-k="sumEvery" value="${C.sumEvery}"><output>${C.sumEvery}</output></span></label></div>
     <div class="panel"><h2>朋友圈</h2><button class="btn o" data-a="charPostPick" style="align-self:flex-start">让TA发一条朋友圈</button></div>`}},
@@ -2435,7 +2433,7 @@ const A={
   reAdd(el){const c=charById(el.dataset.id);rel(c).youDeleted=false;if(!rel(c).youBlocked)delete rel(c).blockBy;const t=dmFor(c.id);sysMsg(t,`你重新添加了 ${dn(c)}`);save();render();toast('重新加上了')},
   newThread(){sheet(`<h3>新建</h3><button class="opt" data-a="newDm">单聊</button><button class="opt" data-a="newGroupChat">群聊</button>${CANCEL}`)},
   dataMore(){const v=stack[stack.length-1];v.more=!v.more;render(true)},
-  chatSet(){closeSheet();const v=cur();go(v?.v==='chat'&&thread(v.id)?{v:'chatPrefs',tid:v.id}:{v:'chatPrefs'})},
+  chatSet(){closeSheet();go({v:'chatPrefs'})},
   newDm(){pickChar('和谁聊？','dmGo')},
   dmGo(el){const t=dmFor(el.dataset.id);closeSheet();go({v:'chat',id:t.id})},
   newGroupChat(){if(S.chars.length<2){toast('群聊至少要 2 个角色');return}
@@ -2472,7 +2470,7 @@ const A={
   chatMenu(){const t=thread(cur().id);
     const o=(a,l,x='')=>`<button class="opt l${x}" data-a="${a}"><span>${l}</span><i>›</i></button>`,dm=t.type==='dm',c=charById(t.chars[0]);
     sheet(`<h3>${esc(threadTitle(t))}</h3>
-    <div class="grp">${o('chatSet','聊天设置')}${cur().off?o('openOffline','见面设置'):''}</div>
+    ${cur().off?`<div class="grp">${o('openOffline','见面设置')}</div>`:''}
     <div class="grp">${o('sentOpen','提示词')}${o('ctxPeek','记忆')}${o('openSummary','总结')}${dm?o('openCharFromChat','资料'):o('openGroupEdit','成员')}</div>
     <div class="grp">${dm?(rel(c).youBlocked?o('unblock','解除拉黑'):o('block','拉黑',' red')):''}
     ${o('delThread',dm?'清空':'删除',' red')}</div>
@@ -2662,7 +2660,6 @@ const A={
   delChar(el){confirmTap(el,()=>purgeChar(el.dataset.id||cur().id))},
   charHold(el){const c=charById(el.dataset.id);if(!c)return;sheet(`<h3>${esc(dn(c))}</h3><button class="opt red" data-a="delChar" data-id="${c.id}">删除</button>${CANCEL}`)},
   bookMenu(){sheet(`<h3>世界书</h3><button class="opt" data-a="newBook">新建</button><button class="opt" data-a="importBookSheet">导入</button>${CANCEL}`)},
-  newCharBook(el){const c=charById(el?.dataset.c);if(!c)return;const b={id:uid(),name:dn(c)+'的世界书',scope:'local',entries:[]};S.books.push(b);(c.books||=[]).push(b.id);save();go({v:'bookEdit',id:b.id})},
   newBook(){const b={id:uid(),name:'',scope:cur()?.v==='books'&&cur().tab==='local'?'local':'global',entries:[]};S.books.push(b);save();closeSheet();go({v:'bookEdit',id:b.id})},
   importBookSheet(){fileSheet('导入世界书','*/*','impBook','')},
   impBookGo(){const ta=$('#impBookTa'),t=ta.value.trim();let d=null;try{d=JSON.parse(t)}catch(e){}try{const b=d&&typeof d==='object'?toBook(d,ta.dataset.name):textBook(t,ta.dataset.name);if(cur()?.v==='books')b.scope=cur().tab==='local'?'local':'global';S.books.push(b);save();closeSheet();go({v:'bookEdit',id:b.id});toast('导入了 '+b.entries.length+' 条')}catch(e){toast(e.message||'不是有效的 JSON')}},
