@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.03.5';</script>
+<script>window.BYJ_VER='2026.12.03.6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -884,27 +884,37 @@ function avaHTML(){const c=moodChar()||S.chars.find(visible),R='<span class="rin
   if(!c)return`<button class="ava" data-a="open" data-v="threads" data-t="people">${R}<span class="av" style="--s:92px">+</span></span><b class="nm">还没有 TA</b></button>`;
   const t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);
   return`<button class="ava" data-a="tideOpen" data-id="${c.id}" aria-label="和${esc(dn(c))}聊天">${R}${av(c,92)}</span><b class="kao">${esc(kaoOf(c.mood,t?t.msgs.length:0))}</b></button>`}
-const MOOD_BAD=/偏执|疯|病态|崩溃|绝望|杀|毁|黑化|阴暗|阴郁|窒息|恨|囚|锁|血|死|暴怒|狂|扭曲|失控|厌世|恶心|发狠|暴躁|阴沉|冷漠|阴冷|戾/;
-const MOODS='开心 得意 满足 安心 惬意 平静 期待 好奇 心动 着迷 想你 黏人 宠溺 心软 心疼 感动 害羞 紧张 心虚 愧疚 无奈 懵了 发呆 犯困 无聊 寂寞 失落 难过 委屈 别扭 吃醋 不安 担心 烦躁 赌气 生气 嘴硬 想逗你 占有欲 动情 在意'.split(' ');
-const softMood=w=>{if(!w)return w;let x=String(w).replace(/[^\u4e00-\u9fff]/g,'');if(MOODS.includes(x))return x;if(/占有|独占/.test(x))return'占有欲';if(/醋|嫉妒/.test(x))return'吃醋';if(MOOD_BAD.test(w))return'平静';
-  const M={欢喜:'开心',雀跃:'开心',高兴:'开心',甜蜜:'开心',踏实:'安心',放松:'惬意',慵懒:'惬意',悸动:'心动',沉醉:'着迷',上头:'着迷',惦记:'想你',牵挂:'想你',想念:'想你',依恋:'黏人',撒娇:'黏人',温柔:'宠溺',羞赧:'害羞',脸红:'害羞',局促:'紧张',慌乱:'紧张',无语:'无奈',走神:'发呆',疲惫:'犯困',困了:'犯困',孤单:'寂寞',怅然:'失落',心酸:'难过',伤心:'难过',嫉妒:'吃醋',焦躁:'烦躁',烦闷:'烦躁',郁闷:'烦躁',不满:'赌气',恼火:'生气',逞强:'嘴硬',傲娇:'嘴硬',使坏:'想逗你',坏笑:'想逗你',霸道:'占有欲',渴望:'动情',想要:'动情',心痒:'动情',餍足:'满足',温暖:'心软',美滋滋:'开心',乐呵呵:'开心',笑嘻嘻:'开心',甜滋滋:'开心',气鼓鼓:'生气',气呼呼:'生气',想贴贴:'想你',懵懵:'懵了',心虚虚:'心虚',酸溜溜:'吃醋',委屈巴巴:'委屈',可怜巴巴:'委屈',困兮兮:'犯困',软乎乎:'心软',暖洋洋:'心软',平平静静:'平静',开开心心:'开心'};
-  x=x.replace(/^(心情|有点儿?|有些|有一点|一点点?|好|超|很|特别|非常|贼|巨|小小|微微|略|小(?=..$))+/,'').replace(/[的了啦呀哦嘛呢]+$/,'');if(M[x])return M[x];
-  if(MOODS.includes(x))return x;
-  for(const[re,k]of[[/醋|酸|嫉/,'吃醋'],[/屈|憋/,'委屈'],[/泄气|丧|沮|低落|落寞/,'失落'],[/烦|躁|不耐|不爽|闷|心累/,'烦躁'],[/怒|恼|火|不悦|不高兴|不满|气/,'生气'],[/警|戒|防备|在意|在乎|上心|护/,'在意'],[/疑|惑|纳闷|诧|愣/,'懵了'],[/怕|慌|忐忑|不踏实/,'不安'],[/担|忧|挂心/,'担心'],[/伤|哭|难受|痛/,'难过'],[/想|念|惦/,'想你'],[/羞|臊/,'害羞'],[/乐|喜|欢|笑|甜|爽/,'开心'],[/困|累|乏|倦/,'犯困']])if(re.test(x))return k;
+const MOOD_BAD=/偏执|病态|杀|毁|黑化|囚|锁|血|扭曲|发狠|戾|窒息|失控|疯|狂/;
+const MOOD_KAO={开心:['^_^','↖(^ω^)↗','( ^ω^ )','(*≧ω≦)','(＾▽＾)'],得意:['(￣▽￣)','(￣ω￣)','( ｀∀´)'],满足:['(´▽`)','(*´∀`*)','( ˘ω˘ )'],安心:['(´ー`)','( ´ ▽ ` )','^ ^'],惬意:['(￣～￣)','(´ω`)~','( ˘▽˘ )'],平静:['( ･_･ )','(・ｰ・)','(￣-￣)'],期待:['(☆_☆)','(*^▽^*)','(・∀・)'],兴奋:['(≧▽≦)','ヽ(´▽`)ノ','(ﾉ≧∀≦)ﾉ'],好奇:['(・ω・)?','( ･◇･)?','(OvO)'],
+  心动:['(/ω＼)','(*ﾉωﾉ)','(〃ω〃)'],着迷:['(♡ω♡)','(*´﹃`*)','(☆ω☆)'],想你:['(｡･ω･｡)ﾉ','U・x・U','(´･ω･`)'],黏人:['(っ´ω`)っ','(つω`*)','(づ｡･ω･)づ'],宠溺:['(*´ω`*)','(´∀`)','( ´▽`)ﾉ'],心软:['(´ω`)','(｡-ω-｡)','(*´-`)'],心疼:['(´；ω；`)','(；ω；)','(´･_･`)'],感动:['(T▽T)','(；▽；)','(*T^T*)'],
+  害羞:['⁄(⁄ ⁄ ⁄ω⁄ ⁄ ⁄)⁄','(*/ω＼*)','(ノ_＜)','(〃▽〃)'],紧张:['(；・∀・)','(°_°;)','(・_・;)'],心虚:['(￣▽￣;)','(・_・ヾ','^^;'],愧疚:['m(_ _)m','(｡_ _｡)','(´._.`)'],无奈:['╮(╯▽╰)╭','┐(´ー`)┌','(￣_￣)'],懵了:['( ? _ ? )','(・_・)?','(°ー°〃)'],发呆:['( ・_・)','(・ - ・)','(￣.￣)'],
+  犯困:['(( _ _ ))..zzzZZ','(´-ω-`)zzz','(-_-) zzZ'],无聊:['(￣ー￣)','(-ω-)','( ´_ゝ`)'],寂寞:['( ._.)','(｡･_･｡)','(´･ω･`)…'],失落:['(´-ω-`)','(._.)','( ´△｀)'],难过:['T_T','(T . T)','(；_；)','(╥_╥)'],委屈:['(；へ；)','(｡>_<｡)','(´；д；`)'],别扭:['(・へ・)','(￣^￣)','(¬_¬)'],吃醋:['(￣へ￣)','(¬､¬)','( ｀ε´ )'],
+  不安:['(；´･ω･)','(´°ω°`)','(・ω・;)'],担心:['(；´･ω･`)','(´･_･`;)','(・_・`)'],烦躁:['=_=','(－_－#)','(ーー゛)'],赌气:['(｀へ´)','ヽ(｀⌒´)ノ','(＞へ＜)'],生气:['(｡ì _ í｡)','(>_<)','(｀Д´)','(╬￣皿￣)'],嘴硬:['( ｀ー´)','(￣^￣)ゞ','(¬_¬ )'],想逗你:['(￣ー￣)✧','(・∀・)ﾉ','(｀∀´)Ψ'],占有欲:['(｀・ω・´)','(・`ω´・)','( ｀_ゝ´)'],
+  动情:['(*´д`*)','(⁄ ⁄>⁄ω⁄<⁄ ⁄)','(〃´ω`〃)'],在意:['(・_・)','( ・ω・)','(・・ )'],惊讶:['(O_o)','(°o°)','Σ(°△°)','(゜ロ゜)'],尴尬:['(；一_一)','(^_^;)','(￣ω￣;)'],无语:['(￣_￣;)','...(-_-)','(；¬_¬)'],害怕:['(>_<;)','(；ﾟДﾟ)','(°ロ°;)'],焦虑:['(；´Д`)','(＞﹏＜)','(；°_°)'],疲惫:['(×_×)','_(:3」∠)_','(；´ρ`)'],
+  想哭:['(╥﹏╥)','(T^T)','(；ω；`)'],受伤:['(｡╯︵╰｡)','(´；_；`)','(；_；`)'],后悔:['(´-﹏-`)','orz','(；-_-)'],不耐烦:['(￣ヘ￣)','(-_-)…','(¬_¬)ﾉ'],嫌弃:['(¬д¬)','(→_→)','(；¬д¬)'],冷淡:['(－_－)','( -_・)','(￣ ￣)'],失望:['(-_-;)','(´ー`)…','(´-_-`)'],郁闷:['(－ω－)','(＿ ＿|||)','(;´д｀)'],
+  崩溃:['(ﾉД`)','(/TДT)/','(╯°Д°)╯'],火大:['(ノ｀Д´)ノ','(#｀皿´)','(｀Д´#)'],心累:['(´Д｀)','(=_=)','(´-｀)…'],麻木:['( ˙-˙ )','(・-・)','(　-_-)'],厌倦:['(-_-)','(´_`)','(￣ー￣)…'],绝望:['OTL','(×﹏×)','(；Д；)'],不甘:['(｀；ω；´)','(≧へ≦)','(｀⌒´メ)']};
+const MOODS=Object.keys(MOOD_KAO);
+const MOOD_SYN={欢喜:'开心',雀跃:'开心',高兴:'开心',甜蜜:'开心',惊喜:'开心',快乐:'开心',愉快:'开心',美滋滋:'开心',乐呵呵:'开心',笑嘻嘻:'开心',甜滋滋:'开心',开开心心:'开心',激动:'兴奋',亢奋:'兴奋',骄傲:'得意',自豪:'得意',嘚瑟:'得意',餍足:'满足',踏实:'安心',释然:'安心',松了口气:'安心',松口气:'安心',放心:'安心',放松:'惬意',慵懒:'惬意',舒服:'惬意',舒坦:'惬意',自在:'惬意',
+  冷静:'平静',淡定:'平静',平和:'平静',专注:'平静',认真:'平静',平平静静:'平静',盼着:'期待',憧憬:'期待',悸动:'心动',喜欢:'心动',沉醉:'着迷',上头:'着迷',迷恋:'着迷',沉迷:'着迷',惦记:'想你',牵挂:'想你',想念:'想你',想贴贴:'黏人',想抱抱:'黏人',舍不得:'黏人',依恋:'黏人',撒娇:'黏人',温柔:'宠溺',纵容:'宠溺',温暖:'心软',软乎乎:'心软',暖洋洋:'心软',疼惜:'心疼',怜惜:'心疼',触动:'感动',动容:'感动',
+  羞赧:'害羞',脸红:'害羞',不好意思:'害羞',局促:'紧张',慌乱:'紧张',慌张:'紧张',理亏:'心虚',心虚虚:'心虚',自责:'愧疚',内疚:'愧疚',抱歉:'愧疚',歉疚:'愧疚',没辙:'无奈',认命:'无奈',叹气:'无奈',走神:'发呆',出神:'发呆',茫然:'懵了',迷茫:'懵了',懵懵:'懵了',困了:'犯困',困兮兮:'犯困',没事干:'无聊',孤单:'寂寞',孤独:'寂寞',空虚:'寂寞',冷清:'寂寞',
+  怅然:'失落',沮丧:'失落',低落:'失落',丧气:'失落',空落落:'失落',落寞:'失落',消沉:'失落',不开心:'失落',心酸:'难过',伤心:'难过',悲伤:'难过',难受:'难过',心碎:'受伤',受挫:'受伤',刺痛:'受伤',委屈巴巴:'委屈',可怜巴巴:'委屈',幽怨:'委屈',哀怨:'委屈',憋屈:'委屈',闹别扭:'别扭',不乐意:'别扭',不情愿:'别扭',嫉妒:'吃醋',酸溜溜:'吃醋',忐忑:'不安',担忧:'担心',
+  焦躁:'烦躁',心烦:'烦躁',麻烦:'烦躁',不快:'烦躁',不满:'赌气',不想理:'赌气',恼火:'生气',愤怒:'生气',恼怒:'生气',气鼓鼓:'生气',气呼呼:'生气',逞强:'嘴硬',傲娇:'嘴硬',使坏:'想逗你',坏笑:'想逗你',霸道:'占有欲',渴望:'动情',想要:'动情',心痒:'动情',酥麻:'动情',震惊:'惊讶',吃惊:'惊讶',意外:'惊讶',错愕:'惊讶',诧异:'惊讶',窘迫:'尴尬',难堪:'尴尬',无言:'无语',语塞:'无语',
+  惊恐:'害怕',恐惧:'害怕',后怕:'害怕',焦急:'焦虑',着急:'焦虑',心急:'焦虑',疲倦:'疲惫',疲乏:'疲惫',累:'疲惫',鼻酸:'想哭',哽咽:'想哭',懊悔:'后悔',懊恼:'后悔',不耐:'不耐烦',没耐心:'不耐烦',嫌烦:'不耐烦',反感:'嫌弃',厌恶:'嫌弃',鄙视:'嫌弃',恶心:'嫌弃',看不上:'嫌弃',冷漠:'冷淡',疏离:'冷淡',淡漠:'冷淡',阴冷:'冷淡',懒得理:'冷淡',敷衍:'冷淡',冷:'冷淡',冷脸:'冷淡',
+  寒心:'失望',心凉:'失望',心寒:'失望',憋闷:'郁闷',阴沉:'郁闷',阴郁:'郁闷',压抑:'郁闷',烦闷:'郁闷',破防:'崩溃',裂开:'崩溃',受不了:'崩溃',撑不住:'崩溃',窝火:'火大',暴躁:'火大',暴怒:'火大',炸毛:'火大',气炸:'火大',无力:'心累',累觉不爱:'心累',麻了:'麻木',木然:'麻木',厌世:'厌倦',腻了:'厌倦',没劲:'厌倦',没意思:'厌倦',倦怠:'厌倦',厌烦:'厌倦',
+  死心:'绝望',心如死灰:'绝望',心灰意冷:'绝望',万念俱灰:'绝望',想死:'绝望',不服:'不甘',不甘心:'不甘',较劲:'不甘',意难平:'不甘',
+  酸:'吃醋',酸涩:'难过',酸楚:'难过',纳闷:'懵了',不知所措:'懵了',被冷落:'委屈',没脾气:'无奈',没脾气了:'无奈',拿你没办法:'无奈',哭笑不得:'无奈',头疼:'无奈',头大:'烦躁',发脾气:'生气',黑脸:'生气',哼:'赌气',蔫:'失落',蔫了:'失落',幸福:'满足',吃饱喝足:'满足',摇尾巴:'开心',服了:'无语',一言难尽:'无语',人麻了:'麻木',看呆:'着迷',看呆了:'着迷',你是我的:'占有欲',天塌了:'崩溃',被哄好了:'安心',暖暖的:'感动',感动哭了:'感动',吓一跳:'惊讶',傻眼:'惊讶'};
+const MOOD_RE=[[/感动|动容|暖心/,'感动'],[/鼻.*酸|眼.*[热红湿]|红了眼/,'想哭'],[/醋|嫉|吃味|酸/,'吃醋'],[/[憋压忍].*火|咬牙/,'生气'],[/不想理|不理你|闷气|脾气|怄/,'赌气'],[/只许|只准|是我的|不放手|不想放手|不许/,'占有欲'],[/黏|粘人|贴贴|抱抱|[想要求]抱|蹭|舍不得|不想(分开|走|挂|放|离开|你走)/,'黏人'],[/屈|憋|怨/,'委屈'],[/绝望|心灰|死灰|死心|无可恋/,'绝望'],[/崩|破防|裂开|塌/,'崩溃'],[/暴|炸|火大|窝火|冒火|三丈/,'火大'],[/不耐/,'不耐烦'],[/嫌|鄙|厌恶|反感|恶心|不屑/,'嫌弃'],
+  [/厌|腻|倦怠|没劲|提不起劲|没意思|摆烂|^不想/,'厌倦'],[/嘴硬|口是心非|不承认|才没有|才不|装作?不|假装/,'嘴硬'],[/别扭|拧巴|不自在|不乐意|不情愿/,'别扭'],[/冷(?!静)|淡漠|漠然|疏离|敷衍|懒得|无所谓|随便/,'冷淡'],[/失望|寒心|心凉|心寒|扫兴/,'失望'],[/心累|无力/,'心累'],[/麻木|发麻|麻了/,'麻木'],[/不甘|不服/,'不甘'],[/悔|懊/,'后悔'],[/尬|窘|难堪|社死|抠地|下不来台/,'尴尬'],[/无语|无言|语塞/,'无语'],
+  [/泄气|丧|沮|低落|落寞|消沉/,'失落'],[/郁|闷|压抑|心塞|堵|隐忍/,'郁闷'],[/烦|躁|不爽/,'烦躁'],[/怒|恼|火|不悦|不高兴|不满|气|恨/,'生气'],[/心虚|理亏/,'心虚'],[/警|戒|防备|在意|在乎|上心|护/,'在意'],[/惊|诧|震|愕/,'惊讶'],[/疑|惑|愣|茫|懵/,'懵了'],[/怕|惧|恐|吓/,'害怕'],[/焦|急|压力/,'焦虑'],[/慌|忐忑|不踏实|不安|没安全感|患得患失|七上八下/,'不安'],[/担|忧|挂心|放心不下|不放心/,'担心'],
+  [/哭|泪|哽/,'想哭'],[/扎心|刺痛|被伤|心碎/,'受伤'],[/伤|难受|痛/,'难过'],[/逗|欺负|使坏|捉弄|玩味|戏谑/,'想逗你'],[/想亲|想吻|情动|情欲|燥热/,'动情'],[/困|想睡|没睡醒|欲睡/,'犯困'],[/想(你|她|他|见|着)|^想$|念|惦/,'想你'],[/羞|臊/,'害羞'],[/兴奋|激动|亢/,'兴奋'],[/得意|得逞|嘚瑟/,'得意'],[/盼|期待|等不及|迫不及待|求夸/,'期待'],[/着迷|入迷|移不开/,'着迷'],[/心动|悸|小鹿|心跳/,'心动'],
+  [/安心|踏实|松.*气|如释重负|哄好/,'安心'],[/无聊|没事干/,'无聊'],[/发呆|放空|走神|出神/,'发呆'],[/乐|喜|欢|笑|甜|爽|愉|不错|美滋/,'开心'],[/累|乏|倦|疲|掏空/,'疲惫']];
+const softMood=w=>{if(!w)return w;let x=String(w).replace(/[^一-鿿]/g,'');if(MOODS.includes(x))return x;if(MOOD_SYN[x])return MOOD_SYN[x];if(/占有|独占/.test(x))return'占有欲';if(/抓狂/.test(x))return'烦躁';if(/狂喜|若狂/.test(x))return'兴奋';if(/想.*疯|疯.*想|想死[你她他]/.test(x))return'想你';if(/气疯/.test(x))return'火大';if(/[要快逼]疯|疯掉/.test(x))return'崩溃';if(MOOD_BAD.test(x))return'平静';
+  x=x.replace(/^(心情|有点儿?|有些|有一点|一点点?|好|超|很|特别|非常|贼|巨|小小|微微|略|小(?=..$))+/,'').replace(/[的了啦呀哦嘛呢]+$/,'');
+  if(MOODS.includes(x))return x;if(MOOD_SYN[x])return MOOD_SYN[x];
+  const y=x.replace(/(得?要死|死|要命|爆|炸|极|透|坏|得不行|不行)$/,'');if(MOODS.includes(y))return y;if(MOOD_SYN[y])return MOOD_SYN[y];
+  for(const[re,k]of MOOD_RE)if(re.test(x))return k;
   return'平静'};
-const MOOD_KAO=[[/想逗你/,['(￣ー￣)','(￣▽￣)']],[/在意/,['(・_・)','(｀・ω・´)']],[/开心|高兴|愉快|满足|得意|雀跃|兴奋|期待|欢喜|甜/,['^_^','↖(^ω^)↗','( ^ω^ )','(*≧ω≦)','(OvO)','(☆_☆)']],
-  [/害羞|脸红|心动|心跳|慌|紧张|着迷|动情/,['⁄(⁄ ⁄ ⁄ω⁄ ⁄ ⁄)⁄','(/ω＼)','(ノ_＜)']],
-  [/尴尬|心虚|无语|无奈|汗|囧/,['^^;']],
-  [/惊|诧|吓|震/,['(O_o)']],
-  [/懵|疑|愣|奇怪|困惑|好奇|发呆/,['( ? _ ? )']],
-  [/想|念|惦记|牵挂|盼|黏/,['(｡･ω･｡)ﾉ','U・x・U','(´･ω･`)']],
-  [/吃醋|别扭|不爽|闷|烦|酸|赌气|嘴硬|占有/,['(¬_¬)','(╯3╰)','=_=','(-.-)y-.,\u00a0o\u00a0O']],
-  [/生气|恼|火|怒/,['(｡ì _ í｡)','(>_<)','(¬_¬)']],
-  [/难过|委屈|失落|低落|心疼|担心|不安|愧|寂寞/,['T_T','(T . T)','(´･ω･`)']],
-  [/困|累|疲|倦|无聊/,['(( _ _ ))..zzzZZ','(´-ω-`)']],
-  [/心软|温柔|宠溺|感动/,['(*´ω`*)','(｡･ω･｡)']],
-  [/安心|惬意|平静|安静|平常|放松|踏实|安稳|平淡/,['(｡･ω･｡)','^ ^','(´-ω-`)']]];
-function kaoOf(mood,seed){const m=MOOD_KAO.find(([re])=>re.test(mood||''));return m?m[1][Math.abs(seed|0)%m[1].length]:'(｡･ω･｡)'}
+function kaoOf(mood,seed){const m=MOOD_KAO[mood]||MOOD_KAO[softMood(mood)];return m?m[Math.abs(seed|0)%m.length]:'(｡･ω･｡)'}
 let sfxAC;
 function sfx(k){if(!k||k==='off')return;try{sfxAC=sfxAC||new (window.AudioContext||window.webkitAudioContext)();if(sfxAC.state==='suspended')sfxAC.resume()}catch(e){return}
   if(k==='mix')k=['drop','ice','bubble'][Math.floor(Math.random()*3)];
@@ -1344,28 +1354,32 @@ function stripPlan(out){const me=mask().name,lines=out.split('\n');
     if(/你|您|[\[<？?｜|]/.test(l))break;
     if(!(who.test(l)&&PLAN_CUE.test(l)&&mulls(l))&&mulls(l)<3)break;lines.shift()}
   return lines.join('\n').trim()||out}
-const NT_PAIR={'[':']','【':'】','(':')','（':'）'};
-function takeNote(text){const own=[],mid=[],keep=[],ok=a=>a.map(x=>x.replace(/[*\s]+$/,'').trim()).filter(x=>x&&!/^(内容|…+|\.{2,})$/.test(x));
-  const bal=(s,o)=>{const c=NT_PAIR[o];let d=1;for(let i=0;i<s.length;i++){if(s[i]===o)d++;else if(s[i]===c&&!--d)return i}return -1};
-  const L=String(text).replace(/<念头>([\s\S]*?)<\/念头>/g,(_,x)=>{own.push(x);return'\n'}).split('\n');
+function takeNote(text){const own=[],mid=[],keep=[];
+  const fam=o=>'[【'.includes(o)?['[【',']】']:['(（',')）'],bal=(s,o,d=1)=>{const[op,cl]=fam(o);for(let i=0;i<s.length;i++){if(op.includes(s[i]))d++;else if(cl.includes(s[i])&&!--d)return i}return -1};
+  const tidy=x=>String(x).replace(/^[\s*:：]+|[\s*]+$/g,''),blank=x=>!x||/^(内容|…+|\.{2,}|x+|一句话)$/i.test(x),pick=a=>a.map(tidy).find(x=>!blank(x))||'';
+  const L=String(text).replace(/<念头>([\s\S]*?)<\/念头>/g,(_,x)=>{own.push(x);return'\n'}).split(/\r?\n/),first=L.findIndex(l=>l.trim());
   for(let i=0;i<L.length;i++){const l=L[i];
-    let m=l.match(/^[\s*]*(?:<念头>|[\[【]\s*念头\s*[\]】]|念头\s*[:：])\s*(.*)$/);
-    if(m){own.push(m[1].replace(/[\]】*\s]+$/,''));continue}
+    let m=l.match(/^[\s*]*(?:<念头>|[\[【]\s*念头\s*[\]】])[\s*]*[:：]?\s*(.*)$/)||(i===first&&l.match(/^[\s*]*念头[\s*]*[:：][\s*]*(.*)$/));
+    if(m){let x=m[1].replace(/[\s*]+$/,'');if(/[\]】]$/.test(x)&&bal(x,'[',1)===x.length-1)x=x.slice(0,-1);
+      if(!x&&i+1<L.length&&L[i+1].trim()&&!/^\s*[\[【(（<#]/.test(L[i+1]))x=L[++i];own.push(x);continue}
     m=l.match(/^(.*?)([\[【(（])\s*念头\s*[:：]\s*(.*)$/)||l.match(/^([\s*]*)([\[【])\s*念头\s+(.*)$/);
-    const pre=m?m[1].replace(/[\s*]/g,''):'';
-    if(!m||(pre&&/[(（]/.test(m[2]))){keep.push(l);continue}
-    let x=m[3],k=bal(x,m[2]),rest='';
+    if(!m){keep.push(l);continue}
+    const pre=m[1].replace(/[\s*]/g,'');let x=m[3],k=bal(x,m[2]),rest='';
     if(k>=0){rest=x.slice(k+1);x=x.slice(0,k)}
-    else if(i+1<L.length&&!/^\s*[\[【(（<]/.test(L[i+1])){const k2=bal(L[i+1],m[2]);if(k2>=0){x+='\n'+L[i+1].slice(0,k2);rest=L[i+1].slice(k2+1);i++}}
+    else if(pre&&'(（'.includes(m[2])){keep.push(l);continue}
+    else if(!pre&&i+1<L.length){const n=L[i+1].replace(/[\s*]+$/,''),k2=bal(n,m[2]);
+      if(k2>0&&k2===n.length-1&&n.length<=40&&!/^\s*[\[【(（<#]/.test(n)&&!/[:;：；^]$/.test(n.slice(0,k2))){x+='\n'+n.slice(0,k2);i++}}
+    const c=rest.match(/^[\s*]*[:：]\s*(.+)$/);if(c){x=blank(tidy(x))?c[1]:x+'，'+c[1];rest=''}
     (pre?mid:own).push(x);
-    const r=(m[1]+' '+rest).replace(/^[\s*]+|[\s*]+$/g,'');if(r)keep.push(r)}
-  const a=ok(own),b=ok(mid);return{out:keep.join('\n'),nt:a[0]||b[b.length-1]||''}}
+    const head=m[1].replace(/[\s*]+$/,'');if(head.trim())keep.push(head);
+    if(rest.replace(/[\s*。.，,、；;！!]/g,''))L.splice(i+1,0,rest)}
+  return{out:keep.join('\n'),nt:pick(own)||pick(mid)}}
 function extractExtras(out,chat=true,keep=false){
   const tks=[];let hs='';const hp=x=>{x=noTail(x);if(x)hs=x;return''};
   out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【(（]\s*心声\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d)=>hp(a??b??c??d));
   const tk=(x,first)=>{x=String(x||'').replace(/<\/?[a-z]{1,10}>/gi,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');if(x)first?tks.unshift(x):tks.push(x);return''};
   out=String(out).replace(/<\/t>/gi,'</think>').replace(new RegExp(`<(${THINK_TAG})>([\\s\\S]*?)<\\/\\1>`,'gi'),(_,t,x)=>tk(x)).replace(new RegExp(`^([\\s\\S]*?)<\\/(?:${THINK_TAG})>`,'i'),(_,x)=>tk(x,1));
-  let nt='';{const y=takeNote(out);out=y.out;nt=y.nt;for(let i=tks.length-1;i>=0&&!nt;i--)nt=takeNote(tks[i]).nt}
+  let nt='';{const y=takeNote(out);out=y.out;nt=y.nt;for(let i=tks.length-1;i>=0&&!nt;i--){const z=takeNote(tks[i]);if(!z.out.trim())nt=z.nt}}
   out=out.replace(new RegExp(`^\\s*<(?:${THINK_TAG})>([\\s\\S]*)$`,'i'),(_,x)=>{const f=stripForeign(x,keep);if(f.plan){tk(f.plan);return f.out}const j=x.indexOf('\n');if(j<0||(chat&&[...x].length>200)){tk(x);return''}tk(x.slice(0,j));return x.slice(j+1)});
   out=out.replace(/<(inner|now|todo|待办|profile)>[\s\S]*?<\/\1>/gi,'').replace(/<inner>[\s\S]*?(?=<tide>|$)/i,'').replace(/<\/?reply>/gi,'');
   out=stripForeign(out,keep).out;if(chat)out=stripPlan(out);
@@ -1542,7 +1556,7 @@ async function reply(t,extra,stamps,free){
     await linkLoad(t);const ctx=buildCtx(t,{ev:1,pro:!!extra}),at=t.msgs.length,tg=extra?{tag:'auto'}:{};if(extra)ctx.msgs.push({role:'user',content:extra});
     const offMax=ctx.mode==='offline'?{max:Math.max((num(api()?.maxTokens)||2048)-4096,Math.round((num((t.offline||S.offline).words)||1000)*3)+2000)}:{};
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,...tg,...offMax});
-    if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(r.text)&&!extractExtras(r.text,true,ctx.chars.some(langOf)).text.replace(/\[[^\]\n]*\]/g,'').trim()){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,...tg});if(r2.text)r=r2}catch(e){}}
+    if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,...tg});if(r2.text)r=r2}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
     const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(ctx.mode==='online')ex.text=noAct(ex.text);
     applyMood(ctx,ex);applyActs(ctx,ex);if(!ctx.group&&ctx.chars[0]){applyMoney(t,ex,ctx.chars[0]);applyCards(t,ex,ctx.chars[0])}save();
