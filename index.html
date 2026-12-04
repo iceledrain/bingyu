@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.04.13';</script>
+<script>window.BYJ_VER='2026.12.04.14';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2092,7 +2092,7 @@ threads(v){dropBlank();
     (S.chars.some(c=>rel(c).youDeleted)?`<div class="sec">已删除的好友</div><div class="wxg">`+S.chars.filter(c=>rel(c).youDeleted).map(c=>`<div class="row">${av(c,40)}<span class="meta"><b>${esc(dn(c))}</b><small>${rel(c).blockBy&&charById(rel(c).blockBy)?esc(dn(charById(rel(c).blockBy)))+' 用你手机删的 · ':''}聊天记录还留着</small></span><span class="side h"><button class="tb" data-a="reAdd" data-id="${c.id}">重新添加</button><button class="tb red" data-a="delChar" data-id="${c.id}">删除</button></span></div>`).join('')+`</div>`:'')};
   const list=S.threads.filter(t=>!(t.type==='dm'&&rel(charById(t.chars[0])||{rel:{}}).youDeleted)).sort((a,b)=>(b.t||0)-(a.t||0));
   const rows=list.map(t=>{const cs=t.chars.map(charById).filter(Boolean);const lm=t.msgs[t.msgs.length-1];
-    return`<button class="row" data-a="openThread" data-id="${t.id}"><span class="wxa">${t.type==='dm'?av(cs[0]||{name:'?'},48):(t.avatar?av(t,48):`<span class="grpav">${cs.slice(0,4).map(c=>av(c,22)).join('')}</span>`)}${t.unread?`<i class="wxn">${t.unread>99?'99+':t.unread}</i>`:''}</span><span class="meta"><span class="xn"><b>${esc(threadTitle(t))}</b><i>${lm?ago(lm.t):''}</i></span><small>${t.mode==='offline'?'[线下] ':''}${esc(lastPreview(t))}</small></span></button>`}).join('');
+    return`<button class="row" data-a="openThread" data-id="${t.id}"><span class="wxa">${t.type==='dm'?av(cs[0]||{name:'?'},48):(t.avatar?av(t,48):`<span class="grpav">${cs.slice(0,4).map(c=>av(c,22)).join('')}</span>`)}${t.unread?`<i class="wxn">${t.unread>99?'99+':t.unread}</i>`:''}</span><span class="meta"><span class="xn"><b>${esc(threadTitle(t))}</b><i>${lm?ago(lm.t):''}</i></span><small>${(p=>(t.mode==='offline'&&!p.includes('[线下] ')?'[线下] ':'')+esc(p))(lastPreview(t))}</small></span></button>`}).join('');
   return{title:un?`聊天(${un})`:'聊天',cls:'wx wxl',right:`<button class="tb" data-a="newThread" aria-label="新建">${ICONS.plus}</button>`,...nav,
     body:rows?`<div class="wxg">${rows}</div>`:''};
 },
