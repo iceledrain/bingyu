@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.04.12';</script>
+<script>window.BYJ_VER='2026.12.04.13';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -466,7 +466,8 @@ html.wp .chat .tphoto{color:var(--ink)}html.wp .chat :is(.order,.callcard,.hb,.l
 html.wp .content.offv{background:var(--bub);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
 html.wp .mo :is(.mo-p,.mo-comp,.away){background:var(--panel);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}html.wp .mo-cover:not(.sm){margin-bottom:0;z-index:1}html.wp .mo-cover:not(.sm)+.mo-p{padding-top:44px}html.wp .mo .away{align-self:center;padding:4px 12px;border-radius:12px}html:not(.wp) .content.mo{background:var(--panel)}
 html.wp :is(.bar,.foot){background:none;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-clip-path:inset(0);clip-path:inset(0)}
-html.wp :is(.bar,.foot)::before{content:"";position:fixed;inset:-40px;z-index:-1;background:var(--wp) center/cover no-repeat;filter:blur(18px) saturate(1.5)}
+html.wp{--wpd:rgba(255,255,255,.1)}html.dark.wp{--wpd:rgba(0,0,0,.4)}
+html.wp :is(.bar,.foot)::before{content:"";position:fixed;inset:-40px;z-index:-1;background:linear-gradient(var(--wpd),var(--wpd)),var(--wp) center/cover no-repeat;filter:blur(18px) saturate(1.5)}
 html.wp :is(.bar,.foot)::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--panel)}
 html.wp{--bg2:rgba(var(--panel-rgb),.42);--accent-soft:rgba(var(--accent-rgb),.24)}html.dark.wp{--accent-soft:rgba(120,120,128,.3)}
 html.wp :is(.panel,.row,.opt,.grp,.order,.callcard,.wxc,.mbar,.player,.letter,.wxg,.tabs,.more,.sheet-in,#mpop){-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
@@ -753,7 +754,7 @@ function applyLook(){
     if(W&&W._wp!==wp){W._wp=wp;W.style.background=wp?`url("${String(wp).replace(/"/g,'%22')}") center/cover no-repeat`:''}
     if(wp)r.style.setProperty('--alpha','.4');else r.style.removeProperty('--alpha');
     if(r._wp!==wp){r._wp=wp;wp?r.style.setProperty('--wp',`url("${String(wp).replace(/"/g,'%22')}")`):r.style.removeProperty('--wp')}}
-  document.querySelector('meta[name=theme-color]').content=dk?'#000000':'#f5f5f5';paintCanvas();
+  document.querySelector('meta[name=theme-color]').content=dk?'#000000':'#f5f5f5';wpToneLoad();paintCanvas();
 }
 
 const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -985,7 +986,10 @@ function render(keep){$('#mpop')?.remove();
 }
 function fitTp(r=appEl){for(const b of r.querySelectorAll('.mo-g:not(.one) .mo-pic.tp')){const s=b.querySelector('span');if(!s)continue;let f=11;b.style.fontSize='';const room=()=>b.clientHeight-14-20;while(f>6&&s.offsetHeight>room()){f-=.5;b.style.fontSize=f+'px'}}}
 let painted;
-function paintCanvas(){const r=document.documentElement,open=isOpen(),gray=open&&r.classList.contains('dark')&&!r.classList.contains('wp'),c=gray?'#1a1a1c':open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'';if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(gray)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
+let wpTone='',wpToneOf='';
+function wpToneLoad(){const wp=S.look.wallpaper||'';if(wpToneOf===wp)return;wpToneOf=wp;wpTone='';if(!wp)return;const im=new Image();im.onload=()=>{if(wpToneOf!==wp)return;try{const W=24,H=52,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);
+  const d=g.getImageData(0,0,W,7).data,n=d.length/4,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j];wpTone='rgb('+a.map((v,j)=>Math.round(v/n*.36+[28,28,30][j]*.4)).join(',')+')';paintCanvas()}catch(e){}};im.src=wp}
+function paintCanvas(){const r=document.documentElement,open=isOpen(),tone=open&&r.classList.contains('dark')?(r.classList.contains('wp')?wpTone:'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
 const provOf=p=>/generativelanguage\.googleapis/.test(p.base||'')?'gemini':/anthropic\.com|\/anthropic(\/v1)?\/*$/.test(p.base||'')?'claude':'openai';
