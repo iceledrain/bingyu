@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.04.7';</script>
+<script>window.BYJ_VER='2026.12.04.8';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -401,25 +401,28 @@ html.eco .bar,html.eco .call .ln{-webkit-backdrop-filter:none;backdrop-filter:no
 .song .meta{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;flex:1;min-width:0}
 .song.on b{color:var(--deep)}
 .content.wx{gap:0;padding-left:0;padding-right:0;padding-top:0}.content.wx>.wxg:first-child{border-top:0}
-.wx .wxg{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:10px}
-.wx .wxg>.row,.wx .wxg>.wxr{width:100%;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;position:relative;padding:11px 16px}
+.wx .wxg{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:8px}
+.wx .wxg>.row,.wx .wxg>.wxr{width:100%;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;position:relative;padding:11px 16px}.wxl .wxg>.row{padding:8px 16px}.wxl .wxg>.row[data-a=openThread]{padding:12px 16px}.wx .wxg>.wxr{padding:0 18px 0 16px}
 .wx .wxg>.row+.row::before,.wx .wxg>.wxr+.wxr::before{content:"";position:absolute;top:0;right:0;left:72px;border-top:1px solid var(--line)}
-.wx .wxg>.wxr+.wxr::before{left:54px}
+.wxl .wxg>.row+.row::before{left:68px}.wxl .wxg>.row[data-a=openThread]+.row::before{left:76px}.wx .wxg>.wxr+.wxr::before{left:57px}
 .wx .wxg>.row:active,.wx .wxg>.wxr:active{background:rgba(var(--accent-rgb),.1)}
 .wx .row .av,.msg .av,.tabbar.wx .av,.wxme .av{border-radius:8px}
-.wxme{display:flex;align-items:center;gap:16px;width:100%;border:0;background:transparent;padding:30px 16px 28px 24px;text-align:left;color:var(--ink);font:inherit}.wxme b{flex:1;font-size:20px;font-weight:400}
-.wx .xn{display:flex;align-items:baseline;gap:8px}.wx .xn b{flex:1;max-width:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:16px}
-.wx .xn i{font-style:normal;font-size:11.5px;color:var(--muted);flex:none}
-.wx .row small{font-size:13px;margin-top:3px}
+.wxme{display:flex;align-items:center;gap:20px;width:100%;border:0;background:transparent;padding:13px 18px 32px 28px;text-align:left;color:var(--ink);font:inherit}.wxme b{flex:1;font-size:22px;font-weight:600}
+.wx .xn{display:flex;align-items:baseline;gap:8px}.wx .xn b{flex:1;max-width:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:17px;line-height:22px}.wxl .wxg>.row .meta>b{font-weight:400;font-size:17px}
+.wx .xn i{font-style:normal;font-size:12px;color:var(--muted);opacity:.6;flex:none}
+.wx .row small{font-size:13px;margin-top:3px}.wxl .row small{font-size:14px;line-height:20px}
 .wxa{position:relative;flex:none;display:block}
 .grpav{width:48px;height:48px;border-radius:8px;background:var(--accent-soft);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;box-sizing:border-box;overflow:hidden}.grpav .av{border-radius:3px}
 .wxn{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--dbg);color:#fff;font:600 11px/18px var(--body);font-style:normal;text-align:center;z-index:2}
-.wxr{display:flex;align-items:center;gap:14px;text-align:left;color:var(--ink);font:inherit;min-height:54px;box-sizing:border-box}
+.wxr{display:flex;align-items:center;gap:17px;text-align:left;color:var(--ink);font:inherit;min-height:56px;box-sizing:border-box}
 .wxr .wxi{width:24px;height:24px;color:var(--deep);flex:none;display:grid;place-items:center}.wxr .wxi svg{width:24px;height:24px}
-.wxr b{flex:1;font-weight:400;font-size:16px}.wxr em{font-style:normal;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.wxr b{flex:1;font-weight:400;font-size:17px}.wxr em{font-style:normal;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
 .chev{font-style:normal;color:var(--muted);font-size:20px;line-height:1;opacity:.7}
 .wx .sec{margin:4px 16px 6px}
-.tabbar.wx button{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px}
+.bar:has(~.foot.tabbar) h1{font:600 17px/1.2 var(--display)}
+html:not(.wp) .content.wxl{background:var(--panel)}html:not(.wp) .wxl .wxg{background:none;border:0;margin:0}html:not(.wp) .wxl .sec{margin-top:14px}
+.bar:has(+.content.wxm){border-bottom-color:transparent}html.dark:not(.wp) .wxm>.wxg:first-child{background:none;border-color:transparent}
+.foot.tabbar.wx{padding-bottom:max(6px,var(--sab))}.tabbar.wx button{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:3px;gap:0;font-size:10.5px;line-height:14px}
 .tabbar.wx button svg{width:25px;height:25px}.tabbar.wx button.on{color:var(--deep)}
 .tabbar.wx .wxn{top:2px;right:auto;left:calc(50% + 6px)}
 .chat .msg{gap:9px}.chat .msg.me{justify-content:flex-end}
@@ -2074,17 +2077,17 @@ threads(v){dropBlank();
   const bar=[['dm',ICONS.messages,'聊天'],['people',ICONS.contacts,'通讯录'],['find',ICONS.plaza,'朋友圈'],['me',ICONS.person,'我']].map(([k,ic,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-t="${k}">${ic}<span>${l}</span>${k==='dm'&&un?`<i class="wxn">${un>99?'99+':un}</i>`:''}${k==='find'&&tab!=='find'&&feedNew()?'<i class="wxn dot"></i>':''}</button>`).join('');
   const nav={foot:bar,footCls:'tabbar wx'},go_=(a,ic,l,ex='',side='')=>`<button class="wxr" data-a="${a}" ${ex}><span class="wxi">${ICONS[ic]}</span><b>${l}</b>${side?`<em>${side}</em>`:''}<i class="chev">›</i></button>`;
   if(tab==='find'){const P=VIEWS.plaza(v);return{...P,...nav}}
-  if(tab==='me'){const m=mask();return{title:'',cls:'wx',...nav,body:`<div class="wxg"><button class="wxme" data-a="editMask" data-id="${m.id}">${av(m,64)}<b>${esc(m.name)}</b><i class="chev">›</i></button></div>
+  if(tab==='me'){const m=mask();return{title:'',cls:'wx wxm',...nav,body:`<div class="wxg"><button class="wxme" data-a="editMask" data-id="${m.id}">${av(m,64)}<b>${esc(m.name)}</b><i class="chev">›</i></button></div>
     <div class="wxg">${go_('walletOpen','wallet','钱包','',money(S.wallet))}</div>
     <div class="wxg">${go_('open','person','面具','data-v="masks"')}${go_('open','smile','表情包','data-v="stickers"')}${go_('open','weather','天气','data-v="weather"',S.loc?esc(S.loc.name):'没设城市')}</div>
     <div class="wxg">${go_('chatSet','settings','聊天设置')}</div>`}}
-  if(tab==='people')return{title:'通讯录',cls:'wx',...nav,right:`<button class="tb" data-a="newChar" aria-label="添加">${ICONS.plus}</button>`,
+  if(tab==='people')return{title:'通讯录',cls:'wx wxl',...nav,right:`<button class="tb" data-a="newChar" aria-label="添加">${ICONS.plus}</button>`,
     body:(S.chars.some(c=>!rel(c).youDeleted)?`<div class="wxg">`:'<div>')+(S.chars.filter(c=>!rel(c).youDeleted).map(c=>`<button class="row" data-a="editChar" data-hold="charHold" data-id="${c.id}">${av(c,40)}<span class="meta"><b>${esc(dn(c))}</b>${c.remark?`<small>${esc(c.name)}</small>`:''}</span>${rel(c).youBlocked?`<span class="pill">${rel(c).blockBy&&charById(rel(c).blockBy)?esc(dn(charById(rel(c).blockBy)))+'拉黑的':'已拉黑'}</span>`:''}</button>`).join(''))+`</div>`+
     (S.chars.some(c=>rel(c).youDeleted)?`<div class="sec">已删除的好友</div><div class="wxg">`+S.chars.filter(c=>rel(c).youDeleted).map(c=>`<div class="row">${av(c,40)}<span class="meta"><b>${esc(dn(c))}</b><small>${rel(c).blockBy&&charById(rel(c).blockBy)?esc(dn(charById(rel(c).blockBy)))+' 用你手机删的 · ':''}聊天记录还留着</small></span><span class="side h"><button class="tb" data-a="reAdd" data-id="${c.id}">重新添加</button><button class="tb red" data-a="delChar" data-id="${c.id}">删除</button></span></div>`).join('')+`</div>`:'')};
   const list=S.threads.filter(t=>!(t.type==='dm'&&rel(charById(t.chars[0])||{rel:{}}).youDeleted)).sort((a,b)=>(b.t||0)-(a.t||0));
   const rows=list.map(t=>{const cs=t.chars.map(charById).filter(Boolean);const lm=t.msgs[t.msgs.length-1];
     return`<button class="row" data-a="openThread" data-id="${t.id}"><span class="wxa">${t.type==='dm'?av(cs[0]||{name:'?'},48):(t.avatar?av(t,48):`<span class="grpav">${cs.slice(0,4).map(c=>av(c,22)).join('')}</span>`)}${t.unread?`<i class="wxn">${t.unread>99?'99+':t.unread}</i>`:''}</span><span class="meta"><span class="xn"><b>${esc(threadTitle(t))}</b><i>${lm?ago(lm.t):''}</i></span><small>${t.mode==='offline'?'[线下] ':''}${esc(lastPreview(t))}</small></span></button>`}).join('');
-  return{title:un?`聊天(${un})`:'聊天',cls:'wx',right:`<button class="tb" data-a="newThread" aria-label="新建">${ICONS.plus}</button>`,...nav,
+  return{title:un?`聊天(${un})`:'聊天',cls:'wx wxl',right:`<button class="tb" data-a="newThread" aria-label="新建">${ICONS.plus}</button>`,...nav,
     body:rows?`<div class="wxg">${rows}</div>`:''};
 },
 masks(){return{title:'面具',cls:'wx',right:`<button class="tb" data-a="newMask" aria-label="添加">${ICONS.plus}</button>`,body:`<div class="wxg">`+S.masks.map(m=>`<div class="row">${av(m,40)}<button class="meta" data-a="editMask" data-id="${m.id}"><b>${esc(m.name)}</b><small>${(()=>{const b=S.chars.filter(c=>c.mask===m.id).map(dn);return b.length?esc('绑定：'+b.join('、'))+' · ':''})()}${esc((m.persona||'').replace(/\n/g,' '))}</small></button><span class="side">${m.id===S.activeMask?'<span class="pill fill">戴着</span>':`<button class="tb" data-a="useMask" data-id="${m.id}">戴上</button>`}</span></div>`).join('')+`</div>`}},
