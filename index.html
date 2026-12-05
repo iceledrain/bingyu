@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.41';</script>
+<script>window.BYJ_VER='2026.12.05.40';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -553,13 +553,6 @@ html .bar:has(~.content.wxbg){background:var(--sky0);color:var(--ink);border-col
 #home .polaroid{padding:0;margin:0;border-radius:26px;transform:none;overflow:hidden;border:0;aspect-ratio:1;box-shadow:0 10px 28px rgba(0,0,0,.1)}#home .polaroid::before{content:none}#home .polaroid .pimg{flex:1;aspect-ratio:auto;border-radius:0;opacity:1;filter:none;font-size:22px}
 #home .ava{aspect-ratio:1;justify-content:center;gap:10px;border-radius:26px;background:var(--bub);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#home .ava .ring{width:auto;height:auto}#home .ava .ring i{display:none}#home .ava .av{--s:76px!important;border:0;box-shadow:none}
 html .ic-g{animation:none}html .ic-g::before{-webkit-mask:none;mask:none;inset:0;border-radius:30%}html .ic-g svg{margin-top:0}
-#home .ic-g{width:min(60px,15.5vw);height:min(60px,15.5vw);color:var(--deep)}#home .ic-g svg{width:52%;height:52%;stroke-width:1.5}#c-persona{resize:none}
-#home .ic-g::before{border-radius:27%;border:0;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.72));box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.06)}
-html.dark #home .ic-g{color:#fff}html.dark #home .ic-g::before{background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 .5px rgba(255,255,255,.16)}
-html.wp #home .ic-g{color:#fff}html.wp #home .ic-g svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3))}
-html.wp #home .ic-g::before{background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 50%,rgba(255,255,255,.18));-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.16)}
-html.dark.wp #home .ic-g::before{background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 50%,rgba(255,255,255,.12))}
-#home .ic-n{font-size:12.5px}
 .content.flat{gap:0}.content.flat>.panel{border-radius:0;border-width:0 0 1px;box-shadow:none;padding:18px 6px}html:not(.wp) .content.flat>.panel{background:none}html.wp .content.flat>.panel{padding:16px}
 .content.flat>.panel:first-child,.content.flat>:not(.panel)+.panel{border-top-left-radius:20px;border-top-right-radius:20px}.content.flat>.panel:last-child,.content.flat>.panel:has(+:not(.panel)){border-bottom-left-radius:20px;border-bottom-right-radius:20px;border-bottom-width:0}
 .content.flat>:not(.panel)+.panel,.content.flat>.panel+:not(.panel),.content.flat>:not(.panel)+:not(.panel){margin-top:12px}
@@ -1099,7 +1092,7 @@ let painted;
 let wpTone='',wpToneOf='';
 function wpToneLoad(){const wp=S.look.wallpaper||'';if(wpToneOf===wp)return;wpToneOf=wp;wpTone='';if(!wp)return;const im=new Image();im.onload=()=>{if(wpToneOf!==wp)return;try{const W=24,H=52,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);
   const d=g.getImageData(0,0,W,7).data,n=d.length/4,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j];wpTone='rgb('+a.map((v,j)=>Math.round(v/n*.36+[28,28,30][j]*.4)).join(',')+')';paintCanvas()}catch(e){}};im.src=wp}
-const FLAT=new Set(['charEdit','settings','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data','memo']);
+const FLAT=new Set(['settings','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data','memo']);
 function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
