@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.5';</script>
+<script>window.BYJ_VER='2026.12.05.6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -831,10 +831,15 @@ function wxNext(d){const H=d.hourly;if(!H?.time?.length)return'';const off=(d.ut
     const t=H.temperature_2m[k];if(lo===null||t<lo){lo=t;loAt=hh}}
   if(lo!==null&&lo<=Math.round(d.current.temperature_2m)-4)L.push(`${loAt}点前后降到${Math.round(lo)}°C`);
   return L.slice(0,4).join('，')}
+async function wxVote(l,d){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),5000);
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&hourly=weather_code&models=ecmwf_ifs025,gfs_seamless,icon_seamless,cma_grapes_global,jma_seamless&timezone=auto&forecast_days=2`,{signal:ctl.signal});clearTimeout(tm);if(!r.ok)return;
+    const h=(await r.json()).hourly,H=d.hourly;if(!h?.time||!H?.time)return;const ks=Object.keys(h).filter(x=>x!=='time'),at={};h.time.forEach((t,i)=>at[t]=i);
+    const mid=t=>{const i=at[t];if(i===undefined)return null;const a=ks.map(x=>h[x][i]).filter(v=>v!=null).sort((x,y)=>x-y);return a.length>2?a[(a.length-1)>>1]:null};
+    H.time.forEach((t,i)=>{const m=mid(t);if(m!==null)H.weather_code[i]=m});const m=mid((d.current.time||'').slice(0,13)+':00');if(m!==null)d.current.weather_code=m}catch(e){}}
 function ensureWx(l){const k=wxKey(l);if(!k)return Promise.resolve();const x=(S.wx||={})[k];if(x&&x.d?.hourly&&x.d.current?.precipitation!==undefined&&Date.now()-x.t<45*60e3)return Promise.resolve();if(wxJobs[k])return wxJobs[k];
   wxJobs[k]=(async()=>{try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),5000);
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&current=temperature_2m,apparent_temperature,weather_code,precipitation,cloud_cover,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunset&timezone=auto&forecast_days=2`,{signal:ctl.signal});clearTimeout(tm);
-    if(r.ok){const d=await r.json();if(d.current){S.wx[k]={t:Date.now(),d};save()}}}catch(e){}finally{delete wxJobs[k]}})();return wxJobs[k]}
+    if(r.ok){const d=await r.json();if(d.current){await wxVote(l,d);S.wx[k]={t:Date.now(),d};save()}}}catch(e){}finally{delete wxJobs[k]}})();return wxJobs[k]}
 async function geoSearch(q){const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=zh&name='+encodeURIComponent(q));if(!r.ok)throw new Error('查不到，检查一下网络');const d=await r.json();return(d.results||[]).map(x=>({name:x.name,admin:[x.admin1,x.country].filter(Boolean).join(' · '),lat:x.latitude,lon:x.longitude,tz:x.timezone||''}))}
 let lunarFmt=null;
 function lunarMD(d){try{lunarFmt=lunarFmt||new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'});const p=lunarFmt.formatToParts(d);const mo=p.find(x=>x.type==='month')?.value||'',da=p.find(x=>x.type==='day')?.value||'';return{m:parseInt(mo),d:parseInt(da),leap:/\D/.test(mo)}}catch(e){return null}}
