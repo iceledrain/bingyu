@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.1';</script>
+<script>window.BYJ_VER='2026.12.05.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1291,7 +1291,7 @@ function buildCtx(t,o={}){
     const hs=n=>[...n].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),st=allStickers().map(s=>s.name).filter(Boolean).sort((x,y)=>hs(x)-hs(y)||(x<y?-1:1)).slice(0,300);if(st.length)sp.push('发表情包 [表情:表情名]（有：'+st.join('、')+'）');
     if(!group)sp.push('打语音电话 [语音通话]','打视频电话 [视频通话]');
     rules.push('下面这些单独占一行，方括号照写，冒号后面填自己的：\n'+sp.join('\n')+'\n想用就用。拍照写清拍到了什么，自拍写清长相、神态、穿着。'+(group?'':`${me.name}说想看你、要照片，就当场拍一张发过去。`)+(group?'':'发多少钱看你的身份和这件事的分量。'));
-    if(!group&&C.web!==false&&webOk(api(t.id)))rules.push(`${WEB_SAY}想知道的、拿不准的，就去查，查到了用你自己的话讲给${me.name}。`);
+    if(!group&&C.web!==false&&webOk(api(t.id)))rules.push(`${WEB_SAY}想知道的、拿不准的，就去查。查到的只是参考，对不对、有没有用你自己判断，再用你自己的话讲给${me.name}。`);
     if(!group&&chars[0]){const cs=cardsNow().filter(k=>k.charId===chars[0].id),q=k=>(k.limit?`月额度${money(k.limit)}`:'不限额')+`，本月用了${money(k.used)}`;
       const mine=cs.filter(k=>k.dir!=='out'),theirs=cs.filter(k=>k.dir==='out');
       if(cs.length)tail.push(`【亲属卡】${mine.length?`你给${me.name}开了（${mine.map(q).join('；')}）。`:''}${theirs.length?`${me.name}给你开了（${theirs.map(q).join('；')}），用时写 [刷亲属卡:东西:金额]。`:''}`)}
