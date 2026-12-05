@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.33';</script>
+<script>window.BYJ_VER='2026.12.05.34';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -569,6 +569,7 @@ html .content.flat input.mmq{margin:10px 6px 0;width:auto;font-size:16px}
 html.wp .mmc{background:var(--panel);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}html.wp .mmtab button{color:rgba(255,255,255,.7);text-shadow:0 1px 4px rgba(0,0,0,.5)}html.wp .mmtab button.on{color:#fff;border-color:#fff}
 .mmd{text-align:center;font-size:13px;color:var(--muted);margin-bottom:12px}
 .mmn{position:fixed;right:22px;bottom:calc(var(--sab) + 22px);width:52px;height:52px;border-radius:50%;border:0;background:var(--bub);color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.14);z-index:3}.mmn svg{width:23px;height:23px}html.wp .mmn{background:var(--panel);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
+html:root .sheet-in>.opt{background:none!important;box-shadow:none!important;border:0;border-radius:0;padding:14px 4px;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root .sheet-in>.opt+.opt{border-top:1px solid var(--line)}html:root .sheet-in>.opt[data-a=closeSheet]{align-self:stretch;font-size:14px;padding:12px 4px}
 .wxo{flex:none;display:flex;flex-direction:column;margin:8px 16px 0}.wxo>*{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:16px;text-align:left;width:100%}.wxo span{flex:none}.wxo b{flex:1;text-align:right;font-weight:400;color:var(--muted)}.wxo b::after{content:'›';margin-left:8px;opacity:.7}html .content.wxbg .wxo input{flex:1;min-width:0;width:auto;border:0;background:none;padding:0;margin:0;text-align:right;font:inherit;color:var(--muted);box-shadow:none;outline:0}
 .wxa{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 20px 6px;flex:none}.content .wxa h3{margin:0;font:400 15px/1.2 inherit;font-weight:400;letter-spacing:.3em;margin-right:-.3em;color:var(--deep)}.wxa b{font:300 60px/1.1 var(--display,inherit);letter-spacing:-1px;margin:8px 0 4px .2em}.wxa span{font-size:16px}.wxa p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--muted);max-width:300px}
 .wxv{width:100%;flex:none;display:block;overflow:visible}.wxv .l{fill:none;stroke:currentColor;stroke-opacity:.85;stroke-width:1.4;stroke-linecap:round}.wxv circle{fill:currentColor}.wxv text{text-anchor:middle;fill:currentColor;font-size:12px}.wxv .e{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.wxv .t{font-weight:500}.wxv .h{fill-opacity:.6;font-size:11px}
@@ -818,7 +819,7 @@ const ICONS={
   all:SV('<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>'),
   one:SV('<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/><path d="M11 10.5l1.2-1V15"/>'),
   shuffle:SV('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'),
-  plus:SV('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+  plus:SV('<path d="M12 5.5v13M5.5 12h13"/>'),
   camera:SV('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/>'),
   image:SV('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>'),
   mic:SV('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
