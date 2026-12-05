@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.49';</script>
+<script>window.BYJ_VER='2026.12.05.50';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1126,7 +1126,7 @@ const FLAT=new Set(['settings','chatPrefs','stickers','wallet','apiEdit','preset
 function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
-const WEB_SAY='你能上网查东西。',WEB_OFF=new Set(),webOk=p=>!!p&&/api\.anthropic\.com/.test(p.base||'')&&!WEB_OFF.has(p.id);
+const WEB_SAY='你能上网查东西。',WEB_OFF=new Set(),webOk=p=>!!p&&(/api\.anthropic\.com/.test(p.base||'')||/api\.minimaxi?\.(cn|com|io)\/anthropic/.test(p.base||''))&&!WEB_OFF.has(p.id);
 const provOf=p=>/generativelanguage\.googleapis/.test(p.base||'')?'gemini':/anthropic\.com|\/anthropic(\/v1)?\/*$/.test(p.base||'')?'claude':'openai';
 function normalize(msgs){
   const m=[];for(const x of msgs){if(!x.content&&!(x.imgs&&x.imgs.length))continue;const role=x.role==='user'?'user':'assistant';const imgs=role==='user'?(x.imgs||[]):[];
@@ -1213,7 +1213,7 @@ async function callAI0(system,messages,o={}){
     }else{
       const cur=antCur(model),fb=/api\.anthropic\.com/.test(base)&&/claude-(opus-5|fable-5|sonnet-5-5)/.test(model);
       const b={model,system,max_tokens:cur?Math.max(max,16000):max,...(p.stream?{stream:true}:{}),...(fb?{fallbacks:'default'}:{}),messages:m.map(x=>({role:x.role,content:x.imgs&&x.imgs.length?[...x.imgs.map(u=>({type:'image',source:{type:'base64',media_type:u.slice(5,u.indexOf(';')),data:u.split(',')[1]}})),{type:'text',text:x.content||'（图片）'}]:x.content}))};
-      if(S.chat.web!==false&&webOk(p)&&system.includes(WEB_SAY)){web=1;b.tools=[{type:'web_search_20250305',name:'web_search',max_uses:1}]}
+      if(S.chat.web!==false&&!o.noWeb&&webOk(p)&&system.includes(WEB_SAY)){web=1;b.tools=[{type:'web_search_20250305',name:'web_search',max_uses:1}]}
       const ad=cur||/claude-(opus|sonnet)-4-6/.test(model);
       if(eff&&(ad||/claude-opus-4-5/.test(model))){b.output_config={effort:(/claude-opus-4-5/.test(model)&&EFFS.indexOf(eff)>2)||(/claude-(opus|sonnet)-4-6/.test(model)&&eff==='xhigh')?'high':eff};if(/claude-(opus|sonnet)-4-[678]/.test(model))b.thinking={type:'adaptive'}}
       let km;if(ckK){km=mark(b.messages,0);b.system=sysBlocks(system,ccS,km.a)}
@@ -1257,7 +1257,7 @@ async function callAI0(system,messages,o={}){
     const parts=c.content?.parts||[];out=parts.filter(x=>!x.thought).map(x=>x.text||'').join('');th=parts.filter(x=>x.thought).map(x=>x.text||'').join('');
     if(!out)throw new Error('回复是空的（'+(c.finishReason||'未知')+'），把接口里的最大长度调大试试')}
   else{let gap=0;for(const x of data.content||[]){if(x.type==='text'){if(gap&&out&&!/\n$/.test(out))out+='\n';gap=0;out+=x.text||''}else if(x.type==='server_tool_use'||x.type==='web_search_tool_result')gap=1}
-    th=(data.content||[]).filter(b=>b.type==='thinking').map(b=>b.thinking||'').join('\n');if(!out&&data.stop_reason==='refusal')throw new Error('Claude 拒绝回答这条，换个说法试试');if(!out&&data.stop_reason==='pause_turn')throw new Error('查到一半停了，再发一次')}
+    th=(data.content||[]).filter(b=>b.type==='thinking').map(b=>b.thinking||'').join('\n');if(!out&&data.stop_reason==='refusal')throw new Error('Claude 拒绝回答这条，换个说法试试');if(!out&&data.stop_reason==='pause_turn'){if(web&&!o.noWeb)return callAI(system,messages,{...o,noWeb:1});throw new Error('查到一半停了，再发一次')}}
   const bad=new Set((data.content||[]).filter(x=>x.type==='web_search_tool_result'&&!Array.isArray(x.content)).map(x=>x.tool_use_id)),searched=p.provider==='claude'?[...new Set((data.content||[]).filter(x=>x.type==='server_tool_use'&&x.name==='web_search'&&!bad.has(x.id)).map(x=>String(x.input?.query||'').trim()).filter(Boolean))]:[];
   const cut=p.provider==='openai'?data.choices?.[0]?.finish_reason==='length':p.provider==='gemini'?data.candidates?.[0]?.finishReason==='MAX_TOKENS':data.stop_reason==='max_tokens';
   out=deNote(out);
