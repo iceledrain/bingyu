@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.50';</script>
+<script>window.BYJ_VER='2026.12.05.51';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1138,7 +1138,7 @@ function normalize(msgs){
 const num=v=>v===null||v===undefined||v===''||isNaN(+v)?null:+v;
 const foodEta=()=>Date.now()+(Math.random()<.12?12+Math.random()*8:25+Math.random()*10)*60e3,parcelEta=()=>Date.now()+(24+Math.random()*48)*3600e3;
 const TOKTAG={chat:'聊天',auto:'主动消息',bg:'后台生成',other:'其他'};
-const isMM=model=>/minimax-m3\.1/i.test(model||'');
+const isMM=model=>/minimax-m(3\.1|4)/i.test(model||'');
 const EFFS=['low','medium','high','xhigh','max'];
 const rzOf=d=>d.reasoning_content||(typeof d.reasoning==='string'?d.reasoning:'')||(Array.isArray(d.reasoning_details)?d.reasoning_details.map(x=>x?.text||'').join(''):'')||'';
 const antCur=m=>/claude-(opus|sonnet|haiku|fable|mythos)-(5|4-[78])/.test(m||'');
@@ -1213,7 +1213,7 @@ async function callAI0(system,messages,o={}){
     }else{
       const cur=antCur(model),fb=/api\.anthropic\.com/.test(base)&&/claude-(opus-5|fable-5|sonnet-5-5)/.test(model);
       const b={model,system,max_tokens:cur?Math.max(max,16000):max,...(p.stream?{stream:true}:{}),...(fb?{fallbacks:'default'}:{}),messages:m.map(x=>({role:x.role,content:x.imgs&&x.imgs.length?[...x.imgs.map(u=>({type:'image',source:{type:'base64',media_type:u.slice(5,u.indexOf(';')),data:u.split(',')[1]}})),{type:'text',text:x.content||'（图片）'}]:x.content}))};
-      if(S.chat.web!==false&&!o.noWeb&&webOk(p)&&system.includes(WEB_SAY)){web=1;b.tools=[{type:'web_search_20250305',name:'web_search',max_uses:1}]}
+      if(S.chat.web!==false&&!o.noWeb&&webOk(p)&&system.includes(WEB_SAY)){web=1;b.tools=[{type:'web_search_20250305',name:'web_search',max_uses:/api\.anthropic\.com/.test(base)?1:3}]}
       const ad=cur||/claude-(opus|sonnet)-4-6/.test(model);
       if(eff&&(ad||/claude-opus-4-5/.test(model))){b.output_config={effort:(/claude-opus-4-5/.test(model)&&EFFS.indexOf(eff)>2)||(/claude-(opus|sonnet)-4-6/.test(model)&&eff==='xhigh')?'high':eff};if(/claude-(opus|sonnet)-4-[678]/.test(model))b.thinking={type:'adaptive'}}
       let km;if(ckK){km=mark(b.messages,0);b.system=sysBlocks(system,ccS,km.a)}
