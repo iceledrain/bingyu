@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.36';</script>
+<script>window.BYJ_VER='2026.12.05.37';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -553,6 +553,13 @@ html .bar:has(~.content.wxbg){background:var(--sky0);color:var(--ink);border-col
 #home .polaroid{padding:0;margin:0;border-radius:26px;transform:none;overflow:hidden;border:0;aspect-ratio:1;box-shadow:0 10px 28px rgba(0,0,0,.1)}#home .polaroid::before{content:none}#home .polaroid .pimg{flex:1;aspect-ratio:auto;border-radius:0;opacity:1;filter:none;font-size:22px}
 #home .ava{aspect-ratio:1;justify-content:center;gap:10px;border-radius:26px;background:var(--bub);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#home .ava .ring{width:auto;height:auto}#home .ava .ring i{display:none}#home .ava .av{--s:76px!important;border:0;box-shadow:none}
 html .ic-g{animation:none}html .ic-g::before{-webkit-mask:none;mask:none;inset:0;border-radius:30%}html .ic-g svg{margin-top:0}
+.icons .ic-g{width:min(60px,15.6vw);height:min(60px,15.6vw)}html:root .icons .ic-g svg{width:27px;height:27px}
+html:root .icons .ic-g::before{border-radius:28%;border:0;background:linear-gradient(155deg,#fff,rgba(255,255,255,.55));box-shadow:0 6px 16px rgba(0,0,0,.07),inset 0 0 0 .5px rgba(0,0,0,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root .icons .ic-g::after{content:"";display:block;position:absolute;inset:0;border-radius:28%;padding:1px;box-sizing:border-box;background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,255,255,.1) 36%,rgba(255,255,255,.04) 64%,rgba(255,255,255,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+html:root.dark .icons .ic-g::before{background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 55%,rgba(255,255,255,.1));box-shadow:none}
+html:root.wp .icons .ic-g{color:#fff}html:root.wp .icons .ic-g svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+html:root.wp .icons .ic-g::before{background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 55%,rgba(255,255,255,.15)),rgba(52,52,58,.26);box-shadow:0 8px 22px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}html:root.dark.wp .icons .ic-g::before{background:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 55%,rgba(255,255,255,.12)),rgba(24,24,28,.2)}
+html:root.eco .icons .ic-g::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 .content.flat{gap:0}.content.flat>.panel{border-radius:0;border-width:0 0 1px;box-shadow:none;padding:18px 6px}html:not(.wp) .content.flat>.panel{background:none}html.wp .content.flat>.panel{padding:16px}
 .content.flat>.panel:first-child,.content.flat>:not(.panel)+.panel{border-top-left-radius:20px;border-top-right-radius:20px}.content.flat>.panel:last-child,.content.flat>.panel:has(+:not(.panel)){border-bottom-left-radius:20px;border-bottom-right-radius:20px;border-bottom-width:0}
 .content.flat>:not(.panel)+.panel,.content.flat>.panel+:not(.panel),.content.flat>:not(.panel)+:not(.panel){margin-top:12px}
@@ -560,7 +567,10 @@ html .content.flat :is(input[type=text],input[type=password],input[type=number],
 html .content.flat .tabs button{border-radius:0;padding:10px;border-bottom:2px solid transparent}html .content.flat .tabs button.on{background:none;box-shadow:none;color:var(--ink);border-bottom-color:var(--ink)}.content.flat .tabs{padding:0 8px;gap:0}
 html:not(.wp) .content.flat .tabs{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0}html:not(.wp) .content.flat .grp{background:none;border:0;padding:0;gap:0}html:not(.wp) .content.flat .row{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 6px}
 .content.flat .btns{gap:10px 22px}html .content.flat .btn{background:none;box-shadow:none;border:0;border-bottom:1px solid var(--deep);border-radius:0;padding:3px 0;font-size:15px;font-weight:400;color:var(--ink)}
-html.wp .content.flat>.btns{background:var(--panel);border-radius:20px;padding:0 16px;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
+html.wp .content.flat>.btns{background:var(--panel);border-radius:20px;padding:14px 16px;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
+html:not(.wp) .content.flat>.btns{padding:0 6px}html.wp .content.flat>.panel+.btns{margin-top:0;border-radius:0 0 20px 20px;border-top:1px solid var(--line)}html.wp .content.flat>.panel:has(+.btns){border-bottom-left-radius:0;border-bottom-right-radius:0}
+html .content.flat .lights{gap:0;border-bottom:1px solid var(--line)}html .content.flat .lights button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;color:var(--muted);font-weight:400}html .content.flat .lights button.on{color:var(--ink);border-bottom-color:var(--ink)}
+html .content.flat .chips{gap:8px 20px}html .content.flat .chips button{background:none;border:0;border-bottom:1px solid transparent;border-radius:0;padding:3px 0;font-size:14px;color:var(--muted);box-shadow:none}html .content.flat .chips button.on{color:var(--ink);border-bottom-color:var(--deep)}
 .mmt{min-height:52px;font-size:16px;line-height:1.65;outline:0;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;color:var(--ink)}.mmt .td input{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin:0 9px 0 0;border:1.5px solid var(--muted);border-radius:50%;vertical-align:-3px;background:none}.mmt .td input:checked{background:var(--muted) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.7 2.6L13 6.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}.mmt .td:has(input:checked){color:var(--muted);text-decoration:line-through}
 .mmbar{display:flex;justify-content:center;gap:0}.mmbar[hidden]{display:none}.mmbar button{background:none;border:0;padding:0;min-width:34px;height:36px;font:400 16px/1 var(--body,inherit);color:var(--muted)}.mmbar button.on{color:var(--ink)}.mmbar button.on>*{border-bottom:1px solid currentColor}.mmbar svg{width:19px;height:19px;vertical-align:-4px}.mmbar sup{font-size:10px}html .content.flat>.panel:has(.mmt){border:0}
 .mmtab{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;padding:6px 6px 4px;flex:none}.mmtab::-webkit-scrollbar{display:none}.mmtab button{flex:none;background:none;border:0;border-bottom:1px solid transparent;padding:4px 0;font:inherit;font-size:16px;color:var(--muted);white-space:nowrap}.mmtab button.on{color:var(--ink);border-color:var(--ink)}
@@ -1091,7 +1101,7 @@ let painted;
 let wpTone='',wpToneOf='';
 function wpToneLoad(){const wp=S.look.wallpaper||'';if(wpToneOf===wp)return;wpToneOf=wp;wpTone='';if(!wp)return;const im=new Image();im.onload=()=>{if(wpToneOf!==wp)return;try{const W=24,H=52,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);
   const d=g.getImageData(0,0,W,7).data,n=d.length/4,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j];wpTone='rgb('+a.map((v,j)=>Math.round(v/n*.36+[28,28,30][j]*.4)).join(',')+')';paintCanvas()}catch(e){}};im.src=wp}
-const FLAT=new Set(['settings','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data','memo']);
+const FLAT=new Set(['settings','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data','memo','charEdit','maskEdit','books','bookEdit','entryEdit','groupEdit','offline','summaryEdit','music']);
 function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
