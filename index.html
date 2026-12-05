@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.35';</script>
+<script>window.BYJ_VER='2026.12.05.36';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -562,7 +562,7 @@ html:not(.wp) .content.flat .tabs{background:none;border:0;border-bottom:1px sol
 .content.flat .btns{gap:10px 22px}html .content.flat .btn{background:none;box-shadow:none;border:0;border-bottom:1px solid var(--deep);border-radius:0;padding:3px 0;font-size:15px;font-weight:400;color:var(--ink)}
 html.wp .content.flat>.btns{background:var(--panel);border-radius:20px;padding:0 16px;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
 .mmt{min-height:52px;font-size:16px;line-height:1.65;outline:0;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;color:var(--ink)}.mmt .td input{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin:0 9px 0 0;border:1.5px solid var(--muted);border-radius:50%;vertical-align:-3px;background:none}.mmt .td input:checked{background:var(--muted) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.7 2.6L13 6.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}.mmt .td:has(input:checked){color:var(--muted);text-decoration:line-through}
-.mmbar{display:flex;justify-content:center;gap:0}.mmbar button{background:none;border:0;padding:0;min-width:34px;height:36px;font:400 16px/1 var(--body,inherit);color:var(--muted)}.mmbar button.on{color:var(--ink)}.mmbar button.on>*{border-bottom:1px solid currentColor}.mmbar svg{width:19px;height:19px;vertical-align:-4px}.mmbar sup{font-size:10px}html .content.flat>.panel:has(.mmt){border:0}
+.mmbar{display:flex;justify-content:center;gap:0}.mmbar[hidden]{display:none}.mmbar button{background:none;border:0;padding:0;min-width:34px;height:36px;font:400 16px/1 var(--body,inherit);color:var(--muted)}.mmbar button.on{color:var(--ink)}.mmbar button.on>*{border-bottom:1px solid currentColor}.mmbar svg{width:19px;height:19px;vertical-align:-4px}.mmbar sup{font-size:10px}html .content.flat>.panel:has(.mmt){border:0}
 .mmtab{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;padding:6px 6px 4px;flex:none}.mmtab::-webkit-scrollbar{display:none}.mmtab button{flex:none;background:none;border:0;border-bottom:1px solid transparent;padding:4px 0;font:inherit;font-size:16px;color:var(--muted);white-space:nowrap}.mmtab button.on{color:var(--ink);border-color:var(--ink)}
 html .content.flat input.mmq{margin:10px 6px 0;width:auto;font-size:16px}
 .mmw{display:flex;gap:12px;align-items:flex-start;padding:16px 4px 90px}.mmw>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
@@ -1020,9 +1020,11 @@ setAppH();
  addEventListener('resize',refit);addEventListener('orientationchange',refit);addEventListener('load',refit);addEventListener('pageshow',refit);
  addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});[60,300,1000].forEach(d=>setTimeout(refit,d));
  try{visualViewport.addEventListener('resize',refit);visualViewport.addEventListener('scroll',refit)}catch(e){}}
+let memoBarOn=false;
 function memoClean(h){const t=document.createElement('template');t.innerHTML=h||'';
   t.content.querySelectorAll('*').forEach(e=>{const T=e.tagName;if(!/^(DIV|P|BR|B|STRONG|I|EM|U|S|STRIKE|FONT|SPAN|INPUT)$/.test(T)){if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|IMG|VIDEO|AUDIO|LINK|META|FORM|TEXTAREA|SELECT|BUTTON)$/.test(T))e.remove();else e.replaceWith(...e.childNodes);return}
-    for(const a of [...e.attributes]){const n=a.name,v=a.value;if(!((n==='class'&&v==='td')||(n==='size'&&T==='FONT'&&/^[1-7]$/.test(v))||(n==='style'&&/^text-align:\s*(center|left|right|start);?$/i.test(v.trim()))||(T==='INPUT'&&n==='checked')))e.removeAttribute(n)}
+    for(const a of [...e.attributes]){const n=a.name,v=a.value;if(!(n==='style'||(n==='class'&&v==='td')||(n==='size'&&T==='FONT'&&/^[1-7]$/.test(v))||(T==='INPUT'&&n==='checked')))e.removeAttribute(n)}
+    if(e.hasAttribute('style')){const k=e.getAttribute('style').split(';').map(x=>x.trim()).filter(x=>/^(text-align:\s*(center|left|right|start)|font-size:\s*(xx?-small|small|medium|large|xx?-large|xxx-large|[\d.]+(px|pt|em|rem|%))|font-weight:\s*(bold|normal|[1-9]00)|text-decoration(-line)?:\s*(underline|line-through|none)( (underline|line-through))?)$/i.test(x)).join(';');k?e.setAttribute('style',k):e.removeAttribute('style')}
     if(T==='INPUT'){e.setAttribute('type','checkbox');e.setAttribute('contenteditable','false')}});return t.innerHTML}
 const memoText=ed=>[...ed.childNodes].map(n=>{const i=n.querySelector?.('input');return(i?(i.checked?'☑ ':'☐ '):'')+n.textContent}).join('\n');
 function memoEdit(m){const ed=$('#memoEd'),bar=$('#memoBar'),X=(c,v)=>document.execCommand(c,false,v),sel=()=>getSelection();
@@ -1038,7 +1040,7 @@ function memoEdit(m){const ed=$('#memoEd'),bar=$('#memoBar'),X=(c,v)=>document.e
   ed.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.shiftKey)return;let n=sel().anchorNode;while(n&&n!==ed&&n.parentNode!==ed)n=n.parentNode;if(!n||n===ed||!n.classList?.contains('td'))return;
     if(!n.textContent.trim()){e.preventDefault();todo(n,false);sv();upd();return}
     setTimeout(()=>{ed.querySelectorAll('.td').forEach(b=>{const a=b.querySelectorAll('input');if(!a.length)b.prepend(box());else for(let i=1;i<a.length;i++)a[i].remove()});let c=sel().anchorNode;while(c&&c!==ed&&c.parentNode!==ed)c=c.parentNode;if(c&&c!==ed&&c!==n){const i=c.querySelector('input');if(i){i.checked=false;i.removeAttribute('checked')}}sv()})});
-  bar.addEventListener('mousedown',e=>e.preventDefault());
+  bar.addEventListener('mousedown',e=>e.preventDefault());$('#memoAa').addEventListener('mousedown',e=>e.preventDefault());
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(!ed.contains(sel().anchorNode)){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel().removeAllRanges();sel().addRange(r)}
     if(c==='center')X(document.queryCommandState('justifyCenter')?'justifyLeft':'justifyCenter');
     else if(c==='todo'){const k=blk();if(k)todo(k,!k.classList.contains('td'))}
@@ -2388,7 +2390,7 @@ ctxPeek(v){const t=thread(v.id);if(!t)return{title:'不见了',body:''};const cs
     ${ev.map(e=>`<div class="wrow"><span><b style="font-weight:400">${esc(e.text)}</b><small>${ago(e.t)}</small></span><button class="tb" data-a="evDel" data-id="${e.id}" aria-label="删除">×</button></div>`).join('')}
     ${old.map(c=>`<div class="wrow"><span><b style="font-weight:400">${esc(c.longMem)}</b><small>${esc(c.name)} · 很久以前</small></span><button class="tb" data-a="memDel" data-id="${c.id}" aria-label="删除">×</button></div>`).join('')}</div>`}},
 memo(v){const m=v.id&&S.memo.find(x=>x.id===v.id),D=t=>new Date(t),p2=n=>String(n).padStart(2,'0');
-  if(m){const d=D(m.at),B=(c,h,l)=>`<button data-c="${c}" aria-label="${l}">${h}</button>`;return{head:`<span class="mmbar" id="memoBar">${B('bold','<b>B</b>','加粗')+B('underline','<u>U</u>','下划线')+B('strikeThrough','<s>S</s>','删除线')+B('center',SV('<path d="M5 6.5h14M8 12h8M5 17.5h14"/>'),'居中')+B('todo',SV('<circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>'),'待办')+B('small','A<sup>−</sup>','字小一点')+B('big','A<sup>+</sup>','字大一点')}</span>`,right:`<button class="tb" data-a="memoNote" aria-label="更多">···</button>`,
+  if(m){const d=D(m.at),B=(c,h,l)=>`<button data-c="${c}" aria-label="${l}">${h}</button>`;return{head:`<span class="mmbar" id="memoBar" ${memoBarOn?'':'hidden'}>${B('bold','<b>B</b>','加粗')+B('underline','<u>U</u>','下划线')+B('strikeThrough','<s>S</s>','删除线')+B('center',SV('<path d="M5 6.5h14M8 12h8M5 17.5h14"/>'),'居中')+B('todo',SV('<circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>'),'待办')+B('small','A<sup>−</sup>','字小一点')+B('big','A<sup>+</sup>','字大一点')}</span>`,right:`<button class="tb" id="memoAa" data-a="memoAa" aria-label="排版">Aa</button><button class="tb" data-a="memoNote" aria-label="更多">···</button>`,
     body:`<div class="panel"><div class="mmd" id="memoAt">${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${p2(d.getHours())}:${p2(d.getMinutes())}</div><div class="mmt" id="memoEd" contenteditable="true" role="textbox" aria-multiline="true" aria-label="内容">${m.h?memoClean(m.h):esc(m.t).split('\n').map(l=>`<div>${l||'<br>'}</div>`).join('')}</div></div>`,after(){memoEdit(m)}}}
   S.memo=S.memo.filter(x=>x.t.trim());const fn=id=>S.memoF.find(x=>x.id===id)?.name||'',f=S.memoF.some(x=>x.id===v.f)?v.f:'all',all=f==='all';
   const L=S.memo.filter(x=>all||x.f===f).sort((a,b)=>b.at-a.at),t0=new Date().setHours(0,0,0,0),C=[[],[]];
@@ -2725,7 +2727,7 @@ const A={
   dlBook(){const b=S.books.find(x=>x.id===cur().id);dlJSON(b,'世界书-'+b.name+'.json')},
   wxSet(){go({v:'weather',set:1})},
   addMemo(){const f=cur().f,m={id:uid(),t:'',at:Date.now()};if(f&&f!=='all')m.f=f;S.memo.push(m);go({v:'memo',id:m.id})},editMemo(el){go({v:'memo',id:el.dataset.id})},delMemo(el){confirmTap(el,()=>{S.memo=S.memo.filter(x=>x.id!==cur().id);save();back()})},
-  memoF(el){cur().f=el.dataset.f;render()},memoQ(){cur().q=!cur().q;render()},
+  memoF(el){cur().f=el.dataset.f;render()},memoAa(){memoBarOn=!memoBarOn;$('#memoBar').hidden=!memoBarOn},memoQ(){cur().q=!cur().q;render()},
   newMemoF(){sheet(`<h3>新文件夹</h3><div class="inline" style="flex-wrap:nowrap"><input type="text" id="mfName" aria-label="名字"><button class="btn" data-a="mfSave">好</button></div>${CANCEL}`);$('#mfName').focus()},
   memoRen(){const F=S.memoF.find(x=>x.id===cur().f);if(!F)return;sheet(`<h3>改名</h3><div class="inline" style="flex-wrap:nowrap"><input type="text" id="mfName" aria-label="名字" value="${esc(F.name)}"><button class="btn" data-a="mfSave" data-id="${F.id}">好</button></div>${CANCEL}`)},
   mfSave(el){const n=$('#mfName').value.trim();if(!n)return;const F=S.memoF.find(x=>x.id===el.dataset.id);if(F)F.name=n;else{const id=uid();S.memoF.push({id,name:n});cur().f=id}save();closeSheet();render()},
