@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.39';</script>
+<script>window.BYJ_VER='2026.12.05.40';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1196,7 +1196,7 @@ async function callAI0(system,messages,o={}){
   }catch(e){clearTimeout(tmo);if(e instanceof ReferenceError||e instanceof SyntaxError||e instanceof RangeError||(e instanceof TypeError&&/is not a function|is not defined|undefined|null|Cannot read|is not iterable/i.test(e.message)))throw new Error('小手机自己出错了：'+e.message);
     const er=new Error(e?.name==='AbortError'?'五分钟没回应，再试一次（会思考的模型写长文很慢）':'连不上：检查网络和接口地址，或中转站不允许网页访问');er.net=true;if(e?.name==='AbortError')er.timeout=true;throw er}
   const sse=!glm&&p.stream&&res.ok;if(!sse)clearTimeout(tmo);
-  let data;try{data=glm||(sse?await sseData(res,p.provider,()=>{clearTimeout(tmo);tmo=setTimeout(()=>ctl.abort(),o.timeout||300000)}):await res.json().catch(()=>({})))}catch(e){if(e.api)throw e;const er=new Error('流式读到一半断了，再试一次');er.net=true;throw er}finally{clearTimeout(tmo)}
+  let data;try{data=glm||(sse?await sseData(res,p.provider,()=>{clearTimeout(tmo);tmo=setTimeout(()=>ctl.abort(),o.timeout||300000)}):await res.json().catch(()=>({})))}catch(e){if(e.api)throw e;if(sig.aborted){const er=new Error('五分钟没回应，再试一次（会思考的模型写长文很慢）');er.net=true;er.timeout=true;throw er}const er=new Error('流式读到一半断了，再试一次');er.net=true;throw er}finally{clearTimeout(tmo)}
   if(!res.ok){const msg=String(data.error?.message||data.message||JSON.stringify(data).slice(0,160));
     if(web&&(res.status===400||res.status===403)&&/web.?search|tool/i.test(msg)){WEB_OFF.add(p.id);return callAI(system,messages,o)}
     if(res.status===400&&!o._fix&&(/temperature|top_?p|top_?k|max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)||(eff&&/effort|thinking|reasoning/i.test(msg)))){const P=apiById(p.id),f={...(P?.fix?.model===model?P.fix:{}),model};let why='';
@@ -1497,7 +1497,7 @@ function takeNote(text){const own=[],mid=[],keep=[];
   return{out:keep.join('\n'),nt:pick(own)||pick(mid)}}
 function extractExtras(out,chat=true,keep=false){
   const tks=[];let hs='';const hp=x=>{x=noTail(x);if(x)hs=x;return''};
-  out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【]\s*心声\s*[:：]\s*([^\]】\n]*)[\]】]|[(（]\s*心声\s*[:：]\s*((?:[^()（）\n]|[(（][^()（）\n]*[)）])*)[)）]|[\[【(（]\s*心声\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d,e,f)=>hp(a??b??c??d??e??f));
+  out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【]\s*心声\s*[:：]\s*([^\]】\[【\n]*)[\]】]|[(（]\s*心声\s*[:：]\s*((?:[^()（）\n]|[(（][^()（）\n]*[)）])*)[)）]|[\[【(（]\s*心声\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d,e,f)=>hp(a??b??c??d??e??f));
   const tk=(x,first)=>{x=String(x||'').replace(/<\/?[a-z]{1,10}>/gi,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');if(x)first?tks.unshift(x):tks.push(x);return''};
   out=String(out).replace(/<\/t>/gi,'</think>').replace(new RegExp(`<(${THINK_TAG})>([\\s\\S]*?)<\\/\\1>`,'gi'),(_,t,x)=>tk(x)).replace(new RegExp(`^([\\s\\S]*?)<\\/(?:${THINK_TAG})>`,'i'),(_,x)=>tk(x,1));
   let nt='';{const y=takeNote(out);out=y.out;nt=y.nt;for(let i=tks.length-1;i>=0&&!nt;i--){const z=takeNote(tks[i]);if(!z.out.trim())nt=z.nt}}
@@ -1527,7 +1527,7 @@ const noTail=y=>String(y||'').trim().replace(/(?<=[\p{L}\p{N}])[。．.，,、�
 function casual(line){if(/\[/.test(line)||/^[\p{P}\p{S}\s]+$/u.test(line))return[line];
   return line.split(/(?<=(?<!。)。)(?!。|$)|\s*，\s*|\s*,\s*(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff！？!?~～…])\s+(?=[\u3400-\u9fff])/).map(x=>(x||'').replace(/[\s，,、；;]+$/,'').trim()).filter(Boolean)}
 function offFix(out){return String(out||'').replace(/“([^”\n]*)”/g,'「$1」').replace(/"([^"\n]*)"/g,'「$1」')}
-const VTONE=/声音|嗓音|语气|语调|低沉|沙哑|低低|轻声|闷闷|带笑|含笑|带着|哑着/,VT0=new RegExp('^(?:'+VTONE.source+')'),VT1=new RegExp('(?:'+VTONE.source+')[的地]?$'),isTone=x=>String(x).split(/[，,、。；;！!？?\s]+/).some(c=>VT0.test(c)||VT1.test(c)&&!/[我你]/.test(c));
+const VTONE=/声音|嗓音|语气|语调|低沉|沙哑|低低|轻声|闷闷|带笑|含笑|带着|哑着/,VT0=new RegExp('^(?:'+VTONE.source+')'),VT1=new RegExp('(?:'+VTONE.source+')[的地]?(?:说话?|说道|道|开口)?$'),isTone=x=>String(x).split(/[，,、。；;！!？?\s]+/).some(c=>VT0.test(c)||VT1.test(c)&&!/[我你]/.test(c));
 function parseReply(out,ctx){
   out=demd(out);
   if(ctx.mode==='offline'){out=offFix(out.replace(/^\s*\[线下\]\s*/,''));return out?[{from:ctx.chars[0]?.id,type:'narr',content:out}]:[]}
