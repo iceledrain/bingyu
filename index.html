@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.51';</script>
+<script>window.BYJ_VER='2026.12.05.52';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1138,7 +1138,7 @@ function normalize(msgs){
 const num=v=>v===null||v===undefined||v===''||isNaN(+v)?null:+v;
 const foodEta=()=>Date.now()+(Math.random()<.12?12+Math.random()*8:25+Math.random()*10)*60e3,parcelEta=()=>Date.now()+(24+Math.random()*48)*3600e3;
 const TOKTAG={chat:'聊天',auto:'主动消息',bg:'后台生成',other:'其他'};
-const isMM=model=>/minimax-m(3\.1|4)/i.test(model||'');
+const isMM=model=>/minimax-m(3\.1|4)/i.test(model||''),mmEff=model=>/minimax-m4/i.test(model||'')?'high':'low';
 const EFFS=['low','medium','high','xhigh','max'];
 const rzOf=d=>d.reasoning_content||(typeof d.reasoning==='string'?d.reasoning:'')||(Array.isArray(d.reasoning_details)?d.reasoning_details.map(x=>x?.text||'').join(''):'')||'';
 const antCur=m=>/claude-(opus|sonnet|haiku|fable|mythos)-(5|4-[78])/.test(m||'');
@@ -1195,7 +1195,7 @@ async function callAI0(system,messages,o={}){
     if(p.provider==='openai'){
       const b={model,max_tokens:max,...(p.stream?{stream:true,stream_options:{include_usage:true}}:{}),...(isKimi(base)?{prompt_cache_options:{mode:'implicit',ttl:p.cache==='1h'?'1h':'5m'}}:{}),messages:[{role:'system',content:system},...m.map(x=>({role:x.role,content:x.imgs&&x.imgs.length?[{type:'text',text:x.content},...x.imgs.map(u=>({type:'image_url',image_url:{url:u}}))]:x.content}))]};if(temp!==null)b.temperature=temp;if(topP!==null)b.top_p=topP;if(topK!==null)b.top_k=topK;
       if(ckK)b.messages[0].content=sysBlocks(system,ccS,mark(b.messages,1).a);
-      if(isMM(model))b.reasoning_effort=eff||'low';else if(eff)b.reasoning_effort=eff==='max'&&!/claude/i.test(model)?'xhigh':eff;
+      if(isMM(model))b.reasoning_effort=eff||mmEff(model);else if(eff)b.reasoning_effort=eff==='max'&&!/claude/i.test(model)?'xhigh':eff;
       if(isDS(p)&&!o.thoughts)b.thinking={type:'disabled'};
       if(isGLM(base)){delete b.stream;delete b.stream_options;
         if(/^glm-5/i.test(model))b.reasoning_effort={low:'low',medium:'medium'}[eff]||(eff?'high':'low');else if(!o.thoughts)b.thinking={type:'disabled'};
@@ -1217,7 +1217,7 @@ async function callAI0(system,messages,o={}){
       const ad=cur||/claude-(opus|sonnet)-4-6/.test(model);
       if(eff&&(ad||/claude-opus-4-5/.test(model))){b.output_config={effort:(/claude-opus-4-5/.test(model)&&EFFS.indexOf(eff)>2)||(/claude-(opus|sonnet)-4-6/.test(model)&&eff==='xhigh')?'high':eff};if(/claude-(opus|sonnet)-4-[678]/.test(model))b.thinking={type:'adaptive'}}
       let km;if(ckK){km=mark(b.messages,0);b.system=sysBlocks(system,ccS,km.a)}
-      if(isMM(model))b.output_config={effort:eff||'low'};
+      if(isMM(model))b.output_config={effort:eff||mmEff(model)};
       const samp=!cur&&!b.thinking&&temp!==null;if(samp)b.temperature=Math.min(temp,1);
       const u=base.replace(/\/v1$/,'')+'/v1/messages',hd={'content-type':'application/json',...antHdr(base,key,samp),...(fb?{'anthropic-beta':'server-side-fallback-2026-07-01'}:{})};
       if(km&&ccS.ttl&&o.cache!==1&&/api\.anthropic\.com/.test(base))ka={u,hd,b,m:km.m};
