@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.6';</script>
+<script>window.BYJ_VER='2026.12.05.7';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -816,21 +816,29 @@ function locDate(t=Date.now(),l=S.loc){const o=tzOff(l,t),n=new Date(t);return o
 const locNow=(l=S.loc)=>locDate(Date.now(),l);
 const locTime=l=>{const o=tzOff(l),m=tzOff(S.loc)??-new Date().getTimezoneOffset()*60;if(o===null||o===m)return'';const d=locNow(l);return`，当地时间${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const wxJobs={};
+const hw=(H,k)=>(H.qt&&H.qt[k])||WX[H.weather_code[k]]||'';
 const wxDry=c=>c.precipitation===0&&c.cloud_cover!=null&&/雨|雪|雷/.test(WX[c.weather_code]||'')?WX[c.cloud_cover<20?0:c.cloud_cover<50?1:c.cloud_cover<85?2:3]:'';
 function wxNow(l){const k=wxKey(l),x=k&&(S.wx||{})[k];if(!x||!x.d?.current)return null;const c=x.d.current,dl=x.d.daily||{},g=(a,i)=>a&&a[i]!==undefined?Math.round(a[i]):'';
-  return{temp:Math.round(c.temperature_2m),feel:Math.round(c.apparent_temperature),desc:wxDry(c)||WX[c.weather_code]||'—',min:g(dl.temperature_2m_min,0),max:g(dl.temperature_2m_max,0),tm:WX[(dl.weather_code||[])[1]]||'',tmin:g(dl.temperature_2m_min,1),tmax:g(dl.temperature_2m_max,1),
+  return{temp:Math.round(c.temperature_2m),feel:Math.round(c.apparent_temperature),desc:c.qt||wxDry(c)||WX[c.weather_code]||'—',min:g(dl.temperature_2m_min,0),max:g(dl.temperature_2m_max,0),tm:(dl.qt||[])[1]||WX[(dl.weather_code||[])[1]]||'',tmin:g(dl.temperature_2m_min,1),tmax:g(dl.temperature_2m_max,1),
     hum:c.relative_humidity_2m,wind:c.wind_speed_10m,uv:(dl.uv_index_max||[])[0],next:wxNext(x.d)}}
 const WXE=d=>/雷/.test(d)?'⛈️':/雪|冻/.test(d)?'❄️':/雨/.test(d)?'🌧️':/雾|凇/.test(d)?'🌫️':/阴/.test(d)?'☁️':/晴间|多云/.test(d)?(/晴/.test(d)?'🌤️':'⛅'):/晴/.test(d)?'☀️':'🌡️';
 function wxHours(l,n=12){const x=(S.wx||{})[wxKey(l)],H=x?.d?.hourly;if(!H?.time)return[];const off=(x.d.utc_offset_seconds||0)*1000,now=Date.now(),out=[];
-  H.time.forEach((t,k)=>{const at=Date.parse(t+'Z')-off;if(at>now-3600e3&&out.length<n)out.push({h:new Date(at+off).getUTCHours(),d:WX[H.weather_code[k]]||'',t:Math.round(H.temperature_2m[k]),p:(H.precipitation_probability||[])[k]})});return out}
+  H.time.forEach((t,k)=>{const at=Date.parse(t+'Z')-off;if(at>now-3600e3&&out.length<n)out.push({h:new Date(at+off).getUTCHours(),d:hw(H,k),t:Math.round(H.temperature_2m[k]),p:(H.precipitation_probability||[])[k]})});return out}
 function wxNext(d){const H=d.hourly;if(!H?.time?.length)return'';const off=(d.utc_offset_seconds||0)*1000,now=Date.now();
   const at=H.time.map(t=>Date.parse(t+'Z')-off),i0=at.findIndex(t=>t>now-3600e3);if(i0<0)return'';
-  const wet=k=>/雨|雪|雷/.test(WX[H.weather_code[k]]||''),L=[];let was=WX[H.weather_code[i0]],lo=null,loAt=0;
-  for(let k=i0+1;k<Math.min(at.length,i0+13);k++){const w=WX[H.weather_code[k]]||'',hh=new Date(at[k]+off).getUTCHours(),p=(H.precipitation_probability||[])[k];
+  const wet=k=>/雨|雪|雷/.test(hw(H,k)),L=[];let was=hw(H,i0),lo=null,loAt=0;
+  for(let k=i0+1;k<Math.min(at.length,i0+13);k++){const w=hw(H,k),hh=new Date(at[k]+off).getUTCHours(),p=(H.precipitation_probability||[])[k];
     if(w&&w!==was&&(wet(k)||/雨|雪|雷/.test(was||'')||L.length<2)){L.push(`${hh}点${wet(k)?'起':'转'}${w}${wet(k)&&p!=null?`（降水概率${p}%）`:''}`);was=w}
     const t=H.temperature_2m[k];if(lo===null||t<lo){lo=t;loAt=hh}}
   if(lo!==null&&lo<=Math.round(d.current.temperature_2m)-4)L.push(`${loAt}点前后降到${Math.round(lo)}°C`);
   return L.slice(0,4).join('，')}
+async function wxQw(l,d){const q=S.qw||{},h=(q.host||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,''),key=(q.key||'').trim();if(!h||!key)return false;
+  try{const get=async p=>{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);const r=await fetch(`https://${h}/v7/weather/${p}?location=${(+l.lon).toFixed(2)},${(+l.lat).toFixed(2)}&key=${encodeURIComponent(key)}`,{signal:ctl.signal});clearTimeout(tm);const j=r.ok?await r.json():null;return j&&j.code==='200'?j:null};
+    const [a,b,c]=await Promise.all([get('now'),get('24h').catch(()=>null),get('3d').catch(()=>null)]);if(!a?.now?.text)return false;
+    const n=a.now,cu=d.current,num=(v,o)=>v!==''&&v!=null&&!isNaN(+v)?+v:o;cu.qt=n.text;cu.temperature_2m=num(n.temp,cu.temperature_2m);cu.apparent_temperature=num(n.feelsLike,cu.apparent_temperature);cu.relative_humidity_2m=num(n.humidity,cu.relative_humidity_2m);cu.wind_speed_10m=num(n.windSpeed,cu.wind_speed_10m);
+    const H=d.hourly;if(b?.hourly&&H?.time){const at={};H.time.forEach((t,i)=>at[t]=i);H.qt=[];const i0=at[(cu.time||'').slice(0,13)+':00'];if(i0!==undefined)H.qt[i0]=n.text;b.hourly.forEach(x=>{const i=at[(x.fxTime||'').slice(0,16)];if(i===undefined)return;H.qt[i]=x.text;H.temperature_2m[i]=num(x.temp,H.temperature_2m[i]);if(H.precipitation_probability&&x.pop!==undefined)H.precipitation_probability[i]=num(x.pop,H.precipitation_probability[i])})}
+    const D=d.daily;if(c?.daily&&D?.time){D.qt=[];c.daily.forEach(x=>{const i=D.time.indexOf(x.fxDate);if(i<0)return;D.qt[i]=x.textDay;if(D.temperature_2m_max)D.temperature_2m_max[i]=num(x.tempMax,D.temperature_2m_max[i]);if(D.temperature_2m_min)D.temperature_2m_min[i]=num(x.tempMin,D.temperature_2m_min[i])})}
+    return true}catch(e){return false}}
 async function wxVote(l,d){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),5000);
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&hourly=weather_code&models=ecmwf_ifs025,gfs_seamless,icon_seamless,cma_grapes_global,jma_seamless&timezone=auto&forecast_days=2`,{signal:ctl.signal});clearTimeout(tm);if(!r.ok)return;
     const h=(await r.json()).hourly,H=d.hourly;if(!h?.time||!H?.time)return;const ks=Object.keys(h).filter(x=>x!=='time'),at={};h.time.forEach((t,i)=>at[t]=i);
@@ -839,7 +847,7 @@ async function wxVote(l,d){try{const ctl=new AbortController(),tm=setTimeout(()=
 function ensureWx(l){const k=wxKey(l);if(!k)return Promise.resolve();const x=(S.wx||={})[k];if(x&&x.d?.hourly&&x.d.current?.precipitation!==undefined&&Date.now()-x.t<45*60e3)return Promise.resolve();if(wxJobs[k])return wxJobs[k];
   wxJobs[k]=(async()=>{try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),5000);
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&current=temperature_2m,apparent_temperature,weather_code,precipitation,cloud_cover,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunset&timezone=auto&forecast_days=2`,{signal:ctl.signal});clearTimeout(tm);
-    if(r.ok){const d=await r.json();if(d.current){await wxVote(l,d);S.wx[k]={t:Date.now(),d};save()}}}catch(e){}finally{delete wxJobs[k]}})();return wxJobs[k]}
+    if(r.ok){const d=await r.json();if(d.current){if(!await wxQw(l,d))await wxVote(l,d);S.wx[k]={t:Date.now(),d};save()}}}catch(e){}finally{delete wxJobs[k]}})();return wxJobs[k]}
 async function geoSearch(q){const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=zh&name='+encodeURIComponent(q));if(!r.ok)throw new Error('查不到，检查一下网络');const d=await r.json();return(d.results||[]).map(x=>({name:x.name,admin:[x.admin1,x.country].filter(Boolean).join(' · '),lat:x.latitude,lon:x.longitude,tz:x.timezone||''}))}
 let lunarFmt=null;
 function lunarMD(d){try{lunarFmt=lunarFmt||new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'});const p=lunarFmt.formatToParts(d);const mo=p.find(x=>x.type==='month')?.value||'',da=p.find(x=>x.type==='day')?.value||'';return{m:parseInt(mo),d:parseInt(da),leap:/\D/.test(mo)}}catch(e){return null}}
@@ -2275,7 +2283,8 @@ weather(v){const L=S.loc;
   ${hs.length?`<div class="panel"><h2>这几个小时</h2><div class="wxh">${hs.map(x=>`<span><small>${x.h}点</small><i>${WXE(x.d)}</i><b>${x.t}°</b><em>${x.p?x.p+'%':''}</em></span>`).join('')}</div></div>`:''}
   ${w.tm?`<div class="panel"><h2>明天</h2><p style="margin:0">${WXE(w.tm)} ${esc(w.tm)} · ${w.tmin}~${w.tmax}°</p></div>`:''}
   ${others.length?`<div class="panel"><h2>TA 那边</h2>${others.map(c=>{const x=wxNow(c.loc);return`<div class="wrow" data-a="setCity" data-for="${c.id}"><span><b>${esc(dn(c))} · ${esc(c.loc.name)}</b><small>${x?`${WXE(x.desc)} ${esc(x.desc)} ${x.temp}° · ${x.min}~${x.max}°`:'加载中…'}</small></span></div>`}).join('')}</div>`:''}
-  <div class="panel"><label class="f">角色看到的城市名<input type="text" id="l-alias" data-s="loc" data-k="alias" value="${esc(L.alias||'')}"></label></div>`
+  <div class="panel"><label class="f">角色看到的城市名<input type="text" id="l-alias" data-s="loc" data-k="alias" value="${esc(L.alias||'')}"></label></div>
+  <div class="panel"><h2>和风天气</h2><label class="f">网址<input type="text" id="q-host" data-s="qw" data-k="host" value="${esc((S.qw||{}).host||'')}" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label class="f">Key<input type="text" id="q-key" data-s="qw" data-k="key" value="${esc((S.qw||{}).key||'')}" autocapitalize="off" autocorrect="off" spellcheck="false"></label><div class="btns"><button class="btn" data-a="wxRe">刷新天气</button></div></div>`
     :`<div class="empty"><big>天气加载中…</big></div>`,
     after(){const all=[L,...others.map(c=>c.loc)];if(!v.tried&&all.some(l=>!(S.wx||{})[wxKey(l)]?.d?.hourly||Date.now()-((S.wx||{})[wxKey(l)]?.t||0)>45*60e3)){v.tried=1;Promise.all(all.map(l=>ensureWx(l))).then(()=>{if(cur()===v)render(true)})}}};
 },
@@ -2614,6 +2623,7 @@ const A={
     dlJSON({spec:'chara_card_v2',spec_version:'2.0',data:{name:c.name,description:c.persona,first_mes:'',personality:'',scenario:'',mes_example:'',extensions:{},...(book?{character_book:{name:book.name,entries:book.entries.map(e=>({keys:String(e.keys||'').split(/[,，]/).filter(Boolean),content:e.content,comment:e.title,constant:e.light==='green',enabled:e.light!=='red',insertion_order:e.order||0,...(k=>({...(k.length?{secondary_keys:k,selective:true}:{}),extensions:{selectiveLogic:{notAll:1,notAny:2,all:3}[e.logic]||0,...(e.pos==='depth'?{position:4,depth:+e.depth||0,role:Math.max(0,['system','user','assistant'].indexOf(e.role))}:{})}}))(String(e.keys2||'').split(/[,，、\n]+/).map(x=>x.trim()).filter(Boolean))}))}}:{})}},c.name+'.json')},
   dlPreset(){const p=presetById(cur().id);dlJSON(p,'预设-'+p.name+'.json')},
   dlBook(){const b=S.books.find(x=>x.id===cur().id);dlJSON(b,'世界书-'+b.name+'.json')},
+  wxRe(){S.wx={};save();const v=cur();if(v)v.tried=0;render(true)},
   setCity(el){const id=el.dataset.for||'';const L=id?charById(id)?.loc:S.loc;
     sheet(`<h3>${id?esc(dn(charById(id)))+'在哪个城市':'你在哪个城市'}</h3><p class="hint" style="text-align:center">${L?'现在：'+esc(L.name):''}</p><div class="inline" style="flex-wrap:nowrap"><input type="text" id="cityQ" aria-label="城市"><button class="btn" data-a="citySearch" data-for="${id}">搜索</button></div><div class="mlist" id="cityRes"></div>${id?'':'<button class="opt" data-a="cityHere">用我现在的位置</button>'}${L?`<button class="opt red" data-a="cityPick" data-for="${id}" data-i="-1">不设城市</button>`:''}`);setTimeout(()=>$('#cityQ')?.focus(),50)},
   async citySearch(el){const q=$('#cityQ').value.trim();if(!q)return;const box=$('#cityRes');box.innerHTML='<p class="hint">找找…</p>';
@@ -2777,7 +2787,7 @@ document.addEventListener('keydown',e=>{const id=e.target.id;if(id==='mQ'&&e.key
 document.addEventListener('pointerup',()=>{const d=document,r=d.documentElement;if(d.fullscreenElement)return;try{(r.requestFullscreen||r.webkitRequestFullscreen)?.call(r)?.catch?.(()=>{})}catch(e){}setAppH()},{passive:true});
 
 function scopeObj(s){const v=cur()||{};
-  switch(s){case'root':return S;case'chat':return S.chat;case'char':return charById(v.id);case'cvoice':{const c=charById(v.id);return c&&(c.voice||(c.voice={}))}case'mask':return maskById(v.id);case'loc':return S.loc;
+  switch(s){case'root':return S;case'chat':return S.chat;case'char':return charById(v.id);case'cvoice':{const c=charById(v.id);return c&&(c.voice||(c.voice={}))}case'mask':return maskById(v.id);case'loc':return S.loc;case'qw':return S.qw||(S.qw={});
     case'book':return S.books.find(x=>x.id===v.id);case'entry':return S.books.find(x=>x.id===v.id)?.entries.find(x=>x.id===v.eid);
     case'preset':return presetById(v.id);case'item':return presetById(v.id)?.items.find(x=>x.id===v.iid);
     case'mtts':return S.media.tts;
