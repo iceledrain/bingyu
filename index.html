@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.2';</script>
+<script>window.BYJ_VER='2026.12.05.3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2268,7 +2268,7 @@ weather(v){const L=S.loc;
   <div class="wxc"><span class="e">${WXE(w.desc)}</span><b>${w.temp}°</b><span>${esc(w.desc)} · ${w.min}~${w.max}°</span><small>体感 ${w.feel}°${w.hum!=null?' · 湿度 '+w.hum+'%':''}${w.wind!=null?' · 风 '+Math.round(w.wind)+' km/h':''}${w.uv!=null?' · 紫外线 '+Math.round(w.uv):''}</small>${w.next?`<p>接下来${esc(w.next)}</p>`:''}</div>
   ${hs.length?`<div class="panel"><h2>这几个小时</h2><div class="wxh">${hs.map(x=>`<span><small>${x.h}点</small><i>${WXE(x.d)}</i><b>${x.t}°</b><em>${x.p?x.p+'%':''}</em></span>`).join('')}</div></div>`:''}
   ${w.tm?`<div class="panel"><h2>明天</h2><p style="margin:0">${WXE(w.tm)} ${esc(w.tm)} · ${w.tmin}~${w.tmax}°</p></div>`:''}
-  ${others.length?`<div class="panel"><h2>TA 那边</h2>${others.map(c=>{const x=wxNow(c.loc);return`<div class="wrow"><span><b>${esc(dn(c))} · ${esc(c.loc.name)}</b><small>${x?`${WXE(x.desc)} ${esc(x.desc)} ${x.temp}° · ${x.min}~${x.max}°`:'加载中…'}</small></span></div>`}).join('')}</div>`:''}
+  ${others.length?`<div class="panel"><h2>TA 那边</h2>${others.map(c=>{const x=wxNow(c.loc);return`<div class="wrow" data-a="setCity" data-for="${c.id}"><span><b>${esc(dn(c))} · ${esc(c.loc.name)}</b><small>${x?`${WXE(x.desc)} ${esc(x.desc)} ${x.temp}° · ${x.min}~${x.max}°`:'加载中…'}</small></span></div>`}).join('')}</div>`:''}
   <div class="panel"><label class="f">角色看到的城市名<input type="text" id="l-alias" data-s="loc" data-k="alias" value="${esc(L.alias||'')}"></label></div>`
     :`<div class="empty"><big>天气加载中…</big></div>`,
     after(){const all=[L,...others.map(c=>c.loc)];if(!v.tried&&all.some(l=>!(S.wx||{})[wxKey(l)]?.d?.hourly||Date.now()-((S.wx||{})[wxKey(l)]?.t||0)>45*60e3)){v.tried=1;Promise.all(all.map(l=>ensureWx(l))).then(()=>{if(cur()===v)render(true)})}}};
