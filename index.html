@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.37';</script>
+<script>window.BYJ_VER='2026.12.05.38';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1053,7 +1053,6 @@ function homeMid(){const c=moodChar()||S.chars.find(visible),t=c&&S.threads.find
   return`<div class="hmid"><button class="hav" ${A}>${c?av(c,76):'<span class="av" style="--s:76px">+</span>'}</button><div class="hl2">${c?`<button ${A}><span>${esc(dn(c))}</span><span>${esc(kaoOf(c.mood,t?t.msgs.length:0))}</span></button>`:''}${w?`<button data-a="open" data-v="weather" aria-label="天气">${WXI(w.desc,nt)}<span>${esc(L.name)}</span><span>${w.temp}°</span><span>${esc(w.desc)}</span></button>`:''}</div></div>`}
 function homeWx(){const L=S.loc,w=L&&wxNow(L);if(!w)return'';const hr=t=>+(t||'').slice(0,2),nt=h=>w.rise&&w.set?(h<hr(w.rise)||h>hr(w.set)):(h<6||h>=18);
   return`<button class="hwx" data-a="open" data-v="weather" aria-label="天气"><span class="hw-l"><b>${w.temp}°</b><small>${esc(L.name)} · ${esc(w.desc)}</small></span><span class="hw-h">${wxHours(L,13).filter((x,i)=>i&&i%3===0).map(x=>`<i><small>${x.h}点</small>${WXI(x.d,nt(x.h))}<em>${x.t}°</em></i>`).join('')}</span></button>`}
-let homeDay='';
 function renderHome(){
   const d=locNow(),L=S.look,sc=$('#hm')?.scrollTop||0;
   homeEl.innerHTML=`<div class="hm" id="hm">
@@ -1064,7 +1063,7 @@ function renderHome(){
   if(S.loc){const k=wxKey(S.loc),t0=(S.wx||{})[k]?.t;ensureWx(S.loc).then(()=>{if((S.wx||{})[k]?.t!==t0&&!isOpen())renderHome()})}
 }
 function tickHome(){if(document.documentElement.classList.contains('dark')!==darkOn())applyLook();if(isOpen())return;const t=$('.hc-t');if(!t){renderHome();return}const d=locNow(),hm=pad(d.getHours())+':'+pad(d.getMinutes());
-  if(ds(d)!==homeDay){renderHome();return}if(t.textContent===hm)return;t.textContent=hm}
+  if(t.textContent===hm)return;if(hm==='00:00'){renderHome();return}t.textContent=hm}
 setInterval(tickHome,20000);
 
 let stack=[];
@@ -1160,7 +1159,7 @@ async function callAI0(system,messages,o={}){
   const ckK=(o.thoughts||o.cache)&&/claude/i.test(model)?(o.who||whoOf(system))+'|'+model+'|'+base+(o.cache===1?'|call':''):'',t0=Date.now(),ccS={type:'ephemeral',...(p.cache==='5m'?{}:{ttl:'1h'})},hot=!!ccS.ttl&&t0-(LAST.get(ckK)||0)<4*60e3,ccE=hot?{type:'ephemeral'}:ccS;let ka=null;
   const mark=(M,lo)=>{const i=M.length-2-(o.back||0),h=i>=lo?M[i]:null,a=i>lo&&typeof M[i-1].content==='string'&&(!hot||M[i-1].content.length<=300)?M[i-1]:null,cc=(x,c)=>{if(typeof x.content==='string')x.content=[{type:'text',text:x.content,cache_control:c}];else x.content[x.content.length-1].cache_control=c};
     if(h)cc(h,ccE);if(a)cc(a,ccS);return{a:!!a,m:hot&&a?M.slice(0,i):[...M.slice(0,h?i+1:lo).map(x=>hot&&Array.isArray(x.content)?{...x,content:x.content.map(({cache_control,...y})=>y)}:x),{role:'user',content:'.'}]}};
-  const ctl=new AbortController(),sig=ctl.signal;let tmo=setTimeout(()=>ctl.abort(),o.timeout||300000);
+  const ctl=new AbortController(),tmo=setTimeout(()=>ctl.abort(),o.timeout||300000),sig=ctl.signal;
   try{
     if(p.provider==='openai'){
       const b={model,max_tokens:max,...(p.stream?{stream:true,stream_options:{include_usage:true}}:{}),...(isKimi(base)?{prompt_cache_options:{mode:'implicit',ttl:p.cache==='1h'?'1h':'5m'}}:{}),messages:[{role:'system',content:system},...m.map(x=>({role:x.role,content:x.imgs&&x.imgs.length?[{type:'text',text:x.content},...x.imgs.map(u=>({type:'image_url',image_url:{url:u}}))]:x.content}))]};if(temp!==null)b.temperature=temp;if(topP!==null)b.top_p=topP;if(topK!==null)b.top_k=topK;
@@ -1193,9 +1192,10 @@ async function callAI0(system,messages,o={}){
       if(km&&ccS.ttl&&o.cache!==1&&/api\.anthropic\.com/.test(base))ka={u,hd,b,m:km.m};
       res=await fetch(u,{method:'POST',headers:hd,body:JSON.stringify(b),signal:sig});
     }
-  }catch(e){clearTimeout(tmo);if(e instanceof ReferenceError||e instanceof SyntaxError||e instanceof RangeError||(e instanceof TypeError&&/is not a function|is not defined|undefined|null|Cannot read|is not iterable/i.test(e.message)))throw new Error('小手机自己出错了：'+e.message);
+  }catch(e){if(e instanceof ReferenceError||e instanceof SyntaxError||e instanceof RangeError||(e instanceof TypeError&&/is not a function|is not defined|undefined|null|Cannot read|is not iterable/i.test(e.message)))throw new Error('小手机自己出错了：'+e.message);
     const er=new Error(e?.name==='AbortError'?'五分钟没回应，再试一次（会思考的模型写长文很慢）':'连不上：检查网络和接口地址，或中转站不允许网页访问');er.net=true;if(e?.name==='AbortError')er.timeout=true;throw er}
-  let data;try{data=glm||(p.stream&&res.ok?await sseData(res,p.provider,()=>{clearTimeout(tmo);tmo=setTimeout(()=>ctl.abort(),o.timeout||300000)}):await res.json().catch(()=>({})))}catch(e){if(e.api)throw e;const er=new Error('流式读到一半断了，再试一次');er.net=true;throw er}finally{clearTimeout(tmo)}
+  finally{clearTimeout(tmo)}
+  let data;try{data=glm||(p.stream&&res.ok?await sseData(res,p.provider):await res.json().catch(()=>({})))}catch(e){if(e.api)throw e;const er=new Error('流式读到一半断了，再试一次');er.net=true;throw er}
   if(!res.ok){const msg=String(data.error?.message||data.message||JSON.stringify(data).slice(0,160));
     if(web&&(res.status===400||res.status===403)&&/web.?search|tool/i.test(msg)){WEB_OFF.add(p.id);return callAI(system,messages,o)}
     if(res.status===400&&!o._fix&&(/temperature|top_?p|top_?k|max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)||(eff&&/effort|thinking|reasoning/i.test(msg)))){const P=apiById(p.id),f={...(P?.fix?.model===model?P.fix:{}),model};let why='';
@@ -1233,13 +1233,13 @@ async function callAI0(system,messages,o={}){
   return o.thoughts?{text:out.trim(),thoughts:th.trim(),cut,searched}:out.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/g,'').trim();
 }
 
-async function sseData(res,prov,kick){const rd=res.body.getReader(),dec=new TextDecoder();let buf='',txt='',th='',usage=null,parts=[],fin='',inU={},outT=0,mdl='',gap=0;const tu=[],bad=[];
+async function sseData(res,prov){const rd=res.body.getReader(),dec=new TextDecoder();let buf='',txt='',th='',usage=null,parts=[],fin='',inU={},outT=0,mdl='',gap=0;const tu=[],bad=[];
   const on=j=>{mdl=mdl||j.model||j.modelVersion||j.message?.model||'';if(prov==='openai'){const d=j.choices?.[0]?.delta||{};txt+=d.content||'';th+=rzOf(d);if(j.choices?.[0]?.finish_reason)fin=j.choices[0].finish_reason;if(j.usage)usage=j.usage}
     else if(prov==='gemini'){const c=j.candidates?.[0];if(c){parts.push(...(c.content?.parts||[]));if(c.finishReason)fin=c.finishReason}if(j.usageMetadata)usage=j.usageMetadata}
     else{if(j.type==='content_block_start'){const c=j.content_block||{};if(c.type==='server_tool_use'){gap=1;tu.push({id:c.id,name:c.name,js:''})}else if(c.type==='web_search_tool_result'){gap=1;if(!Array.isArray(c.content))bad.push({type:c.type,tool_use_id:c.tool_use_id,content:c.content})}}
       if(j.type==='content_block_delta'&&j.delta?.type==='input_json_delta'&&tu.length)tu[tu.length-1].js+=j.delta.partial_json||'';
       if(j.type==='content_block_delta'&&j.delta?.type==='text_delta'){if(gap&&txt&&!/\n$/.test(txt))txt+='\n';gap=0;txt+=j.delta.text}if(j.type==='content_block_delta'&&j.delta?.type==='thinking_delta')th+=j.delta.thinking||'';if(j.type==='message_start')inU=j.message?.usage||{};if(j.type==='message_delta'){outT=j.usage?.output_tokens||0;if(j.delta?.stop_reason)fin=j.delta.stop_reason}if(j.type==='error'){const t=j.error?.type,st={overloaded_error:529,rate_limit_error:429,api_error:500,timeout_error:504}[t]||0;throw Object.assign(new Error(st===529?'那边人太多，忙不过来，再试一次':st===429?'发太快被限流了，等一会儿再发':'接口那边出错了：'+(j.error?.message||t||'')),{api:1,...(st?{status:st}:{})})}}};
-  for(;;){const {done,value}=await rd.read();if(done)break;kick&&kick();buf+=dec.decode(value,{stream:true});let i;
+  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
     while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l.startsWith('data:'))continue;const d=l.slice(5).trim();if(!d||d==='[DONE]')continue;let j;try{j=JSON.parse(d)}catch(e){continue}on(j)}}
   if(prov==='openai')return{choices:[{message:{content:txt,reasoning_content:th},finish_reason:fin}],usage:usage||{},model:mdl};
   if(prov==='gemini')return{candidates:parts.length||fin?[{content:{parts},finishReason:fin}]:[],usageMetadata:usage||{},modelVersion:mdl};
@@ -1496,7 +1496,7 @@ function takeNote(text){const own=[],mid=[],keep=[];
   return{out:keep.join('\n'),nt:pick(own)||pick(mid)}}
 function extractExtras(out,chat=true,keep=false){
   const tks=[];let hs='';const hp=x=>{x=noTail(x);if(x)hs=x;return''};
-  out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【]\s*心声\s*[:：]\s*([^\]】\n]*)[\]】]|[(（]\s*心声\s*[:：]\s*((?:[^()（）\n]|[(（][^()（）\n]*[)）])*)[)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d,e)=>hp(a??b??c??d??e));
+  out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【(（]\s*心声\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d)=>hp(a??b??c??d));
   const tk=(x,first)=>{x=String(x||'').replace(/<\/?[a-z]{1,10}>/gi,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');if(x)first?tks.unshift(x):tks.push(x);return''};
   out=String(out).replace(/<\/t>/gi,'</think>').replace(new RegExp(`<(${THINK_TAG})>([\\s\\S]*?)<\\/\\1>`,'gi'),(_,t,x)=>tk(x)).replace(new RegExp(`^([\\s\\S]*?)<\\/(?:${THINK_TAG})>`,'i'),(_,x)=>tk(x,1));
   let nt='';{const y=takeNote(out);out=y.out;nt=y.nt;for(let i=tks.length-1;i>=0&&!nt;i--){const z=takeNote(tks[i]);if(!z.out.trim())nt=z.nt}}
@@ -1526,12 +1526,12 @@ const noTail=y=>String(y||'').trim().replace(/(?<=[\p{L}\p{N}])[。．.，,、�
 function casual(line){if(/\[/.test(line)||/^[\p{P}\p{S}\s]+$/u.test(line))return[line];
   return line.split(/(?<=(?<!。)。)(?!。|$)|\s*，\s*|\s*,\s*(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff！？!?~～…])\s+(?=[\u3400-\u9fff])/).map(x=>(x||'').replace(/[\s，,、；;]+$/,'').trim()).filter(Boolean)}
 function offFix(out){return String(out||'').replace(/“([^”\n]*)”/g,'「$1」').replace(/"([^"\n]*)"/g,'「$1」')}
-const VTONE=/声音|嗓音|语气|语调|低沉|沙哑|低低|轻声|闷闷|带笑|含笑|带着(?:笑|哭腔|鼻音|困意|睡意|醉意|点|些|一丝|几分)|哑着/,isTone=x=>VTONE.test(x)&&!/[我你]/.test(x);
+const VTONE=/声音|嗓音|语气|语调|低沉|沙哑|低低|轻声|闷闷|带笑|含笑|带着|哑着/;
 function parseReply(out,ctx){
   out=demd(out);
   if(ctx.mode==='offline'){out=offFix(out.replace(/^\s*\[线下\]\s*/,''));return out?[{from:ctx.chars[0]?.id,type:'narr',content:out}]:[]}
   const lines=out.split(/\n+/).map(s=>s.trim()).filter(Boolean),res=[];
-  for(let i=0;i<lines.length;i++){const m=lines[i].match(/^\[语音[:：]\s*([^\]]{1,14})\]\s*(.*)$/);if(!m||!isTone(m[1]))continue;
+  for(let i=0;i<lines.length;i++){const m=lines[i].match(/^\[语音[:：]\s*([^\]]{1,14})\]\s*(.*)$/);if(!m||!VTONE.test(m[1]))continue;
     const say=m[2]||lines[i+1]||'';if(!say||/[\[\]]/.test(say))continue;lines[i]=`[语音:${say}]`;if(!m[2])lines.splice(i+1,1)}
   let last=ctx.chars[0]?.id,li=0;
   for(const ln of lines){li++;
@@ -1545,7 +1545,7 @@ function parseReply(out,ctx){
   }
   {const seen={};const r2=res.filter(p=>{if(p.type!=='sticker')return true;const u=seen[p.from]||=recentStk(ctx.t,p.from);if(u.has(p.content))return false;u.add(p.content);return true});res.length=0;res.push(...r2)}
   for(let i=0;i<res.length;i++){const v=res[i];if(v.type!=='voice')continue;const nk=x=>String(x||'').replace(/[\s\p{P}]/gu,'');
-    {const x=v.content,q=x.search(/["“「『]/),Q=q>0&&isTone(x.slice(0,q))?x.slice(q).match(/["“「『][^"”」』]+["”」』]/g):null,m=Q?null:x.match(/^(.{2,40}?)(?:——|—|[:：])\s*(.+)$/);if(Q)v.content=Q.map(y=>y.slice(1,-1)).join(' ');else if(m&&isTone(m[1]))v.content=m[2]}
+    {const x=v.content,q=x.search(/["“「『]/),Q=q>0&&VTONE.test(x.slice(0,q))?x.slice(q).match(/["“「『][^"”」』]+["”」』]/g):null,m=Q?null:x.match(/^(.{2,40}?)(?:——|—|[:：])\s*(.+)$/);if(Q)v.content=Q.map(y=>y.slice(1,-1)).join(' ');else if(m&&VTONE.test(m[1]))v.content=m[2]}
     if(!mm28())v.content=v.content.replace(/[（(][^）)]*[）)]/g,'').trim()||v.content;
     for(let n;(n=res[i+1])&&n.from===v.from&&n.type==='text';){const a=nk(v.content),b=nk(n.content);
       if(a&&b&&(a.includes(b)||b.includes(a))){if(b.length>a.length)v.content=n.content}else break;res.splice(i+1,1)}
