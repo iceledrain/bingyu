@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.45';</script>
+<script>window.BYJ_VER='2026.12.05.46';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -558,6 +558,11 @@ html:root .icons .ic-g::after{content:"";display:block;position:absolute;inset:0
 html:root.dark .icons .ic-g::before{background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 55%,rgba(255,255,255,.1));box-shadow:none}
 html:root.wp .icons .ic-g{color:#fff}html:root.wp .icons .ic-g svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 html:root.wp .icons .ic-g::before{background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 55%,rgba(255,255,255,.15)),rgba(52,52,58,.26);box-shadow:0 8px 22px rgba(0,0,0,.16)}html:root.dark.wp .icons .ic-g::before{background:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 55%,rgba(255,255,255,.12)),rgba(24,24,28,.2)}
+html.wp{--gl:linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 55%,rgba(255,255,255,.15)),rgba(52,52,58,.26);--gl2:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 55%,rgba(255,255,255,.12)),rgba(30,30,36,.46);--ge:inset 1px 1px 0 rgba(255,255,255,.7),inset -1px -1px 0 rgba(255,255,255,.38),0 8px 22px rgba(0,0,0,.16)}
+html.dark.wp{--gl:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 55%,rgba(255,255,255,.12)),rgba(24,24,28,.2);--ge:inset 1px 1px 0 rgba(255,255,255,.45),inset -1px -1px 0 rgba(255,255,255,.22),0 8px 22px rgba(0,0,0,.2)}
+html:root.wp :is(.fl,.mmc,.mo .mo-p,.mo .mo-comp,.chat:not(.offv) .msg .bub){background:var(--gl);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--ge);--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.74);--line:rgba(255,255,255,.3);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+html:root.wp .chat:not(.offv) .msg.me .bub{background:var(--gl2)}html:root.wp .chat:not(.offv) .msg .col>.bub{--bl:transparent}
+html:root.wp :is(.fl,.mo-comp) :is(input,textarea,select,button){text-shadow:inherit}
 .content.flat{gap:0}.content.flat>:not(.fl)+:not(.fl){margin-top:12px}
 .fl{display:flex;flex-direction:column;flex:none;padding:0 6px}html.wp .fl{background:var(--panel);border-radius:20px;padding:0 16px;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
 html:root .content.flat .fl :is(.panel,.row,.grp,.tabs,.more,.player,.mbar,.wbal,.sec,.empty,.goods button){background:none;border:0;border-radius:0;box-shadow:none;margin:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
