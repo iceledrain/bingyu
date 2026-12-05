@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.46';</script>
+<script>window.BYJ_VER='2026.12.05.47';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -563,6 +563,13 @@ html.dark.wp{--gl:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,
 html:root.wp :is(.fl,.mmc,.mo .mo-p,.mo .mo-comp,.chat:not(.offv) .msg .bub){background:var(--gl);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--ge);--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.74);--line:rgba(255,255,255,.3);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 html:root.wp .chat:not(.offv) .msg.me .bub{background:var(--gl2)}html:root.wp .chat:not(.offv) .msg .col>.bub{--bl:transparent}
 html:root.wp :is(.fl,.mo-comp) :is(input,textarea,select,button){text-shadow:inherit}
+html:root.wp :is(.bar,.foot)::before{content:none}html:root.wp :is(.bar,.foot)::after{background:var(--gl)}
+html:root.wp .bar{border-bottom:0}html:root.wp .bar::after{box-shadow:inset 0 -1px 0 rgba(255,255,255,.4)}html:root.wp .foot{border-top:0}html:root.wp .foot::after{box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+html:root.wp :is(.bar:not(:has(~.content.wxbg)),.foot,.wx .wxg,.chat .stamp,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc),.content:not(.mo):not(.offv)>.sec){--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.74);--line:rgba(255,255,255,.3);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+html:root.wp .wx .wxg{margin:8px 8px 0;border:0;border-radius:20px;overflow:hidden;background:var(--gl);box-shadow:var(--ge);-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root.wp :is(.chat .stamp,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc),.content:not(.mo):not(.offv)>.sec){background:var(--gl);box-shadow:var(--ge);border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root.wp .foot textarea{background:rgba(255,255,255,.1);border:0;box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(255,255,255,.25);color:#fff}html:root.wp .foot textarea::placeholder{color:rgba(255,255,255,.6)}
+html:root.wp .foot .sq{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),inset -1px -1px 0 rgba(255,255,255,.28)}
 .content.flat{gap:0}.content.flat>:not(.fl)+:not(.fl){margin-top:12px}
 .fl{display:flex;flex-direction:column;flex:none;padding:0 6px}html.wp .fl{background:var(--panel);border-radius:20px;padding:0 16px;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
 html:root .content.flat .fl :is(.panel,.row,.grp,.tabs,.more,.player,.mbar,.wbal,.sec,.empty,.goods button){background:none;border:0;border-radius:0;box-shadow:none;margin:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -592,7 +599,7 @@ html:root .sheet-in :is(.grp,.row,.opt){background:none!important;box-shadow:non
 html:root .sheet-in>.btn{align-self:center;padding:3px 0;border-radius:0;font-size:15.5px;margin:10px 0 4px}
 html:root .sheet-in>.opt{background:none!important;box-shadow:none!important;border:0;border-radius:0;padding:14px 4px;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root .sheet-in>.opt+.opt{border-top:1px solid var(--line)}html:root .sheet-in>.opt[data-a=closeSheet]{align-self:stretch;font-size:14px;padding:12px 4px}
 .wxo{flex:none;display:flex;flex-direction:column;margin:8px 16px 0}.wxo>*{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:16px;text-align:left;width:100%}.wxo span{flex:none}.wxo b{flex:1;text-align:right;font-weight:400;color:var(--muted)}.wxo b::after{content:'›';margin-left:8px;opacity:.7}html .content.wxbg .wxo input{flex:1;min-width:0;width:auto;border:0;background:none;padding:0;margin:0;text-align:right;font:inherit;color:var(--muted);box-shadow:none;outline:0}
-.wxa{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 20px 6px;flex:none}.content .wxa h3{margin:0;font:400 15px/1.2 inherit;font-weight:400;letter-spacing:.3em;margin-right:-.3em;color:var(--deep)}.wxa b{font:300 60px/1.1 var(--display,inherit);letter-spacing:-1px;margin:8px 0 4px .2em}.wxa span{font-size:16px}.wxa p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--muted);max-width:300px}
+.wxhd{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 20px 6px;flex:none}.content .wxhd h3{margin:0;font:400 15px/1.2 inherit;font-weight:400;letter-spacing:.3em;margin-right:-.3em;color:var(--deep)}.wxhd b{font:300 60px/1.1 var(--display,inherit);letter-spacing:-1px;margin:8px 0 4px .2em}.wxhd span{font-size:16px}.wxhd p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--muted);max-width:300px}
 .wxv{width:100%;flex:none;display:block;overflow:visible}.wxv .l{fill:none;stroke:currentColor;stroke-opacity:.85;stroke-width:1.4;stroke-linecap:round}.wxv circle{fill:currentColor}.wxv text{text-anchor:middle;fill:currentColor;font-size:12px}.wxv .e{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.wxv .t{font-weight:500}.wxv .h{fill-opacity:.6;font-size:11px}
 .wxw,.wxs{flex:none;border-top:1px solid var(--line);padding:16px 4px 0;margin:0 12px}.wxw{display:flex}.wxw span{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:14px}.wxw small{color:var(--muted);font-size:12px}.wxw i{display:block;width:22px;height:22px;color:var(--deep)}.wxw i svg{width:22px;height:22px;display:block}.wxw b{font-weight:500}.wxw em{font-style:normal;color:var(--muted)}
 .wxs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 0;padding-bottom:10px}.wxs span{display:flex;flex-direction:column;align-items:center;gap:3px}.wxs small{color:var(--muted);font-size:11.5px}.content .wxs b{font:400 16px/1.2 inherit;font-weight:400;white-space:nowrap}.wxs b i{font-style:normal;font-size:10.5px;color:var(--muted);margin-left:2px}
@@ -2393,7 +2400,7 @@ weather(v){const L=S.loc;
   const aqT=a=>a<=50?'好':a<=100?'中等':a<=150?'偏差':a<=200?'差':a<=300?'很差':'危险',uvT=u=>u<3?'弱':u<6?'中等':u<8?'强':u<11?'很强':'极强';
   if(v.set)return{title:'天气设置',cls:w?'wxbg '+wxSky(w):'',body:`<div class="wxo"><button data-a="setCity"><span>城市</span><b>${esc(L.name)}</b></button><button data-a="cityHere"><span>用我现在的位置</span></button><label><span>角色看到的城市名</span><input type="text" id="l-alias" data-s="loc" data-k="alias" value="${esc(L.alias||'')}"></label></div>`};
   return{title:'天气',cls:w?'wxbg '+wxSky(w):'',right:`<button class="tb" data-a="wxSet" aria-label="设置">${ICONS.settings}</button>`,body:w?`
-  <div class="wxa"><h3>${esc(L.name)}</h3><b>${w.temp}°</b><span>${esc(w.desc)}　${w.min}° / ${w.max}°</span>${w.next?`<p>接下来${esc(w.next)}</p>`:''}</div>
+  <div class="wxhd"><h3>${esc(L.name)}</h3><b>${w.temp}°</b><span>${esc(w.desc)}　${w.min}° / ${w.max}°</span>${w.next?`<p>接下来${esc(w.next)}</p>`:''}</div>
   ${wxCurve(hs.slice(0,13),nt)}
   ${ds.length?`<div class="wxw">${ds.map((x,i)=>`<span><small>${i?x.n.slice(1):'今'}</small><i>${WXI(x.d,!i&&nowN)}</i><b>${x.hi}°</b><em>${x.lo}°</em></span>`).join('')}</div>`:''}
   <div class="wxs">${[['体感',w.feel+'°'],w.hum!=null&&['湿度',w.hum+'%'],w.pop!=null&&['降水',w.pop+'%'],w.wind!=null&&[WDIR(w.wdir)||'风',Math.round(w.wind)+'<i>km/h</i>'],w.uv!=null&&['紫外线',Math.round(w.uv)+'<i>'+uvT(w.uv)+'</i>'],w.aqi!=null&&['空气',Math.round(w.aqi)+'<i>'+aqT(w.aqi)+'</i>'],w.rise&&['日出',w.rise],w.set&&['日落',w.set]].filter(Boolean).map(([k,v])=>`<span><small>${k}</small><b>${v}</b></span>`).join('')}</div>
