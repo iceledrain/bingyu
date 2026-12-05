@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.28';</script>
+<script>window.BYJ_VER='2026.12.05.29';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -560,6 +560,7 @@ html .content.flat .tabs button{border-radius:0;padding:10px;border-bottom:2px s
 html:not(.wp) .content.flat .tabs{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0}html:not(.wp) .content.flat .grp{background:none;border:0;padding:0;gap:0}html:not(.wp) .content.flat .row{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 6px}
 .content.flat .btns{gap:10px 22px}html .content.flat .btn{background:none;box-shadow:none;border:0;border-bottom:1px solid var(--deep);border-radius:0;padding:3px 0;font-size:15px;font-weight:400;color:var(--ink)}
 html.wp .content.flat>.btns{background:var(--panel);border-radius:20px;padding:0 16px;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
+html .content.flat>.panel.mml{padding-top:0;padding-bottom:0;border:0}.mml button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 2px;color:inherit;font:inherit}.mml b,.mml small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mml b{font-size:16px;font-weight:500}.mml small{font-size:13px;color:var(--muted);margin-top:4px}html .content.flat textarea.mmt{border:0;min-height:62vh;font-size:16px;line-height:1.65;resize:none;padding:0}html .content.flat>.panel:has(.mmt){border:0}
 .wxo{flex:none;display:flex;flex-direction:column;margin:8px 16px 0}.wxo>*{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:16px;text-align:left;width:100%}.wxo span{flex:none}.wxo b{flex:1;text-align:right;font-weight:400;color:var(--muted)}.wxo b::after{content:'›';margin-left:8px;opacity:.7}html .content.wxbg .wxo input{flex:1;min-width:0;width:auto;border:0;background:none;padding:0;margin:0;text-align:right;font:inherit;color:var(--muted);box-shadow:none;outline:0}
 .wxa{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 20px 6px;flex:none}.content .wxa h3{margin:0;font:400 15px/1.2 inherit;font-weight:400;letter-spacing:.3em;margin-right:-.3em;color:var(--deep)}.wxa b{font:300 60px/1.1 var(--display,inherit);letter-spacing:-1px;margin:8px 0 4px .2em}.wxa span{font-size:16px}.wxa p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--muted);max-width:300px}
 .wxv{width:100%;flex:none;display:block;overflow:visible}.wxv .l{fill:none;stroke:currentColor;stroke-opacity:.85;stroke-width:1.4;stroke-linecap:round}.wxv circle{fill:currentColor}.wxv text{text-anchor:middle;fill:currentColor;font-size:12px}.wxv .e{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.wxv .t{font-weight:500}.wxv .h{fill-opacity:.6;font-size:11px}
@@ -617,7 +618,7 @@ const CANCEL='<button class="opt" data-a="closeSheet">取消</button>';
 function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;fillPics()}
 function closeSheet(){$('#sheet').hidden=true}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-const NOASK=new Set(['delPost','delEntry','delItem','delBook','delPreset','delMask','delApi','delGroup','stkSelDel','offStyleDel']);
+const NOASK=new Set(['delMemo','delPost','delEntry','delItem','delBook','delPreset','delMask','delApi','delGroup','stkSelDel','offStyleDel']);
 function confirmTap(el,fn){if(el.dataset.c==='1'||NOASK.has(el.dataset.a)){fn();return}const t=el.textContent;el.dataset.c='1';el.textContent='再点一次确认';setTimeout(()=>{if(el.isConnected){el.dataset.c='';el.textContent=t}},2600)}
 function readImg(file,max,cb,type='image/jpeg',err){
   if(file.type==='image/gif'&&file.size<900000){const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(file);return}
@@ -681,7 +682,7 @@ const def=()=>({v:4,loc:null,wx:{},
   presets:[{id:'p1',name:'默认',items:DEFAULT_ITEMS()}],activePreset:'p1',loreV:1,coreV:1,
   offline:{style:'',words:1000,evRate:10,books:[]},
   offStyles:[],cards:[],
-  threads:[],feed:[],orders:[],wlog:[],shop:{food:[],goods:[]},days:[],cal:{per:[]},
+  threads:[],feed:[],orders:[],wlog:[],shop:{food:[],goods:[]},days:[],cal:{per:[]},memo:[],
   music:{songs:[],cur:null,with:null,mode:'all'},
   stickers:{groups:[{id:'g1',name:'默认',items:[]}]},
   lastTick:0,events:[],evWipe:{},memWipe:{},evGone:[],bkKey:false,lastSeen:0,
@@ -695,7 +696,7 @@ function mergeState(d){
   s.api=d.api&&Array.isArray(d.api.profiles)&&d.api.profiles.length?d.api:def().api;
   s.offline=Object.assign(def().offline,d.offline||{});
   for(const k of ['chars','books','presets','masks','threads','feed','events','orders','days','wlog'])if(!Array.isArray(s[k]))s[k]=def()[k];
-  delete s.soc;delete s.qw;delete s.regex;
+  delete s.soc;delete s.qw;delete s.regex;if(!Array.isArray(s.memo))s.memo=[];
   s.shop=s.shop&&typeof s.shop==='object'?s.shop:{};for(const k of ['food','goods'])if(!Array.isArray(s.shop[k]))s.shop[k]=[];
   s.music=Object.assign(def().music,d.music&&typeof d.music==='object'?d.music:{});if(!Array.isArray(s.music.songs))s.music.songs=[];delete s.music.rec;
   s.masks.forEach(m=>{if(!m.name||m.name==='我')m.name='user'});
@@ -785,6 +786,7 @@ function applyLook(){
 
 const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICONS={
+  memo:SV('<path d="M7 3.5h7.5L19 8v11a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14.5 3.5V8H19M9 12h7M9 15.5h5"/>'),
   shop:SV('<path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>'),
   wallet:SV('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h1.5"/>'),
   messages:SV('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="12" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/>'),
@@ -826,7 +828,7 @@ const ICONS={
   cal:SV('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.7-2.6-3.3a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.3-2.6 3.3z" fill="currentColor" stroke="none"/>'),
 };
 const APPS=[
-  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'music',name:'音乐',v:'music'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'settings',name:'设置',v:'settings'}];
+  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'memo',name:'备忘录',v:'memo'},{id:'music',name:'音乐',v:'music'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'settings',name:'设置',v:'settings'}];
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):0;
   return`<button class="ic-app" data-a="open" data-v="${a.v}" aria-label="${a.name}"><span class="ic-g">${ICONS[a.id]}${n?`<span class="badge">${n>99?'99+':n}</span>`:''}</span><span class="ic-n">${a.name}</span></button>`}
 
@@ -1051,7 +1053,7 @@ let painted;
 let wpTone='',wpToneOf='';
 function wpToneLoad(){const wp=S.look.wallpaper||'';if(wpToneOf===wp)return;wpToneOf=wp;wpTone='';if(!wp)return;const im=new Image();im.onload=()=>{if(wpToneOf!==wp)return;try{const W=24,H=52,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);
   const d=g.getImageData(0,0,W,7).data,n=d.length/4,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j];wpTone='rgb('+a.map((v,j)=>Math.round(v/n*.36+[28,28,30][j]*.4)).join(',')+')';paintCanvas()}catch(e){}};im.src=wp}
-const FLAT=new Set(['settings','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data']);
+const FLAT=new Set(['settings','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data','memo']);
 function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
@@ -2349,6 +2351,10 @@ ctxPeek(v){const t=thread(v.id);if(!t)return{title:'不见了',body:''};const cs
   return{title:'记忆',body:`<div class="panel"><h2>近事<button class="tb red" data-a="evClr">清空</button></h2>
     ${ev.map(e=>`<div class="wrow"><span><b style="font-weight:400">${esc(e.text)}</b><small>${ago(e.t)}</small></span><button class="tb" data-a="evDel" data-id="${e.id}" aria-label="删除">×</button></div>`).join('')}
     ${old.map(c=>`<div class="wrow"><span><b style="font-weight:400">${esc(c.longMem)}</b><small>${esc(c.name)} · 很久以前</small></span><button class="tb" data-a="memDel" data-id="${c.id}" aria-label="删除">×</button></div>`).join('')}</div>`}},
+memo(v){const m=v.id&&S.memo.find(x=>x.id===v.id);
+  if(m)return{title:'备忘录',right:`<button class="tb" data-a="delMemo">删除</button>`,body:`<div class="panel"><textarea class="mmt" id="memoTa" aria-label="内容">${esc(m.t)}</textarea></div>`,after(){const ta=$('#memoTa');ta.addEventListener('input',()=>{m.t=ta.value;m.at=Date.now();save()});if(!m.t)ta.focus()}};
+  S.memo=S.memo.filter(x=>x.t.trim());const L=[...S.memo].sort((a,b)=>b.at-a.at);
+  return{title:'备忘录',right:`<button class="tb" data-a="addMemo" aria-label="新建">${ICONS.plus}</button>`,body:L.length?`<div class="panel mml">`+L.map(x=>{const ls=x.t.trim().split('\n').filter(y=>y.trim());return`<button data-a="editMemo" data-id="${x.id}"><b>${esc(ls[0])}</b><small>${ago(x.at)}${ls[1]?'　'+esc(ls[1]):''}</small></button>`}).join('')+`</div>`:''}},
 wallet(v){const ins=cardsNow().filter(k=>k.dir!=='out'),nm=id=>dn(charById(id)),K={order:'外卖',parcel:'网购',hb:'红包',tf:'转账',pay:'代付'},L=[];
   for(const t of S.threads)for(const m of t.msgs){if(m.wh||!(m.amt>0))continue;const who=m.from==='me'?nm(t.chars[0]):nm(m.from),tx=m.content&&m.type!=='hb'?' · '+m.content:'';
     if(m.from==='me'&&K[m.type]&&m.type!=='pay'){L.push({id:m.id,t:m.t,n:K[m.type]+' · '+who+tx,a:-m.amt});if(m.state==='back')L.push({id:m.id,t:m.t+1,n:K[m.type]+'退回 · '+who,a:m.amt})}
@@ -2675,6 +2681,7 @@ const A={
   dlPreset(){const p=presetById(cur().id);dlJSON(p,'预设-'+p.name+'.json')},
   dlBook(){const b=S.books.find(x=>x.id===cur().id);dlJSON(b,'世界书-'+b.name+'.json')},
   wxSet(){go({v:'weather',set:1})},
+  addMemo(){const m={id:uid(),t:'',at:Date.now()};S.memo.push(m);go({v:'memo',id:m.id})},editMemo(el){go({v:'memo',id:el.dataset.id})},delMemo(el){confirmTap(el,()=>{S.memo=S.memo.filter(x=>x.id!==cur().id);save();back()})},
   setCity(el){const id=el.dataset.for||'';const L=id?charById(id)?.loc:S.loc;
     sheet(`<h3>${id?esc(dn(charById(id)))+'在哪个城市':'你在哪个城市'}</h3><p class="hint" style="text-align:center">${L?'现在：'+esc(L.name):''}</p><div class="inline" style="flex-wrap:nowrap"><input type="text" id="cityQ" aria-label="城市"><button class="btn" data-a="citySearch" data-for="${id}">搜索</button></div><div class="mlist" id="cityRes"></div>${id?'':'<button class="opt" data-a="cityHere">用我现在的位置</button>'}${L?`<button class="opt red" data-a="cityPick" data-for="${id}" data-i="-1">不设城市</button>`:''}`);setTimeout(()=>$('#cityQ')?.focus(),50)},
   async citySearch(el){const q=$('#cityQ').value.trim();if(!q)return;const box=$('#cityRes');box.innerHTML='<p class="hint">找找…</p>';
