@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.05.36';</script>
+<script>window.BYJ_VER='2026.12.05.37';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -699,7 +699,7 @@ const def=()=>({v:4,loc:null,wx:{},
   tok:{n:0,i:0,o:0,by:{},since:Date.now()}
 });
 function mergeState(d){
-  const b=def();if(!d||typeof d!=='object'||![2,3,4].includes(d.v))return b;
+  const b=def();if(!d||typeof d!=='object'||![2,3,4].includes(d.v))d=def();
   const s=Object.assign(b,d);
   s.look=Object.assign(def().look,d.look||{});for(const k of['alpha','clear','clV','font','customFont','zt','appWalls','dark','icons','homeIcon','order','caption','v5'])delete s.look[k];
   s.chat=Object.assign(CHAT_DEF(),d.chat||{});delete s.chat.ban;delete s.banV;if(!s.ctxV){if(+s.chat.ctx===40)s.chat.ctx=80;s.ctxV=1}if(!s.sumV){if(+s.chat.sumEvery===30)s.chat.sumEvery=60;s.sumV=1}if(!s.ctxV2){if(+s.chat.ctx===80)s.chat.ctx=40;if(+s.chat.sumEvery===60)s.chat.sumEvery=30;s.ctxV2=1}
@@ -851,7 +851,7 @@ function tzOff(l,at=Date.now()){const z=tzName(l);
   if(z)try{const f=tzFmt[z]||=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
     const p={};f.formatToParts(new Date(at)).forEach(x=>p[x.type]=+x.value);return Math.round((Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute)-Math.floor(at/60e3)*60e3)/60e3)*60}catch(e){}
   const d=l&&(S.wx||{})[wxKey(l)]?.d;return d&&typeof d.utc_offset_seconds==='number'?d.utc_offset_seconds:null}
-function locDate(t=Date.now(),l=S.loc){const o=tzOff(l,t),n=new Date(t);return o===null?n:new Date(t+n.getTimezoneOffset()*60e3+o*1e3)}
+function locDate(t=Date.now(),l=S.loc){const o=tzOff(l,t),n=new Date(t);if(o===null)return n;const a=new Date(t+n.getTimezoneOffset()*60e3+o*1e3);return new Date(t+a.getTimezoneOffset()*60e3+o*1e3)}
 const locNow=(l=S.loc)=>locDate(Date.now(),l);
 const locTime=l=>{const o=tzOff(l),m=tzOff(S.loc)??-new Date().getTimezoneOffset()*60;if(o===null||o===m)return'';const d=locNow(l);return`，当地时间${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const wxJobs={};
@@ -910,10 +910,10 @@ let lunarFmt=null;
 function lunarMD(d){try{lunarFmt=lunarFmt||new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'});const p=lunarFmt.formatToParts(d);const mo=p.find(x=>x.type==='month')?.value||'',da=p.find(x=>x.type==='day')?.value||'';return{m:parseInt(mo),d:parseInt(da),leap:/\D/.test(mo)}}catch(e){return null}}
 function lunarText(d){const l=lunarMD(d);if(!l||!l.m)return'';const M=['正','二','三','四','五','六','七','八','九','十','冬','腊'],N='一二三四五六七八九十';
   const dd=l.d<=10?'初'+N[l.d-1]:l.d<20?'十'+N[l.d-11]:l.d===20?'二十':l.d<30?'廿'+N[l.d-21]:'三十';return(l.leap?'闰':'')+M[l.m-1]+'月'+dd}
-function upcomingFest(n=7){const out=[],t=new Date();for(let i=0;i<=n;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);festOf(d).forEach(f=>out.push({name:f,in:i}))}return out}
+function upcomingFest(n=7){const out=[],t=locNow();for(let i=0;i<=n;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);festOf(d).forEach(f=>out.push({name:f,in:i}))}return out}
 function mdOf(s){const m=String(s||'').trim().match(/(\d{1,2})[-/.月](\d{1,2})日?$/);return m&&+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=31?[+m[1],+m[2]]:null}
-function daysUntil(md){const t=new Date();const t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());let d=new Date(t0.getFullYear(),md[0]-1,md[1]);if(d<t0)d=new Date(t0.getFullYear()+1,md[0]-1,md[1]);return Math.round((d-t0)/864e5)}
-function daysSince(s){const p=String(s||'').split('-').map(Number);if(p.length<3||!p[0])return null;const d=new Date(p[0],p[1]-1,p[2]),t=new Date();t.setHours(0,0,0,0);return Math.round((t-d)/864e5)}
+function daysUntil(md){const t=locNow();const t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());let d=new Date(t0.getFullYear(),md[0]-1,md[1]);if(d<t0)d=new Date(t0.getFullYear()+1,md[0]-1,md[1]);return Math.round((d-t0)/864e5)}
+function daysSince(s){const p=String(s||'').split('-').map(Number);if(p.length<3||!p[0])return null;const d=new Date(p[0],p[1]-1,p[2]),t=locNow();t.setHours(0,0,0,0);return Math.round((t-d)/864e5)}
 function myDays(me=mask()){const L=[];if(me.bday)L.push({name:me.name+'的生日',md:mdOf(me.bday),who:null});
   S.chars.filter(c=>c.bday&&!rel(c).youDeleted).forEach(c=>L.push({name:dn(c)+'的生日',md:mdOf(c.bday),who:c.id}));
   (S.days||[]).forEach(x=>L.push({id:x.id,name:x.name,md:mdOf(x.date),date:x.date,who:x.charId||null,since:daysSince(x.date)}));
@@ -923,7 +923,7 @@ function worldFor(chars){const me=mask(chars.length===1?chars[0]:null),L=[];
   const w=wxNow(S.loc);if(w)L.push(`${me.name}在${S.loc.alias||S.loc.name}：现在${w.desc}，${w.temp}°C（体感${w.feel}°C），今天${w.min}~${w.max}°C${more(w)?'，'+more(w):''}${w.tm?`；明天${w.tm} ${w.tmin}~${w.tmax}°C`:''}`);
   chars.forEach(c=>{if(!c.loc)return;if(S.loc&&wxKey(c.loc)===wxKey(S.loc)){L.push(`${c.name}也在${S.loc.alias||c.loc.name}`);return}const x=wxNow(c.loc);L.push(x?`${c.name}在${c.loc.name}${locTime(c.loc)}：现在${x.desc}，${x.temp}°C，今天${x.min}~${x.max}°C${more(x)?'，'+more(x):''}`:`${c.name}在${c.loc.name}${locTime(c.loc)}`)});
   if(w||chars.some(c=>c.loc&&wxNow(c.loc)))L.push('（天气只是背景）');
-  for(let i=1;i<=7;i++){const d=new Date();d.setDate(d.getDate()+i);const o=dayOff(d),pv=new Date(d);pv.setDate(pv.getDate()-1);const po=dayOff(pv),w=i===1?'明天':i===2?'后天':i+'天后';
+  for(let i=1;i<=7;i++){const d=locNow();d.setDate(d.getDate()+i);const o=dayOff(d),pv=new Date(d);pv.setDate(pv.getDate()-1);const po=dayOff(pv),w=i===1?'明天':i===2?'后天':i+'天后';
     if(o?.off&&!po?.off)L.push(`${w}开始放假${o.name?'（'+o.name+'）':''}`);else if(o&&!o.off)L.push(`${w}要补班`)}
   upcomingFest(7).forEach(f=>L.push(f.in===0?`今天是${f.name}`:`${f.in===1?'明天':f.in===2?'后天':f.in+'天后'}是${f.name}`));
   myDays(me).filter(x=>x.who===null||chars.some(c=>c.id===x.who)).forEach(x=>{
@@ -1053,6 +1053,7 @@ function homeMid(){const c=moodChar()||S.chars.find(visible),t=c&&S.threads.find
   return`<div class="hmid"><button class="hav" ${A}>${c?av(c,76):'<span class="av" style="--s:76px">+</span>'}</button><div class="hl2">${c?`<button ${A}><span>${esc(dn(c))}</span><span>${esc(kaoOf(c.mood,t?t.msgs.length:0))}</span></button>`:''}${w?`<button data-a="open" data-v="weather" aria-label="天气">${WXI(w.desc,nt)}<span>${esc(L.name)}</span><span>${w.temp}°</span><span>${esc(w.desc)}</span></button>`:''}</div></div>`}
 function homeWx(){const L=S.loc,w=L&&wxNow(L);if(!w)return'';const hr=t=>+(t||'').slice(0,2),nt=h=>w.rise&&w.set?(h<hr(w.rise)||h>hr(w.set)):(h<6||h>=18);
   return`<button class="hwx" data-a="open" data-v="weather" aria-label="天气"><span class="hw-l"><b>${w.temp}°</b><small>${esc(L.name)} · ${esc(w.desc)}</small></span><span class="hw-h">${wxHours(L,13).filter((x,i)=>i&&i%3===0).map(x=>`<i><small>${x.h}点</small>${WXI(x.d,nt(x.h))}<em>${x.t}°</em></i>`).join('')}</span></button>`}
+let homeDay='';
 function renderHome(){
   const d=locNow(),L=S.look,sc=$('#hm')?.scrollTop||0;
   homeEl.innerHTML=`<div class="hm" id="hm">
@@ -1063,7 +1064,7 @@ function renderHome(){
   if(S.loc){const k=wxKey(S.loc),t0=(S.wx||{})[k]?.t;ensureWx(S.loc).then(()=>{if((S.wx||{})[k]?.t!==t0&&!isOpen())renderHome()})}
 }
 function tickHome(){if(document.documentElement.classList.contains('dark')!==darkOn())applyLook();if(isOpen())return;const t=$('.hc-t');if(!t){renderHome();return}const d=locNow(),hm=pad(d.getHours())+':'+pad(d.getMinutes());
-  if(t.textContent===hm)return;if(hm==='00:00'){renderHome();return}t.textContent=hm}
+  if(ds(d)!==homeDay){renderHome();return}if(t.textContent===hm)return;t.textContent=hm}
 setInterval(tickHome,20000);
 
 let stack=[];
@@ -1159,7 +1160,7 @@ async function callAI0(system,messages,o={}){
   const ckK=(o.thoughts||o.cache)&&/claude/i.test(model)?(o.who||whoOf(system))+'|'+model+'|'+base+(o.cache===1?'|call':''):'',t0=Date.now(),ccS={type:'ephemeral',...(p.cache==='5m'?{}:{ttl:'1h'})},hot=!!ccS.ttl&&t0-(LAST.get(ckK)||0)<4*60e3,ccE=hot?{type:'ephemeral'}:ccS;let ka=null;
   const mark=(M,lo)=>{const i=M.length-2-(o.back||0),h=i>=lo?M[i]:null,a=i>lo&&typeof M[i-1].content==='string'&&(!hot||M[i-1].content.length<=300)?M[i-1]:null,cc=(x,c)=>{if(typeof x.content==='string')x.content=[{type:'text',text:x.content,cache_control:c}];else x.content[x.content.length-1].cache_control=c};
     if(h)cc(h,ccE);if(a)cc(a,ccS);return{a:!!a,m:hot&&a?M.slice(0,i):[...M.slice(0,h?i+1:lo).map(x=>hot&&Array.isArray(x.content)?{...x,content:x.content.map(({cache_control,...y})=>y)}:x),{role:'user',content:'.'}]}};
-  const ctl=new AbortController(),tmo=setTimeout(()=>ctl.abort(),o.timeout||300000),sig=ctl.signal;
+  const ctl=new AbortController(),sig=ctl.signal;let tmo=setTimeout(()=>ctl.abort(),o.timeout||300000);
   try{
     if(p.provider==='openai'){
       const b={model,max_tokens:max,...(p.stream?{stream:true,stream_options:{include_usage:true}}:{}),...(isKimi(base)?{prompt_cache_options:{mode:'implicit',ttl:p.cache==='1h'?'1h':'5m'}}:{}),messages:[{role:'system',content:system},...m.map(x=>({role:x.role,content:x.imgs&&x.imgs.length?[{type:'text',text:x.content},...x.imgs.map(u=>({type:'image_url',image_url:{url:u}}))]:x.content}))]};if(temp!==null)b.temperature=temp;if(topP!==null)b.top_p=topP;if(topK!==null)b.top_k=topK;
@@ -1192,10 +1193,9 @@ async function callAI0(system,messages,o={}){
       if(km&&ccS.ttl&&o.cache!==1&&/api\.anthropic\.com/.test(base))ka={u,hd,b,m:km.m};
       res=await fetch(u,{method:'POST',headers:hd,body:JSON.stringify(b),signal:sig});
     }
-  }catch(e){if(e instanceof ReferenceError||e instanceof SyntaxError||e instanceof RangeError||(e instanceof TypeError&&/is not a function|is not defined|undefined|null|Cannot read|is not iterable/i.test(e.message)))throw new Error('小手机自己出错了：'+e.message);
+  }catch(e){clearTimeout(tmo);if(e instanceof ReferenceError||e instanceof SyntaxError||e instanceof RangeError||(e instanceof TypeError&&/is not a function|is not defined|undefined|null|Cannot read|is not iterable/i.test(e.message)))throw new Error('小手机自己出错了：'+e.message);
     const er=new Error(e?.name==='AbortError'?'五分钟没回应，再试一次（会思考的模型写长文很慢）':'连不上：检查网络和接口地址，或中转站不允许网页访问');er.net=true;if(e?.name==='AbortError')er.timeout=true;throw er}
-  finally{clearTimeout(tmo)}
-  let data;try{data=glm||(p.stream&&res.ok?await sseData(res,p.provider):await res.json().catch(()=>({})))}catch(e){if(e.api)throw e;const er=new Error('流式读到一半断了，再试一次');er.net=true;throw er}
+  let data;try{data=glm||(p.stream&&res.ok?await sseData(res,p.provider,()=>{clearTimeout(tmo);tmo=setTimeout(()=>ctl.abort(),o.timeout||300000)}):await res.json().catch(()=>({})))}catch(e){if(e.api)throw e;const er=new Error('流式读到一半断了，再试一次');er.net=true;throw er}finally{clearTimeout(tmo)}
   if(!res.ok){const msg=String(data.error?.message||data.message||JSON.stringify(data).slice(0,160));
     if(web&&(res.status===400||res.status===403)&&/web.?search|tool/i.test(msg)){WEB_OFF.add(p.id);return callAI(system,messages,o)}
     if(res.status===400&&!o._fix&&(/temperature|top_?p|top_?k|max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)||(eff&&/effort|thinking|reasoning/i.test(msg)))){const P=apiById(p.id),f={...(P?.fix?.model===model?P.fix:{}),model};let why='';
@@ -1233,13 +1233,13 @@ async function callAI0(system,messages,o={}){
   return o.thoughts?{text:out.trim(),thoughts:th.trim(),cut,searched}:out.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/g,'').trim();
 }
 
-async function sseData(res,prov){const rd=res.body.getReader(),dec=new TextDecoder();let buf='',txt='',th='',usage=null,parts=[],fin='',inU={},outT=0,mdl='',gap=0;const tu=[],bad=[];
+async function sseData(res,prov,kick){const rd=res.body.getReader(),dec=new TextDecoder();let buf='',txt='',th='',usage=null,parts=[],fin='',inU={},outT=0,mdl='',gap=0;const tu=[],bad=[];
   const on=j=>{mdl=mdl||j.model||j.modelVersion||j.message?.model||'';if(prov==='openai'){const d=j.choices?.[0]?.delta||{};txt+=d.content||'';th+=rzOf(d);if(j.choices?.[0]?.finish_reason)fin=j.choices[0].finish_reason;if(j.usage)usage=j.usage}
     else if(prov==='gemini'){const c=j.candidates?.[0];if(c){parts.push(...(c.content?.parts||[]));if(c.finishReason)fin=c.finishReason}if(j.usageMetadata)usage=j.usageMetadata}
     else{if(j.type==='content_block_start'){const c=j.content_block||{};if(c.type==='server_tool_use'){gap=1;tu.push({id:c.id,name:c.name,js:''})}else if(c.type==='web_search_tool_result'){gap=1;if(!Array.isArray(c.content))bad.push({type:c.type,tool_use_id:c.tool_use_id,content:c.content})}}
       if(j.type==='content_block_delta'&&j.delta?.type==='input_json_delta'&&tu.length)tu[tu.length-1].js+=j.delta.partial_json||'';
       if(j.type==='content_block_delta'&&j.delta?.type==='text_delta'){if(gap&&txt&&!/\n$/.test(txt))txt+='\n';gap=0;txt+=j.delta.text}if(j.type==='content_block_delta'&&j.delta?.type==='thinking_delta')th+=j.delta.thinking||'';if(j.type==='message_start')inU=j.message?.usage||{};if(j.type==='message_delta'){outT=j.usage?.output_tokens||0;if(j.delta?.stop_reason)fin=j.delta.stop_reason}if(j.type==='error'){const t=j.error?.type,st={overloaded_error:529,rate_limit_error:429,api_error:500,timeout_error:504}[t]||0;throw Object.assign(new Error(st===529?'那边人太多，忙不过来，再试一次':st===429?'发太快被限流了，等一会儿再发':'接口那边出错了：'+(j.error?.message||t||'')),{api:1,...(st?{status:st}:{})})}}};
-  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  for(;;){const {done,value}=await rd.read();if(done)break;kick&&kick();buf+=dec.decode(value,{stream:true});let i;
     while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l.startsWith('data:'))continue;const d=l.slice(5).trim();if(!d||d==='[DONE]')continue;let j;try{j=JSON.parse(d)}catch(e){continue}on(j)}}
   if(prov==='openai')return{choices:[{message:{content:txt,reasoning_content:th},finish_reason:fin}],usage:usage||{},model:mdl};
   if(prov==='gemini')return{candidates:parts.length||fin?[{content:{parts},finishReason:fin}]:[],usageMetadata:usage||{},modelVersion:mdl};
@@ -1301,10 +1301,11 @@ function elsewhere(c,exceptId,lo=0,hi=Infinity){const me=mask(c),from=Math.max((
   const out=[...ev,...gl,...dl].sort((a,b)=>a.t-b.t).slice(-20).map(x=>x.s);
   if(lo)return out;
   if(dm?.summary)out.unshift('· 你们私聊的前情：'+dm.summary.replace(/\s+/g,' ').slice(0,300));if(c.longMem)out.unshift('· 很久以前：'+c.longMem);return out}
-async function memRoll(c){const lim=Date.now()-30*864e5,old=eventsFor(c,0).filter(e=>e.t<=lim&&e.t>(c.memAt||0));
-  if(old.length<8||!api(c)?.key)return;c.memAt=old[old.length-1].t;
+const memBusy=new Set();
+async function memRoll(c){if(memBusy.has(c.id))return;const lim=Date.now()-30*864e5,old=eventsFor(c,0).filter(e=>e.t<=lim&&e.t>(c.memAt||0));
+  if(old.length<8||!api(c)?.key)return;const cut=old[old.length-1].t;memBusy.add(c.id);
   try{const txt=await callAI(`你在帮${c.name}整理很久以前的记忆。`,[{role:'user',content:`${c.name}原来记得的很久以前的事：${c.longMem||'（没有）'}\n\n又有这些事情变成了很久以前：\n${old.map(e=>'· '+new Date(e.t).toLocaleDateString()+' '+e.text).join('\n')}\n\n把它们合并成一段${c.name}第一人称「我」写的长期记忆，保留重要的人、事、感受和约定，500字以内。只输出这段记忆。`}],{max:1024,side:true,who:c.id});
-    if(txt){c.longMem=txt.trim().slice(0,700);c.memT=Date.now()}save()}catch(e){c.memAt=0}}
+    if(txt&&(c.memAt||0)<cut){c.longMem=txt.trim().slice(0,700);c.memT=Date.now();c.memAt=cut}save()}catch(e){}finally{memBusy.delete(c.id)}}
 const wholeText=(x,n)=>{x=String(x||'').trim();if(x.length<=n)return x;const h=x.slice(0,n),i=Math.max(...[...'。！？!?…~～\n'].map(k=>h.lastIndexOf(k)));return i>n/3?h.slice(0,i+1).trim():h};
 const OFF_EV={
   good:['天突然放晴了，或者天边出了很好看的晚霞','一只很亲人的猫或狗凑过来蹭腿，赖着不走','路边有人在弹唱，唱的正好是一首很应景的歌','路过的小店在搞活动，白送了一样小东西','老板看两人顺眼，多送了一份','误打误撞发现一家很好吃、没什么人知道的小店','有陌生人把两人当成一对，说了句好听的话','从口袋里摸到一张早就忘了的钱或者票','刚好赶上了最后一班车，或者最后一份','随手一拍，拍到一张特别好看的照片','收到一个好消息（工作、学业或者朋友那边的）','排了很久的队突然轮到了，或者有人让了个座','远处有人放烟花，或者看见了很亮的星星','抽奖、刮刮乐或者夹娃娃中了'],
@@ -1345,7 +1346,7 @@ function buildCtx(t,o={}){
   who.push(`【${me.name}（用户）】${me.name==='user'?'没设名字，叫「你」。':''}${me.persona?'\n'+mac(me.persona):''}`);
   if(mode!=='offline'&&(lastSum?!lastMeet.some(m=>hist.includes(m)):lastMeet.some(m=>!hist.includes(m)))){const nm2=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
     const txt=lastSum?lastSum.sum:lastMeet.map(m=>nm2(m)+'：'+m.content.trim()).join('\n');
-    const md=new Date(lastMeet[0].t);
+    const md=locDate(lastMeet[0].t);
     late.push(`【上次见面】（${md.getMonth()+1}月${md.getDate()}日 ${pad(md.getHours())}:${pad(md.getMinutes())}，已结束）\n${txt.length>3000?'…'+txt.slice(-3000):txt}`)}
   {const ms=t.msgs.filter(m=>m.type!=='sys'),g=ms.length>1?(o.pro?Date.now():ms[ms.length-1].t)-ms[ms.length-(o.pro?1:2)].t:0;
     let j=ms.length-1;while(j>0&&ms[j].from==='me')j--;const dd=ms[j]?dayDiff(ms[j].t):0;
@@ -1353,7 +1354,7 @@ function buildCtx(t,o={}){
     const wd=worldFor(chars);if(wd)tail.push(wd);
     if(!group){const pn=perNote(me.name);if(pn&&t.perAt!==ds(locNow())){tail.push(pn);perSaid=1}}
     linksOf(t).forEach(u=>{const x=LINK.get(u);if(x)tail.push(`【链接】${me.name}发的 ${u} 你点开看了：\n${x}`)});
-    const d0=new Date().setHours(0,0,0,0);if(myDays(me).some(x=>x.in===0&&chars.some(c=>c.id===x.who))&&t.msgs.some(m=>m.from==='me'&&m.t>=d0&&/生日快乐|happy birthday/i.test(m.content||'')))tail.push(`【生日】${me.name}今天说过生日快乐了。`);
+    const d0=ds(locNow());if(myDays(me).some(x=>x.in===0&&chars.some(c=>c.id===x.who))&&t.msgs.some(m=>m.from==='me'&&ds(locDate(m.t))===d0&&/生日快乐|happy birthday/i.test(m.content||'')))tail.push(`【生日】${me.name}今天说过生日快乐了。`);
     if(!group&&chars[0]){const c=chars[0],gone=saidGone(c,t);
       if(gone.length)tail.push(`【已经说过的】这些话${c.name}之前对${me.name}说过了（记录已经不在）。这次讲新的事。\n`+gone.slice(-16).map(x=>'· '+x.s).join('\n'))}}
   const el=[...new Set(chars.flatMap(c=>elsewhere(c,t.id)))];const others=group?[]:[...new Set(S.threads.filter(x=>x.type==='group'&&chars[0]&&x.chars.includes(chars[0].id)).flatMap(x=>x.chars).filter(id=>id!==chars[0].id).map(id=>charById(id)?.name).filter(Boolean))];
@@ -1495,7 +1496,7 @@ function takeNote(text){const own=[],mid=[],keep=[];
   return{out:keep.join('\n'),nt:pick(own)||pick(mid)}}
 function extractExtras(out,chat=true,keep=false){
   const tks=[];let hs='';const hp=x=>{x=noTail(x);if(x)hs=x;return''};
-  out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【(（]\s*心声\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d)=>hp(a??b??c??d));
+  out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【]\s*心声\s*[:：]\s*([^\]】\n]*)[\]】]|[(（]\s*心声\s*[:：]\s*((?:[^()（）\n]|[(（][^()（）\n]*[)）])*)[)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d,e)=>hp(a??b??c??d??e));
   const tk=(x,first)=>{x=String(x||'').replace(/<\/?[a-z]{1,10}>/gi,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');if(x)first?tks.unshift(x):tks.push(x);return''};
   out=String(out).replace(/<\/t>/gi,'</think>').replace(new RegExp(`<(${THINK_TAG})>([\\s\\S]*?)<\\/\\1>`,'gi'),(_,t,x)=>tk(x)).replace(new RegExp(`^([\\s\\S]*?)<\\/(?:${THINK_TAG})>`,'i'),(_,x)=>tk(x,1));
   let nt='';{const y=takeNote(out);out=y.out;nt=y.nt;for(let i=tks.length-1;i>=0&&!nt;i--){const z=takeNote(tks[i]);if(!z.out.trim())nt=z.nt}}
@@ -1525,12 +1526,12 @@ const noTail=y=>String(y||'').trim().replace(/(?<=[\p{L}\p{N}])[。．.，,、�
 function casual(line){if(/\[/.test(line)||/^[\p{P}\p{S}\s]+$/u.test(line))return[line];
   return line.split(/(?<=(?<!。)。)(?!。|$)|\s*，\s*|\s*,\s*(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff！？!?~～…])\s+(?=[\u3400-\u9fff])/).map(x=>(x||'').replace(/[\s，,、；;]+$/,'').trim()).filter(Boolean)}
 function offFix(out){return String(out||'').replace(/“([^”\n]*)”/g,'「$1」').replace(/"([^"\n]*)"/g,'「$1」')}
-const VTONE=/声音|嗓音|语气|语调|低沉|沙哑|低低|轻声|闷闷|带笑|含笑|带着|哑着/;
+const VTONE=/声音|嗓音|语气|语调|低沉|沙哑|低低|轻声|闷闷|带笑|含笑|带着(?:笑|哭腔|鼻音|困意|睡意|醉意|点|些|一丝|几分)|哑着/,isTone=x=>VTONE.test(x)&&!/[我你]/.test(x);
 function parseReply(out,ctx){
   out=demd(out);
   if(ctx.mode==='offline'){out=offFix(out.replace(/^\s*\[线下\]\s*/,''));return out?[{from:ctx.chars[0]?.id,type:'narr',content:out}]:[]}
   const lines=out.split(/\n+/).map(s=>s.trim()).filter(Boolean),res=[];
-  for(let i=0;i<lines.length;i++){const m=lines[i].match(/^\[语音[:：]\s*([^\]]{1,14})\]\s*(.*)$/);if(!m||!VTONE.test(m[1]))continue;
+  for(let i=0;i<lines.length;i++){const m=lines[i].match(/^\[语音[:：]\s*([^\]]{1,14})\]\s*(.*)$/);if(!m||!isTone(m[1]))continue;
     const say=m[2]||lines[i+1]||'';if(!say||/[\[\]]/.test(say))continue;lines[i]=`[语音:${say}]`;if(!m[2])lines.splice(i+1,1)}
   let last=ctx.chars[0]?.id,li=0;
   for(const ln of lines){li++;
@@ -1544,7 +1545,7 @@ function parseReply(out,ctx){
   }
   {const seen={};const r2=res.filter(p=>{if(p.type!=='sticker')return true;const u=seen[p.from]||=recentStk(ctx.t,p.from);if(u.has(p.content))return false;u.add(p.content);return true});res.length=0;res.push(...r2)}
   for(let i=0;i<res.length;i++){const v=res[i];if(v.type!=='voice')continue;const nk=x=>String(x||'').replace(/[\s\p{P}]/gu,'');
-    {const x=v.content,q=x.search(/["“「『]/),Q=q>0&&VTONE.test(x.slice(0,q))?x.slice(q).match(/["“「『][^"”」』]+["”」』]/g):null,m=Q?null:x.match(/^(.{2,40}?)(?:——|—|[:：])\s*(.+)$/);if(Q)v.content=Q.map(y=>y.slice(1,-1)).join(' ');else if(m&&VTONE.test(m[1]))v.content=m[2]}
+    {const x=v.content,q=x.search(/["“「『]/),Q=q>0&&isTone(x.slice(0,q))?x.slice(q).match(/["“「『][^"”」』]+["”」』]/g):null,m=Q?null:x.match(/^(.{2,40}?)(?:——|—|[:：])\s*(.+)$/);if(Q)v.content=Q.map(y=>y.slice(1,-1)).join(' ');else if(m&&isTone(m[1]))v.content=m[2]}
     if(!mm28())v.content=v.content.replace(/[（(][^）)]*[）)]/g,'').trim()||v.content;
     for(let n;(n=res[i+1])&&n.from===v.from&&n.type==='text';){const a=nk(v.content),b=nk(n.content);
       if(a&&b&&(a.includes(b)||b.includes(a))){if(b.length>a.length)v.content=n.content}else break;res.splice(i+1,1)}
@@ -1576,12 +1577,12 @@ async function meetSum(t){let i=t.msgs.length-1;while(i>=0&&!(isMark(t.msgs[i])&
   const me=mask(t),c=t.type==='dm'?charById(t.chars[0]):null,log=ns.map(m=>(m.from==='me'?me.name:charById(m.from)?.name||'?')+'：'+String(m.content||'').trim()).join('\n').slice(-20000);
   try{const txt=String(await callAI(c?sysFor(c,''):'你在整理一段群聊的记录。',[{role:'user',content:`见面的经过：\n${log}\n\n把这次见面写成一段记忆，${c?`用${c.name}自己的口吻、第一人称「我」写`:'用旁白的口吻写'}：在哪、做了什么、说过的要紧话、约好还没做的。一两句话，只输出这段。`}],{max:1024,temp:.4,side:true})).replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
     if(txt&&t.msgs.includes(mk)){mk.sum=wholeText(txt,200);mk.sumN=ns.length;save()}}catch(e){}finally{meetBusy.delete(mk.id)}}
-const cardsNow=()=>{const mon=new Date().toISOString().slice(0,7);S.cards.forEach(k=>{if(k.mon!==mon){k.mon=mon;k.used=0}});return S.cards};
-function giveCard(c,dir,l,name){const out=dir==='out';S.cards.push({id:uid(),charId:c.id,dir,name:name||'',limit:l,used:0,mon:new Date().toISOString().slice(0,7)});
+const cardsNow=()=>{const mon=ds(locNow()).slice(0,7);S.cards.forEach(k=>{if(k.mon!==mon){k.mon=mon;k.used=0}});return S.cards};
+function giveCard(c,dir,l,name){const out=dir==='out';S.cards.push({id:uid(),charId:c.id,dir,name:name||'',limit:l,used:0,mon:ds(locNow()).slice(0,7)});
   const t=dmFor(c.id),q=l?`每月额度 ${money(l)}`:'不限额度';sysMsg(t,out?`你给 ${dn(c)} 开通了亲属卡，${q}`:`${dn(c)} 给你开通了亲属卡，${q}`);t.t=Date.now();
   logEvent(c.id,out?`${mask(c).name}给${c.name}开通了亲属卡，${q}`:`${c.name}给${mask(c).name}开通了亲属卡，${q}`);save()}
 function applyCards(t,ex,c){for(const x of ex.cards||[]){if(x.give){giveCard(c,'in',x.amt);continue}
-  const k=cardsNow().find(k=>k.dir==='out'&&k.charId===c.id);if(!k)continue;k.used=Math.round((k.used+x.amt)*100)/100;sysMsg(t,`${dn(c)} 用你给的亲属卡付了 ${money(x.amt)}：${x.what}`)}}
+  const k=cardsNow().find(k=>k.dir==='out'&&k.charId===c.id);if(!k||k.limit&&k.used+x.amt>k.limit)continue;k.used=Math.round((k.used+x.amt)*100)/100;sysMsg(t,`${dn(c)} 用你给的亲属卡付了 ${money(x.amt)}：${x.what}`)}}
 function applyMoney(t,ex,c){for(const a of ex.acts||[]){if(a==='代付'||a==='不付'){const m=[...t.msgs].reverse().find(m=>m.from==='me'&&m.type==='pay'&&m.state==='new');if(m){m.state=a==='代付'?'paid':'no';sysMsg(t,`${dn(c)} ${a==='代付'?'帮你付了 '+money(m.amt):'没帮你付'}`)}continue}if(a!=='收下'&&a!=='退回')continue;const m=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(!m)continue;
   m.state=a==='收下'?'got':'back';if(a==='退回')S.wallet=Math.round(((+S.wallet||0)+m.amt)*100)/100;sysMsg(t,`${dn(c)} ${a==='收下'?'收下了':'退回了'}你的${m.type==='hb'?'红包':'转账'}`)}}
 
@@ -1661,7 +1662,7 @@ async function sendMsg(t,ta){
 function pushMine(t,m){const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):null;
   if(r?.youBlocked){toast('你拉黑了TA，先解除拉黑');return false}
   t.msgs.push({id:uid(),from:'me',t:Date.now(),...m});t.t=Date.now();save();onThreadUpdate(t);return true}
-const noAct=x=>String(x).split(/\r?\n/).map(l=>{const m=l.match(/^([^:：\[（(*]{1,30}[:：])?(.*)$/),h=m[1]||'',b=m[2];return/^\s*\[/.test(b)?l:(h+b.replace(/[（(][^）)]*[\u3400-\u9fff][^）)]*[）)]|\*[^*]*[\u3400-\u9fff][^*]*\*/g,'')).trim()}).filter(l=>l&&(AWM.test(l)||!/^[^:：]{1,30}[:：]\s*$/.test(l))).join('\n');
+const noAct=(x,N=[])=>String(x).split(/\r?\n/).map(l=>{const m=l.match(/^([^:：\[（(*]{1,30}[:：])?(.*)$/),h=m[1]||'',b=m[2];return/^\s*\[/.test(b)?l:(h+b.replace(/[（(][^）)]*[\u3400-\u9fff][^）)]*[）)]|\*[^*]*[\u3400-\u9fff][^*]*\*/g,'')).trim()}).filter(l=>{if(!l)return false;if(AWM.test(l))return true;const m=l.match(/^([^:：]{1,30})[:：]\s*$/);return!m||!N.includes(m[1].trim())}).join('\n');
 const awSeg=(x,n)=>{const out=[],put=()=>{if(b.join('').trim())out.push([cur,b.join('\n')]);b=[]};let cur=-1,b=[];
   for(const l of String(x).split(/\r?\n/)){const m=l.match(AWM);if(!m||+m[1]<1||+m[1]>n){b.push(l);continue}
     put();cur=Math.max(cur,+m[1]-1);const r=m[2].replace(/^[（(]?\s*(?:今天|昨天|前天|\d+天前)?\s*\d{1,2}[:：]\d{2}\s*[）)]?\s*(?:[（(][^）)]*[）)])?\s*/,'');if(r)b.push(r)}
@@ -1677,7 +1678,7 @@ async function reply(t,extra,stamps,free){
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,...tg,...offMax});
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
-    const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(ctx.mode==='online')ex.text=noAct(ex.text);
+    const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
     applyMood(ctx,ex);applyActs(ctx,ex);if(!ctx.group&&ctx.chars[0]){applyMoney(t,ex,ctx.chars[0]);applyCards(t,ex,ctx.chars[0])}save();
     const callAct=ex.acts.find(a=>a==='语音通话'||a==='视频通话');
     if(!ex.text&&!ex.acts.some(a=>a!=='沉默')){if(extra||stamps)return;throw new Error(r.cut?'光顾着想了，还没说话长度就用完了：把接口里的最大长度调大，或把思考深度调低':'回复是空的，再试一次')}
@@ -1810,8 +1811,8 @@ function lrcParse(t){const out=[];for(const l of String(t||'').split('\n')){cons
 const lrcJobs=new Set();
 async function mLyric(s){if(!s||s.lrc!==undefined||lrcJobs.has(s.id))return;if(!s.online?.id){if(s.src){s.lrc=[];save()}return}lrcJobs.add(s.id);
   try{const d=await mApi({types:'lyric',source:s.online.src||'netease',id:s.online.id}),L=lrcParse(d.lyric),T=lrcParse(d.tlyric);
-    L.forEach(x=>{const y=T.find(z=>Math.abs(z.t-x.t)<.05);if(y&&y.x)x.tr=y.x});s.lrc=L.filter(x=>x.x).map(x=>({t:Math.round(x.t*100)/100,x:x.x,...(x.tr?{tr:x.tr}:{})}));save()}
-  catch(e){toast(e.message,4200)}finally{if(cur()?.v==='music')render(true)}}
+    L.forEach(x=>{const y=T.find(z=>Math.abs(z.t-x.t)<.05);if(y&&y.x)x.tr=y.x});s.lrc=L.filter(x=>x.x).map(x=>({t:Math.round(x.t*100)/100,x:x.x,...(x.tr?{tr:x.tr}:{})}));save();if(cur()?.v==='music')render(true)}
+  catch(e){lrcJobs.delete(s.id);toast(e.message,4200)}}
 function lrcHTML(s){if(!s)return'<p class="lyn">还没有在放歌</p>';if(s.lrc===undefined)return'<p class="lyn">歌词加载中…</p>';if(!s.lrc.length)return'<p class="lyn">这首没有歌词</p>';
   return s.lrc.map((x,i)=>`<p data-i="${i}">${esc(x.x)}${x.tr?`<small>${esc(x.tr)}</small>`:''}</p>`).join('')}
 function lrcTick(){const box=$('#lyr'),s=songById(S.music.cur);if(!box||!s?.lrc?.length)return;const p=audio.currentTime||0;let k=-1;for(let i=0;i<s.lrc.length;i++){if(s.lrc[i].t<=p+.25)k=i;else break}
@@ -1835,7 +1836,7 @@ async function mLoad(id,auto=true){
   try{if(s.src)src=s.src;
     else{if(s.online&&s.online.src!=='netease')delete s.online;if(!s.online){const r=(await mSearch((s.title+' '+(s.artist||'')).trim()))[0];if(!r)throw new Error('在线没搜到《'+s.title+'》');s.online=r.online;if(!s.artist)s.artist=r.artist;save()}
       src=await mOnline(s).catch(e=>mAlt(s,e))}}
-  catch(e){audio.removeAttribute('src');audio.load();mState.playing=false;mState.loaded=null;toast(e.message,4200);if(cur()?.v==='music')render(true);return}
+  catch(e){if(S.music.cur!==id)return;audio.removeAttribute('src');audio.load();mState.playing=false;mState.loaded=null;toast(e.message,4200);if(cur()?.v==='music')render(true);return}
   if(S.music.cur!==id)return;
   audio.src=src;if(auto)audio.play().catch(()=>{mState.playing=false;mUI()});if(mState.lyr)mLyric(s);
   if(changed&&auto)togetherNote(s);
@@ -1918,7 +1919,7 @@ function renderCall(){let e=$('#call');if(!call){if(e)e.remove();return}
   const s=$('#callSubs');if(s)s.scrollTop=s.scrollHeight}
 function updCall(){if(call?.mini){renderCall();return}const s=$('#callSubs');if(s){s.innerHTML=callSubsHTML();s.scrollTop=s.scrollHeight}const st=$('#callSt');if(st)st.textContent=callStatus()}
 function startCall(t,kind){if(call)return;const c=charById(t.chars[0]);if(!visible(c)){toast('现在打不通');return}if(!api()?.key){toast('先在「设置 · 聊天」填 Key');return}
-  closeSheet();call={tid:t.id,kind,status:'out',lines:[],start:0,tts:true,dir:'out'};renderCall();setTimeout(()=>{if(call&&call.status==='out')callTurn()},1400+Math.random()*1600)}
+  closeSheet();const me=call={tid:t.id,kind,status:'out',lines:[],start:0,tts:true,dir:'out'};renderCall();setTimeout(()=>{if(call===me&&call.status==='out')callTurn()},1400+Math.random()*1600)}
 function incomingCall(t,kind){if(call)return;const c=charById(t.chars[0]);if(!visible(c))return;
   call={tid:t.id,kind,status:'in',lines:[],start:0,tts:true,dir:'in'};renderCall();try{navigator.vibrate&&navigator.vibrate([300,200,300])}catch(e){}
   call.ring=setTimeout(()=>{if(call&&call.status==='in')endCall('missed')},30000)}
@@ -2032,7 +2033,7 @@ function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(
   for(const t of S.threads){if(t.pending&&now>=t.pending&&!busy.has(t.id)&&!call){const g=now-(t.msgs.filter(m=>m.from==='me').slice(-1)[0]?.t||now);const why=g>90e3?`（你刚才在忙，过了${gapText(g)}才看到消息。）`:'';t.pending=0;save();reply(t,why);return}}
   if(api()?.key&&!document.hidden&&!postBusy){const d=ds(locNow()),c=S.chars.filter(visible).find(c=>{const t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);return c.postDay!==d&&now>(c.postWait||0)&&now-(t?.msgs?.[0]?.t||now)>12*3600e3});
     if(c){postBusy=true;charPost(c).then(()=>{if(onFeed())render(true)}).catch(()=>{c.postWait=Date.now()+3600e3}).finally(()=>postBusy=false)}}
-  if(api()?.key&&!busy.size&&!call&&!document.hidden&&!peekBusy){const t=S.threads.find(t=>{const c=charById(t.chars[0]);return t.type==='dm'&&visible(c)&&now-(c.peekAt||0)>864e5&&now-t.t<2*864e5&&t.msgs.some(m=>m.from==='me')});
+  if(api()?.key&&!busy.size&&!call&&!document.hidden&&!peekBusy){const t=S.threads.find(t=>{const c=charById(t.chars[0]);return t.type==='dm'&&(t.mode||'online')==='online'&&visible(c)&&now-(c.peekAt||0)>864e5&&now-t.t<2*864e5&&t.msgs.some(m=>m.from==='me')});
     if(t&&Math.random()<1-Math.pow(1-1/90,mins)){autoPeek(t,charById(t.chars[0]),'sneak');return}}
   if(busy.size||call||document.hidden||!api()?.key)return;
   const dms=S.threads.filter(t=>t.type==='dm'&&!t.pending&&(t.mode||'online')==='online').sort(()=>Math.random()-.5);
@@ -2121,7 +2122,7 @@ async function ttsAudio(text,c){const T=S.media.tts,v=c?.voice||{},key=(T.key||'
   return new Blob([u],{type:'audio/mpeg'})}
 async function speak(text,c,key){const s=cleanSpeak(text);if(!s)return;const T=S.media.tts;if(T.off)return;
   if(!T.key||!mmRoot()||!(c?.voice?.vid||T.voice))return;{if(key)key+='|'+(c?.voice?.vid||T.voice)+'|'+(c?.voice?.rate||1);try{let blob=key?await DB.get('tts:'+key):null;if(!(blob instanceof Blob)){blob=await ttsAudio(s,c);if(key)DB.set('tts:'+key,blob)}
-      return await new Promise(res=>{try{vAudio&&vAudio.pause()}catch(e){}vAudio=new Audio(URL.createObjectURL(blob));let done=false;const fin=()=>{if(!done){done=true;res()}};vAudio.onended=vAudio.onerror=fin;vAudio.play().catch(fin)})}
+      return await new Promise(res=>{try{vAudio&&vAudio.pause()}catch(e){}vAudio=new Audio(URL.createObjectURL(blob));let done=false;const fin=()=>{if(!done){done=true;res()}};vAudio.onended=vAudio.onerror=vAudio.onpause=fin;vAudio.play().catch(fin)})}
     catch(e){if(!ttsWarned){ttsWarned=true;toast(e.message,5600)}}}}
 async function listModels(p){p={...p,provider:provOf(p)};const key=(p.key||'').trim(),base=(p.base||'').trim().replace(/\/+$/,'');if(!key)throw new Error('先填 Key');let r;
   try{if(p.provider==='openai')r=await fetch(base+'/models',{headers:{Authorization:'Bearer '+key}});
@@ -2146,8 +2147,8 @@ async function savePic(u){let b=null;const id=picId(u);try{b=id?await DB.blob('i
   if(navigator.share&&navigator.canShare&&/iP(hone|ad|od)|Android/i.test(navigator.userAgent)){let ok=false;try{ok=navigator.canShare({files:[f]})}catch(e){}
     if(ok){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60e3)}
-async function picGC(){const ks=await DB.keys(),used=new Set();S.threads.forEach(t=>t.msgs.forEach(m=>{const id=picId(m.img);if(id)used.add(id)}));S.feed.forEach(p=>postPics(p).forEach(x=>{const id=picId(x.img);if(id)used.add(id)}));
-  for(const k of ks){if(typeof k!=='string'||!k.startsWith('img:'))continue;const id=k.slice(4);if(used.has(id))continue;DB.del(k)}}
+async function picGC(){const ks=await DB.keys(),used=new Set(),mids=new Set(S.threads.flatMap(t=>t.msgs.map(m=>m.id)));S.threads.forEach(t=>t.msgs.forEach(m=>{const id=picId(m.img);if(id)used.add(id)}));S.feed.forEach(p=>postPics(p).forEach(x=>{const id=picId(x.img);if(id)used.add(id)}));
+  for(const k of ks){if(typeof k!=='string')continue;if(k.startsWith('tts:')){if(!mids.has(k.slice(4).split('|')[0]))DB.del(k);continue}if(!k.startsWith('img:'))continue;const id=k.slice(4);if(used.has(id))continue;DB.del(k)}}
 
 function toBook(d,fallback){
   if(Array.isArray(d))d={entries:d};
@@ -2402,7 +2403,7 @@ memo(v){const m=v.id&&S.memo.find(x=>x.id===v.id),D=t=>new Date(t),p2=n=>String(
     after(){const q=$('#memoQ');if(q){q.focus();q.addEventListener('input',()=>{const k=q.value.trim().toLowerCase();document.querySelectorAll('.mmc').forEach(b=>b.hidden=!!k&&!b.dataset.q.includes(k))})}}}},
 wallet(v){const ins=cardsNow().filter(k=>k.dir!=='out'),nm=id=>dn(charById(id)),K={order:'外卖',parcel:'网购',hb:'红包',tf:'转账',pay:'代付'},L=[];
   for(const t of S.threads)for(const m of t.msgs){if(m.wh||!(m.amt>0))continue;const who=m.from==='me'?nm(t.chars[0]):nm(m.from),tx=m.content&&m.type!=='hb'?' · '+m.content:'';
-    if(m.from==='me'&&K[m.type]&&m.type!=='pay'){L.push({id:m.id,t:m.t,n:K[m.type]+' · '+who+tx,a:-m.amt});if(m.state==='back')L.push({id:m.id,t:m.t+1,n:K[m.type]+'退回 · '+who,a:m.amt})}
+    if(m.from==='me'&&K[m.type]&&m.type!=='pay'&&!m.card){L.push({id:m.id,t:m.t,n:K[m.type]+' · '+who+tx,a:-m.amt});if(m.state==='back')L.push({id:m.id,t:m.t+1,n:K[m.type]+'退回 · '+who,a:m.amt})}
     else if(m.from!=='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='got')L.push({id:m.id,t:m.t,n:K[m.type]+' · '+who+tx,a:m.amt});
     else if(m.from!=='me'&&m.type==='pay'&&m.state==='paid')L.push({id:m.id,t:m.t,n:'代付 · '+who+tx,a:-m.amt})}
   for(const o of S.orders)if(!o.wh&&!o.card&&o.amt>0)L.push({id:o.id,t:o.t,n:(oKind(o)==='food'?'外卖':'网购')+' · '+o.content,a:-o.amt});
@@ -2501,7 +2502,7 @@ apiEdit(v){
 
 function dropBlank(){const bad=S.chars.filter(c=>(!c.name||c.name==='新角色')&&!String(c.persona||'').trim()&&!c.avatar&&!c.remark&&!c.handle&&!stack.some(x=>x.id===c.id)&&!S.threads.some(t=>t.chars.includes(c.id)&&(t.type==='group'||t.msgs.length))).map(c=>c.id);
   if(!bad.length)return;S.chars=S.chars.filter(c=>!bad.includes(c.id));S.threads=S.threads.filter(t=>!(t.type==='dm'&&bad.includes(t.chars[0])));save()}
-function purgeChar(id){S.chars=S.chars.filter(c=>c.id!==id);S.threads.forEach(t=>t.chars=t.chars.filter(x=>x!==id));S.threads=S.threads.filter(t=>t.chars.length&&!(t.type==='group'&&t.chars.length<2&&!t.msgs.length));
+function purgeChar(id){S.chars=S.chars.filter(c=>c.id!==id);S.cards=(S.cards||[]).filter(k=>k.charId!==id);S.threads.forEach(t=>t.chars=t.chars.filter(x=>x!==id));S.threads=S.threads.filter(t=>t.chars.length&&!(t.type==='group'&&t.chars.length<2&&!t.msgs.length));
   S.feed=S.feed.filter(p=>p.author!==id);S.events=S.events.filter(e=>e.who!==id);if(S.music.with===id)S.music.with=null;
   save();closeSheet();stack=stack.filter(x=>x.id!==id&&!(x.v==='chat'&&!thread(x.id)));if(!stack.length)toRoot();else render();toast('删掉了')}
 function unsay(t,ms){if(t?.type!=='dm')return;const c=charById(t.chars[0]);if(!c?.said)return;
@@ -2536,7 +2537,7 @@ const A={
     const pay=k=>{if(card){card.used=Math.round((card.used+k)*100)/100;if(k>0){sysMsg(dmFor(card.charId),`你用 ${dn(charById(card.charId))} 的亲属卡付了 ${money(k)}：${n}`);logEvent(card.charId,`${me}用${charById(card.charId)?.name}给的亲属卡${w}：${n}（${money(k)}）`)}}else S.wallet=Math.round(((+S.wallet||0)-k)*100)/100};
     const eta=food?foodEta():parcelEta();pay(a);
     if(to==='me'){S.orders.push({id:uid(),kind:food?'food':'goods',content:n,amt:a,card:card?.id||'',state:'go',t:Date.now(),t0:Date.now(),eta});logEvent(null,`${me}给自己${w}：${n}（${money(a)}）`);save();toast(food?'下单啦，骑手在路上':'付款成功，等快递吧')}
-    else{const c=charById(to),t=dmFor(to);if(!pushMine(t,food?{type:'order',content:n,amt:a,state:'go',eta}:{type:'parcel',content:n,amt:a,state:'go',t0:Date.now(),eta})){pay(-a);save();return}
+    else{const c=charById(to),t=dmFor(to);const kc=card?{card:card.id}:{};if(!pushMine(t,food?{type:'order',content:n,amt:a,state:'go',eta,...kc}:{type:'parcel',content:n,amt:a,state:'go',t0:Date.now(),eta,...kc})){pay(-a);save();return}
       logEvent(to,`${me}给${c.name}${food?'点了外卖':'网购寄了'}：${n}（${money(a)}）`);save();toast(food?`给${dn(c)}点好了`:`寄给${dn(c)}了`)}
     $('#spN').value='';$('#spA').value='';render(true)},
   ordDel(el){const id=el.dataset.id;S.orders=S.orders.filter(o=>o.id!==id);S.threads.forEach(t=>t.msgs.forEach(m=>{if(m.id===id)m.hide=1}));save();render(true)},
@@ -2579,7 +2580,7 @@ const A={
   openThread(el){go({v:'chat',id:el.dataset.id})},
   send(){sendMsg(thread(cur().id),$('#msgIn'))},
   msg(el){const t=thread(cur().id),i=+el.dataset.i,m=t.msgs[i];if(!m)return;
-    const lastTheirs=m.from!=='me'&&t.msgs.slice(i+1).every(x=>x.from!=='me');
+    const lastTheirs=m.from!=='me'&&!isMark(m)&&t.msgs.slice(i+1).every(x=>x.from!=='me'&&!isMark(x));
     const plain=m.type!=='sticker'&&m.type!=='sys'&&!m.recalled;
     const o=(a,l,cls='')=>`<button class="opt ${cls}" data-a="${a}" data-i="${i}">${l}</button>`;
     sheet(`${plain&&m.img&&(m.type==='pic'||m.type==='img')?o('picView','看大图'):''}
@@ -2602,7 +2603,7 @@ const A={
   mSave(el){const m=thread(cur().id).msgs[+el.dataset.i];m.content=$('#editTa').value;save();closeSheet();refreshChat()},
   mDel(el){const t=thread(cur().id);unsay(t,t.msgs.splice(+el.dataset.i,1));save();closeSheet();refreshChat()},
   mDelAfter(el){confirmTap(el,()=>{const t=thread(cur().id);unsay(t,t.msgs.splice(+el.dataset.i));if((t.sumUpTo||0)>t.msgs.length)t.sumUpTo=t.msgs.length;save();closeSheet();refreshChat()})},
-  mRegen(){const t=thread(cur().id);while(t.msgs.length&&t.msgs[t.msgs.length-1].from!=='me')t.msgs.pop();save();closeSheet();reply(t)},
+  mRegen(){const t=thread(cur().id);closeSheet();if(busy.has(t.id)){toast('TA 还在回');return}while(t.msgs.length){const L=t.msgs[t.msgs.length-1];if(L.from==='me'||isMark(L))break;t.msgs.pop()}save();reply(t)},
   chatMenu(){const t=thread(cur().id);
     const o=(a,l,x='')=>`<button class="opt l${x}" data-a="${a}"><span>${l}</span><i>›</i></button>`,dm=t.type==='dm',c=charById(t.chars[0]);
     sheet(`<h3>${esc(threadTitle(t))}</h3>
@@ -2888,8 +2889,8 @@ const A={
   async reloadNew(el){el.disabled=true;el.textContent='刷新中…';await flush();
     try{await fetch(location.href.split('#')[0],{cache:'reload'})}catch(e){}location.reload()},
   imp(el,txt){const t=String(txt||'').trim();if(!t){toast('先选备份文件');return}if(lostDb){toast('存档库没连上，刷新再试');return}
-    try{const d=JSON.parse(t);if(![2,3,4].includes(d.v))throw 0;const old=S;S=mergeState(d);{for(const K of['evWipe','memWipe']){const w={...(S[K]||{})};for(const[k,v]of Object.entries(old[K]||{}))w[k]=Math.max(w[k]||0,v);S[K]=w}S.evGone=[...new Set([...(S.evGone||[]),...(old.evGone||[])])].slice(-3000);evWipeApply(S)}S.api.profiles.forEach(p=>{if(!p.key){const o=old.api.profiles.find(x=>x.key&&x.base===p.base&&x.id===p.id)||old.api.profiles.find(x=>x.key&&x.base===p.base);if(o)p.key=o.key}});gone=0;ready=seen=force=1;save();applyLook();toRoot();toast('恢复好了')}catch(e){toast('这不是冰雨机的备份')}},
-  resetAll(el){if(lostDb){toast('存档库没连上，刷新再试');return}confirmTap(el,()=>{S=def();gone=0;ready=seen=1;force=2;save();picGC();applyLook();toRoot();toast('清空了')})}
+    try{const d=JSON.parse(t);if(![2,3,4].includes(d.v))throw 0;const old=S;S=mergeState(d);{for(const K of['evWipe','memWipe']){const w={...(S[K]||{})};for(const[k,v]of Object.entries(old[K]||{}))w[k]=Math.max(w[k]||0,v);S[K]=w}S.evGone=[...new Set([...(S.evGone||[]),...(old.evGone||[])])].slice(-3000);evWipeApply(S)}S.api.profiles.forEach(p=>{if(!p.key){const o=old.api.profiles.find(x=>x.key&&x.base===p.base&&x.id===p.id)||old.api.profiles.find(x=>x.key&&x.base===p.base);if(o)p.key=o.key}});{const T=S.media.tts,O=old.media?.tts;if(!T.key&&O?.key&&(T.base||'')===(O.base||''))T.key=O.key}gone=0;ready=seen=force=1;save();applyLook();toRoot();toast('恢复好了')}catch(e){toast('这不是冰雨机的备份')}},
+  resetAll(el){if(lostDb){toast('存档库没连上，刷新再试');return}confirmTap(el,()=>{S=mergeState(null);gone=0;ready=seen=1;force=2;save();picGC();applyLook();toRoot();toast('清空了')})}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el)}});
 document.addEventListener('keydown',e=>{const id=e.target.id;if(id==='mQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();A.mFind();return}if(id==='callIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();A.callSend();return}
