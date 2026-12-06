@@ -684,14 +684,13 @@ html:root.wp .foot.cmp::before,html:root.wp .foot.cmp::after{display:none}
 html:root.wp .foot.cmp textarea{background:none;border:0}html:root.wp .foot.cmp .sq{background:none}html:root.wp .foot.cmp .sq:not(.go)::after{display:none}html:root.wp .foot.cmp .sq.go{background:var(--gl2);color:var(--ink)}
 .prun{display:flex;flex-wrap:wrap;gap:6px}.prun.me{justify-content:flex-end}.prun .msg{flex:none;margin:0!important}.prun .msg .col{max-width:none!important}.prun .pmsg img{width:112px;height:112px;max-width:none;max-height:none;object-fit:cover}
 html.cs2:not(.dark):not(.wp) :is(.content.chat,.foot.cmp){background:#fafafa}html.cs2:not(.dark):not(.wp) .chat .msg.ai .bub{background:#ebebeb;color:#111;border-color:transparent}html.cs2:not(.dark):not(.wp) .chat .msg.me .bub,html:not(.dark):not(.wp) .foot.cmp .sq.go{background:#000;color:#fff}html.cs2:not(.dark):not(.wp) .rx{background:#ebebeb;border-color:#fafafa}
-html:root.wp :is(.lpm,.sheet-in,.fl){--red:rgba(255,255,255,.6)}
+html:root.wp :is(.lpm,.sheet-in,.fl,.fbox){--red:rgba(255,255,255,.6)}
 .rx{bottom:-16px;font-size:15px;padding:4px;border-width:2px}.chat .msg.me .rx{right:10px}.chat .msg.ai .rx{right:auto;left:10px}.chat .msg:has(.rx){margin-bottom:14px}
 html.cs2 .chat .dots{padding:7px 5px}html.cs2 .chat .dots i{background:#6e6e73}html.dark.cs2 .chat .dots i{background:#a1a1a6}
 .prun{gap:4px}.prun .pmsg,.prun .pmsg img{border-radius:11px!important}.prun .pmsg img{width:102px;height:102px}
 .foot.cmp .sq{width:38px;height:38px;color:var(--ink)}.foot.cmp .sq svg{width:21px;height:21px}.foot.cmp textarea{padding:8px 4px}.foot.cmp .sq.go{width:30px;height:30px;margin:4px}.foot.cmp .sq.go svg{width:17px;height:17px}.foot.cmp .sq.mic{width:34px}
 html.cs2 .lpm{width:206px;padding:5px 0}html.cs2 .lpm button{display:flex;align-items:center;gap:12px;border-bottom:0;padding:10px 16px}html.cs2 .lpm svg{width:19px;height:19px;flex:none}
 .lpm .sep,.pvm .sep{display:block;height:.5px;margin:5px 16px;background:var(--line)}.lpm .sep:first-child{display:none}
-html.cs2 .lpm .red{color:#ff3b30}html.cs2:is(.dark,.wp) .lpm .red{color:#ff453a}
 #pv{position:fixed;inset:0;z-index:45;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;animation:pvIn .18s ease-out}html.dark #pv{background:#000;color:#fff}
 @keyframes pvIn{from{opacity:0}}
 #pv>img{max-width:calc(100% - 30px);max-height:calc(100% - 250px);border-radius:14px;object-fit:contain;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -703,16 +702,20 @@ html.cs2 .lpm .red{color:#ff3b30}html.cs2:is(.dark,.wp) .lpm .red{color:#ff453a}
 html.dark #pv :is(.pk,.pvr){background:#1c1c1e;border-color:rgba(255,255,255,.1);box-shadow:none}
 #pv.menu .pvr{visibility:hidden}
 #pv .pvx{position:absolute;inset:0}
-#pv .pvm{position:absolute;top:var(--bt);right:18px;width:232px;padding:6px 0;border-radius:26px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 10px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;--line:rgba(0,0,0,.12);animation:pvIn .15s ease-out}
-html.dark #pv .pvm{background:rgba(44,44,46,.78);--line:rgba(255,255,255,.14)}
+#pv .pvm{position:absolute;top:var(--bt);right:18px;width:232px;padding:6px 0;border-radius:26px;background:rgb(var(--panel-rgb));border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;animation:pvIn .15s ease-out}
+html.dark #pv .pvm{background:var(--accent-soft)}
 #pv .pvm button{display:flex;align-items:center;gap:14px;border:0;background:none;color:inherit;text-align:left;padding:10px 24px;font:inherit;font-size:16.5px}
-#pv .pvm .red{color:#ff3b30}html.dark #pv .pvm .red{color:#ff453a}
+#pv .pvm .red{color:var(--red)}
 html.cs2:not(.wp) .chat .msg .bub{border-color:transparent}html.cs2:not(.wp) .chat .msg .col>.bub::after{display:none}
 .chat.selm .msg.sk{position:relative;padding-left:34px}.chat.selm .msg.sk::before{content:"";position:absolute;left:2px;top:50%;width:21px;height:21px;margin-top:-11px;box-sizing:border-box;border-radius:50%;border:1.5px solid rgba(127,127,127,.55)}
 .chat.selm .msg.sel::before{border:0;background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9'/%3E%3C/svg%3E") center/15px no-repeat}
 html.dark .chat.selm .msg.sel::before,html.wp .chat.selm .msg.sel::before{background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9'/%3E%3C/svg%3E")}
 .chat.selm .msg.sk *,.chat.selm .thr *{pointer-events:none}.chat.selm .pmsg img{width:102px;height:102px;max-width:none;max-height:none;object-fit:cover}.chat.selm .pmsg,.chat.selm .pmsg img{border-radius:11px!important}
-.fbox.selbar{flex-direction:row;align-items:center;height:42px;padding:0 6px}.selbar span{flex:1;text-align:center;font-size:14px;color:var(--muted)}.selbar button{border:0;background:none;color:inherit;font:inherit;font-size:15.5px;padding:8px 10px}.selbar .red{color:#ff3b30}html:is(.dark,.wp) .selbar .red{color:#ff453a}
+.fbox.selbar{flex-direction:row;align-items:center;height:42px;padding:0 6px}.selbar span{flex:1;text-align:center;font-size:14px;color:var(--muted)}.selbar button{border:0;background:none;color:inherit;font:inherit;font-size:15.5px;padding:8px 10px}.selbar .red{color:var(--red)}
+html.wp #pv{background:linear-gradient(var(--wpd),var(--wpd)),var(--wp) center/cover no-repeat;color:#fff;text-shadow:var(--gt);--ink:#fff;--muted:rgba(255,255,255,.7);--line:rgba(255,255,255,.3);--red:rgba(255,255,255,.6)}
+html:root.wp #pv :is(.pk,.pvr,.pvm){background:var(--gl);border:0;box-shadow:var(--ge);color:#fff}html:root.wp #pv :is(.pk,.pvr){position:relative}
+html:root.wp #pv :is(.pk,.pvr,.pvm)::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;box-sizing:border-box;background:var(--gr);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+html:root.wp #pv :is(.pvm button,.pvr button){text-shadow:inherit}
 </style>
 </head>
 <body>
