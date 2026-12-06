@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.06.6';</script>
+<script>window.BYJ_VER='2026.12.06.7';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -712,7 +712,10 @@ function sheet(html){$('#lp')?.remove();$('#sheetIn').innerHTML=html;$('#sheet')
 function closeSheet(){$('#sheet').hidden=true;$('#lp')?.remove()}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 const NOASK=new Set(['delMemo','delMemoF','delPost','delEntry','delItem','delBook','delPreset','delMask','delApi','delGroup','stkSelDel','offStyleDel']);
-function confirmTap(el,fn){if(el.dataset.c==='1'||NOASK.has(el.dataset.a)){fn();return}const t=el.textContent;el.dataset.c='1';el.textContent='再点一次确认';setTimeout(()=>{if(el.isConnected){el.dataset.c='';el.textContent=t}},2600)}
+const EN=()=>S.look.cs==='new',tr=(zh,en)=>EN()&&cur()?.v==='chat'?en:zh;
+function enStamp(t){const d=locDate(t),n=locDate(Date.now()),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  return(k===0?'':k===1?'Yesterday ':k<7?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' ':['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()+', ')+hm(t)}
+function confirmTap(el,fn){if(el.dataset.c==='1'||NOASK.has(el.dataset.a)){fn();return}const t=el.textContent;el.dataset.c='1';el.textContent=tr('再点一次确认','Tap again to confirm');setTimeout(()=>{if(el.isConnected){el.dataset.c='';el.textContent=t}},2600)}
 function readImg(file,max,cb,type='image/jpeg',err){
   if(file.type==='image/gif'&&file.size<900000){const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(file);return}
   const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL(type,.85))};im.onerror=()=>{toast('这张图读不出来');err&&err()};im.src=r.result};r.readAsDataURL(file)}
@@ -1693,9 +1696,9 @@ function lpOpen(i,m,menu){closeSheet();const row=$(`#content [data-mi="${i}"]`);
   b.style.left=r.left+'px';b.style.width=Math.ceil(r.width)+1+'px';b.style.top=y+eh+'px';
   const side=x=>{x.style[mine?'right':'left']=Math.max(10,mine?W-r.right:r.left)+'px'};
   if(E){side(E);E.style.top=y+'px'}side(M);M.style.top=y+eh+bh+10+'px'}
-function nmHTML(t,c){const st=busy.has(t.id)?'正在输入…':c.stat&&Date.now()-(c.statAt||0)<3*3600e3?c.stat:statusOf(c)==='sleep'?STATUS_TXT.sleep:'';return`<b>${esc(threadTitle(t))}<small>${esc(kaoOf(c.mood,t.msgs.length))}</small></b>${st?`<i>${st}</i>`:''}`}
+function nmHTML(t,c){const st=busy.has(t.id)?tr('正在输入…','is responding'):c.stat&&Date.now()-(c.statAt||0)<3*3600e3?c.stat:statusOf(c)==='sleep'?tr(STATUS_TXT.sleep,'is sleeping'):'';return`<b>${esc(threadTitle(t))}<small>${esc(kaoOf(c.mood,t.msgs.length))}</small></b>${st?`<i>${st}</i>`:''}`}
 function bubble(t,m,i){
-  if(m.recalled)return`<div class="stamp" data-mi="${i}" data-a="msg" data-i="${i}">${m.from==='me'?'你':esc(dn(charById(m.from))||'TA')}撤回了一条消息</div>`;
+  if(m.recalled)return`<div class="stamp" data-mi="${i}" data-a="msg" data-i="${i}">${tr(`${m.from==='me'?'你':esc(dn(charById(m.from))||'TA')}撤回了一条消息`,`${m.from==='me'?'You':esc(dn(charById(m.from))||'TA')} unsent a message`)}</div>`;
   if(isQuiet(m))return'';
   if(m.type==='sys'){const pk=peekOf(m);return`${pk?`<button class="stamp" data-mi="${i}" data-a="pkTap" data-i="${i}">${esc(m.content)}</button>${m.po?pkList(pk):''}`:`<div class="stamp" data-mi="${i}">${esc(m.content)}</div>`}${m.letter?`<div class="letter">${esc(m.letter)}</div>`:''}`}
   const mine=m.from==='me',c=mine?null:charById(m.from),grp=t.type==='group',th=!mine&&m.th?`<button class="hs th${m.to?' open':''}" data-a="thTap" data-i="${i}" aria-label="思维链">${ICONS.brain}<span>${esc(m.th)}</span></button>`:'';
@@ -1723,13 +1726,13 @@ function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
     default:return`<button class="bub" ${tap}>${esc(m.content)}</button>${m.q?`<span class="qt">↪ ${esc(m.q.who)}：${esc(m.q.text)}</span>`:''}`}}
 function msgsHTML(t){
   let h='',last=0,run=0;const lim=(cur()?.id===t.id&&cur().more)||120,st=Math.max(0,t.msgs.length-lim),off=t.mode==='offline';
-  const flush=()=>{if(run)h+=`<button class="stamp" data-a="meetGo">见面 · ${run} 段</button>`;run=0};
-  if(hasSum(t))h+=`<button class="sumcard" data-a="editSummary">${ICONS.drop.replace('<svg','<svg width="12" height="12"')} 前情总结</button>`;
-  if(st)h+=`<button class="more" data-a="moreMsgs">看更早的 ${st} 条</button>`;
+  const flush=()=>{if(run)h+=`<button class="stamp" data-a="meetGo">${tr(`见面 · ${run} 段`,`Met up · ${run}`)}</button>`;run=0};
+  if(hasSum(t))h+=`<button class="sumcard" data-a="editSummary">${ICONS.drop.replace('<svg','<svg width="12" height="12"')} ${tr('前情总结','Summary')}</button>`;
+  if(st)h+=`<button class="more" data-a="moreMsgs">${tr(`看更早的 ${st} 条`,`Load ${st} Earlier`)}</button>`;
   t.msgs.forEach((m,i)=>{if(i<st)return;
     if(off){if(m.type!=='narr'&&!isMark(m))return;if(isMark(m)){if(m.content!=='回到线上'&&!/线上$/.test(m.content))h+=`<div class="stamp">${ago(m.t)} · ${hm(m.t)}</div>`;last=m.t;return}}
     else{if(m.type==='narr'){run++;return}if(isMark(m))return;flush()}
-    if(m.t-last>40*60e3)h+=`<div class="stamp">${ago(m.t)} · ${hm(m.t)}</div>`;last=m.t;
+    if(m.t-last>40*60e3)h+=`<div class="stamp">${tr(`${ago(m.t)} · ${hm(m.t)}`,enStamp(m.t))}</div>`;last=m.t;
     const pr=x=>x&&x.type==='img'&&!x.recalled&&!x.content,p0=t.msgs[i-1],p1=t.msgs[i+1],g=S.look.cs==='new'&&pr(m),gp=g&&pr(p0)&&p0.from===m.from&&m.t-p0.t<15e3,gn=g&&pr(p1)&&p1.from===m.from&&p1.t-m.t<15e3;
     h+=(gn&&!gp?`<div class="prun ${m.from==='me'?'me':'ai'}">`:'')+bubble(t,m,i)+(gp&&!gn?'</div>':'')});
   if(!off)flush();
@@ -1753,7 +1756,7 @@ function onThreadUpdate(t){const v=cur();if(!v||!isOpen())return;
   if(v.v==='chat'&&v.id===t.id)refreshChat()}
 async function sendMsg(t,ta){
   if(!t||!ta)return;
-  if(busy.has(t.id)){toast('TA 还在回');return}
+  if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}
   const txt=ta.value.trim();const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):null;
   if(r?.youBlocked){toast('你拉黑了TA，先解除拉黑');return}
   const online=t.mode!=='offline',v0=cur(),pics=online&&v0?.id===t.id&&v0.pics?.length?v0.pics.splice(0):[];
@@ -1761,7 +1764,7 @@ async function sendMsg(t,ta){
   if(txt||pics.length){if(txt){const m={id:uid(),from:'me',type:online?'text':'narr',content:txt,t:Date.now()},v=cur();if(v?.id===t.id&&v.quote){m.q=v.quote;v.quote=null;if(cur()?.v==='chat')setTimeout(()=>render(true))}
     t.msgs.push(m);ta.value='';ta.style.height=''}t.t=Date.now();save();
     onThreadUpdate(t);if(pics.length&&cur()?.v==='chat')render(true);return}
-  if(!t.msgs.length){toast('先说点什么吧');return}
+  if(!t.msgs.length){toast(tr('先说点什么吧','Say something first'));return}
   if(t.pending)t.pending=0;
   await reply(t);
 }
@@ -2327,12 +2330,12 @@ chat(v){
     after};
   const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):{};
   const N=S.look.cs==='new',pics=(v.pics||[]).map((u,i)=>`<span class="fpic"><img src="${esc(u)}" alt=""><button data-a="picUnstage" data-i="${i}" aria-label="不发这张">×</button></span>`).join('');
-  let foot=`<div class="fbox">${v.quote?`<div class="qbar"><span>↪ ${esc(v.quote.who)}：${esc(v.quote.text)}</span><button data-a="qUnq" aria-label="取消引用">×</button></div>`:''}${pics?`<div class="fpics">${pics}</div>`:''}<div class="frow"><button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.up}</button></div></div>`;
+  let foot=`<div class="fbox">${v.quote?`<div class="qbar"><span>↪ ${esc(v.quote.who)}：${esc(v.quote.text)}</span><button data-a="qUnq" aria-label="取消引用">×</button></div>`:''}${pics?`<div class="fpics">${pics}</div>`:''}<div class="frow"><button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息" placeholder="Message"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.up}</button></div></div>`;
   let footCls='cmp';
   if(!N){footCls='';foot=`<button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`;
     if(v.quote){footCls='wrap';foot=`<div class="qbar"><span>↪ ${esc(v.quote.who)}：${esc(v.quote.text)}</span><button data-a="qUnq" aria-label="取消引用">×</button></div>`+foot}}
   if(r.youBlocked){footCls='';foot=`<div class="notice">你已拉黑${esc(dn(c0))}<button class="btn o" data-a="unblock">解除拉黑</button></div>`}
-  const sub=t.type==='group'?(t.chars.length+1)+' 人':(c0?kaoOf(c0.mood,t.msgs.length):'在线');
+  const sub=t.type==='group'?tr((t.chars.length+1)+' 人',(t.chars.length+1)+' members'):(c0?kaoOf(c0.mood,t.msgs.length):'在线');
   return{title:threadTitle(t),sub,cls:'chat'+(c0&&N?' dm':''),footCls,...(c0&&N?{barCls:'cav',head:av(c0,76)+`<span class="nm">${nmHTML(t,c0)}</span>`}:{}),
     right,
     body:msgsHTML(t),foot,
@@ -2699,7 +2702,7 @@ const A={
       ${lastTheirs?'<button class="opt" data-a="mRegen">重新生成</button>':''}
       ${o('mDel','删除这条','red')}${o('mDelAfter','从这条往下全删','red')}${CANCEL}`);return}
     const o=(a,l,cls='')=>`<button class="${cls}" data-a="${a}" data-i="${i}">${l}</button>`;
-    lpOpen(i,m,`${plain&&m.img&&(m.type==='pic'||m.type==='img')?o('picView','看大图'):''}${plain?o('mQuote','引用')+o('mCopy','复制')+o('mEdit','编辑'):''}${!m.recalled&&m.type!=='sys'?o('mRecall','撤回'):''}${m.recalled&&m.was?o('mReEdit','重新编辑'):''}${lastTheirs?'<button data-a="mRegen">重新生成</button>':''}${o('mDel','删除这条','red')}${o('mDelAfter','从这条往下全删','red')}`)},
+    lpOpen(i,m,`${plain&&m.img&&(m.type==='pic'||m.type==='img')?o('picView','View Photo'):''}${plain?o('mQuote','Reply')+o('mCopy','Copy')+o('mEdit','Edit'):''}${!m.recalled&&m.type!=='sys'?o('mRecall','Unsend'):''}${m.recalled&&m.was?o('mReEdit','Edit Again'):''}${lastTheirs?'<button data-a="mRegen">Regenerate</button>':''}${o('mDel','Delete','red')}${o('mDelAfter','Delete All Below','red')}`)},
   mRx(el){const t=thread(cur().id),m=t?.msgs[+el.dataset.i];if(!m)return;if(m.rx===el.dataset.e)delete m.rx;else m.rx=el.dataset.e;save();closeSheet();refreshChat(true)},
   rxMore(el){const i=el.dataset.i;sheet(`<div class="rxg">${RX_MORE.map(e=>`<button data-a="mRx" data-i="${i}" data-e="${e}">${e}</button>`).join('')}</div>${CANCEL}`)},
   lpClose(){$('#lp')?.remove()},
@@ -2718,15 +2721,15 @@ const A={
   mSave(el){const m=thread(cur().id).msgs[+el.dataset.i];m.content=$('#editTa').value;save();closeSheet();refreshChat()},
   mDel(el){const t=thread(cur().id);unsay(t,t.msgs.splice(+el.dataset.i,1));save();closeSheet();refreshChat()},
   mDelAfter(el){confirmTap(el,()=>{const t=thread(cur().id);unsay(t,t.msgs.splice(+el.dataset.i));if((t.sumUpTo||0)>t.msgs.length)t.sumUpTo=t.msgs.length;save();closeSheet();refreshChat()})},
-  mRegen(){const t=thread(cur().id);closeSheet();if(busy.has(t.id)){toast('TA 还在回');return}while(t.msgs.length){const L=t.msgs[t.msgs.length-1];if(L.from==='me'||isMark(L))break;t.msgs.pop()}save();reply(t)},
+  mRegen(){const t=thread(cur().id);closeSheet();if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}while(t.msgs.length){const L=t.msgs[t.msgs.length-1];if(L.from==='me'||isMark(L))break;t.msgs.pop()}save();reply(t)},
   chatMenu(){const t=thread(cur().id);
     const o=(a,l,x='')=>`<button class="opt l${x}" data-a="${a}"><span>${l}</span><i>›</i></button>`,dm=t.type==='dm',c=charById(t.chars[0]);
     sheet(`<h3>${esc(threadTitle(t))}</h3>
-    ${cur().off?`<div class="grp">${o('openOffline','见面设置')}</div>`:''}
-    <div class="grp">${o('sentOpen','提示词')}${o('ctxPeek','记忆')}${o('openSummary','总结')}${dm?o('openCharFromChat','资料'):o('openGroupEdit','成员')}</div>
-    <div class="grp">${dm?(rel(c).youBlocked?o('unblock','解除拉黑'):o('block','拉黑',' red')):''}
-    ${o('delThread',dm?'清空':'删除',' red')}</div>
-    <button class="opt" data-a="closeSheet">关闭</button>`)},
+    ${cur().off?`<div class="grp">${o('openOffline',tr('见面设置','Meet-up Settings'))}</div>`:''}
+    <div class="grp">${o('sentOpen',tr('提示词','Prompt'))}${o('ctxPeek',tr('记忆','Memory'))}${o('openSummary',tr('总结','Summary'))}${dm?o('openCharFromChat',tr('资料','Profile')):o('openGroupEdit',tr('成员','Members'))}</div>
+    <div class="grp">${dm?(rel(c).youBlocked?o('unblock',tr('解除拉黑','Unblock')):o('block',tr('拉黑','Block'),' red')):''}
+    ${o('delThread',dm?tr('清空','Clear Chat'):tr('删除','Delete'),' red')}</div>
+    <button class="opt" data-a="closeSheet">${tr('关闭','Close')}</button>`)},
   ctxPeek(){const t=thread(cur().id);closeSheet();go({v:'ctxPeek',id:t.id})},
   sentOpen(){const t=thread(cur().id);closeSheet();go({v:'sent',id:t.id})},
   ctxCopy(){copy(sentText(buildCtx(thread(cur().id))),'复制了')},
@@ -2790,9 +2793,9 @@ const A={
   moreMsgs(){const v=cur();v.more=(v.more||120)+120;const c=$('#content');const h=c.scrollHeight;c.innerHTML=msgsHTML(thread(v.id));c.scrollTop=c.scrollHeight-h;fillPics()},
   plus(){const t=thread(cur().id),dm=t.type==='dm';const it=(a,ic,l,ex='')=>`<button class="pi" data-a="${a}" ${ex}><span class="ic">${ICONS[ic]}</span>${l}</button>`;
     sheet(`<div class="pgrid${dm?'':' g3'}">
-      <label class="pi"><span class="ic">${ICONS.image}</span>照片<input type="file" accept="image/*" ${S.look.cs==='new'?'multiple':''} data-img="chatimg" class="vh" aria-label="发照片"></label>${it('pPic','camera','文字图片')}${it('stickerPicker','smile','表情包')}${it('pVoice','mic','语音')}
-      ${dm?it('pCallPick','phone','通话'):''}${it('pLoc','pin','位置')}${it('meetGo','contacts','见面')}${dm?it('pBuy','shop','买东西')+it('pMoney','gift','红包','data-k="hb"')+it('pMoney','yen','转账','data-k="tf"')+it('pPay','yen','代付')+it('cardAdd','wallet','亲属卡',`data-to="${t.chars[0]}"`):''}
-    </div><button class="opt" data-a="closeSheet">关闭</button>`)},
+      <label class="pi"><span class="ic">${ICONS.image}</span>${tr('照片','Photos')}<input type="file" accept="image/*" ${S.look.cs==='new'?'multiple':''} data-img="chatimg" class="vh" aria-label="发照片"></label>${it('pPic','camera',tr('文字图片','Text Photo'))}${it('stickerPicker','smile',tr('表情包','Stickers'))}${it('pVoice','mic',tr('语音','Voice'))}
+      ${dm?it('pCallPick','phone',tr('通话','Call')):''}${it('pLoc','pin',tr('位置','Location'))}${it('meetGo','contacts',tr('见面','Meet Up'))}${dm?it('pBuy','shop',tr('买东西','Shop'))+it('pMoney','gift',tr('红包','Red Packet'),'data-k="hb"')+it('pMoney','yen',tr('转账','Transfer'),'data-k="tf"')+it('pPay','yen',tr('代付','Pay for Me'))+it('cardAdd','wallet',tr('亲属卡','Family Card'),`data-to="${t.chars[0]}"`):''}
+    </div><button class="opt" data-a="closeSheet">${tr('关闭','Close')}</button>`)},
   pLoc(){sheet(`<h3>发送位置</h3><input type="text" id="locIn" aria-label="地点"><input type="text" id="locSub" aria-label="备注">
     <div class="btns"><button class="btn o" data-a="pLocHere">定位当前位置</button>${S.loc?`<button class="btn o" data-a="pLocCity">${esc(S.loc.name)}</button>`:''}</div><button class="btn" data-a="pLocGo">发送</button>${CANCEL}`)},
   pLocCity(){const i=$('#locIn');if(i&&S.loc)i.value=S.loc.name},
