@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.06.11';</script>
+<script>window.BYJ_VER='2026.12.06.12';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -693,6 +693,9 @@ html.cs2 .lpm{width:206px;padding:5px 0}html.cs2 .lpm button{display:flex;align-
 .lpm .sep,.pvm .sep{display:block;height:.5px;margin:5px 16px;background:var(--line)}.lpm .sep:first-child{display:none}
 #pv{position:fixed;inset:0;z-index:45;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;animation:pvIn .18s ease-out}html.dark #pv{background:#000;color:#fff}
 @keyframes pvIn{from{opacity:0}}
+#pv>video{max-width:calc(100% - 30px);max-height:calc(100% - 250px);border-radius:14px;display:block;background:#000}
+.vmsg{position:relative}.vpl{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none}.vpl svg{width:22px;height:22px;margin-left:2px}#pv>.vpl{width:60px;height:60px;margin:-30px 0 0 -30px}
+.vdu{position:absolute;left:7px;bottom:7px;padding:1px 6px;border-radius:7px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-style:normal;line-height:18px;pointer-events:none;text-shadow:none}
 #pv>img{max-width:calc(100% - 30px);max-height:calc(100% - 250px);border-radius:14px;object-fit:contain;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pv .pvb{position:absolute;left:18px;right:18px;top:var(--bt);display:flex;justify-content:space-between;align-items:center;pointer-events:none}#pv .pvb>*{pointer-events:auto}
 #pv .pk,#pv .pvr{height:44px;box-sizing:border-box;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 8px rgba(0,0,0,.06);color:inherit}
@@ -1394,7 +1397,7 @@ const HBS={new:'还没收',got:'已收下',back:'已退回'};
 function bodyText(m){switch(m.type){
   case'sticker':{const s=findSticker(m.content);return`[表情:${m.content}${s?.desc?'（'+s.desc+'）':''}]`}
   case'loc':return`[定位:${m.content}${m.sub?' · '+m.sub:''}]`;
-  case'img':return'[照片]'+(m.content?' '+m.content:'');case'pic':return`[图片:${m.content}]`;case'voice':return`[语音:${m.content}]`;
+  case'img':return(m.vid?`[视频 ${m.dur||1}秒，按顺序截了${1+(m.frames||[]).length}张图]`:'[照片]')+(m.content?' '+m.content:'');case'pic':return`[图片:${m.content}]`;case'voice':return`[语音:${m.content}]`;
   case'hb':return`[红包:${m.amt}:${m.content}]（${HBS[m.state]||'还没收'}）`;case'tf':return`[转账:${m.amt}:${m.content}]（${HBS[m.state]||'还没收'}）`;case'pay':return`[找你代付:${m.content}:${m.amt}]（${{new:'还没付',paid:'已付',no:'没付'}[m.state]||'还没付'}）`;
   case'order':return`[外卖:${m.content}:${m.amt}]`;
   case'parcel':return`[网购:${m.content}:${m.amt}]`;
@@ -1402,7 +1405,7 @@ function bodyText(m){switch(m.type){
   case'share':return`[分享了一${m.kind==='song'?'首歌':'条朋友圈'}]《${m.title}》${m.sub?'（'+m.sub+'）':''}${m.text?'\n'+m.text:''}`;
   case'narr':return'[线下] '+m.content;
   default:return(m.q?`[引用 ${m.q.who}：${m.q.text}] `:'')+m.content}}
-const pv=m=>m.recalled?'撤回了一条消息':m.type==='share'?'[分享] '+m.title:({loc:'[位置] '+m.content,order:'[外卖] '+m.content,parcel:'[快递] '+m.content,sticker:'[表情]',img:'[照片]',pic:'[图片] '+m.content,voice:'[语音] '+m.content,hb:'[红包]',tf:'[转账] ¥'+m.amt,pay:'[代付] ¥'+m.amt,call:'['+(m.kind==='video'?'视频':'语音')+'通话]',narr:'[线下] '+m.content}[m.type]??m.content);
+const pv=m=>m.recalled?'撤回了一条消息':m.vid?'[视频]':m.type==='share'?'[分享] '+m.title:({loc:'[位置] '+m.content,order:'[外卖] '+m.content,parcel:'[快递] '+m.content,sticker:'[表情]',img:'[照片]',pic:'[图片] '+m.content,voice:'[语音] '+m.content,hb:'[红包]',tf:'[转账] ¥'+m.amt,pay:'[代付] ¥'+m.amt,call:'['+(m.kind==='video'?'视频':'语音')+'通话]',narr:'[线下] '+m.content}[m.type]??m.content);
 const sysAI=(x,me)=>{const u=!me||me==='user'?'用户':me;let s=String(x||'');for(const c of S.chars)if(c.remark&&c.name&&c.remark!==c.name)s=s.split(c.remark).join(c.name);return s.split(/(「[^」]*」)/).map((p,i)=>i%2?p:p.replace(/你/g,u)).join('')};
 function msgText(m,group,me){
   if(m.recalled)return`（${m.from==='me'?mask().name:charById(m.from)?.name||'TA'}撤回了一条消息，你没看清写的是什么）`;
@@ -1552,7 +1555,7 @@ function buildCtx(t,o={}){
     if(mode==='offline'){if(m.type==='narr'&&histStart+i>curAt)rows.push({role:m.from==='me'?'user':'assistant',content:m.content});return}
     if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
     if(!isMark(m)){run=null;if(m.type!=='sys')mem=0}
-    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name),...(imgIdx.has(i)?{imgs:[m.img]}:{}),...(isMark(m)&&mem?{bg:1}:{})});
+    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name),...(imgIdx.has(i)?{imgs:[m.img,...(m.vid&&m.frames||[])]}:{}),...(isMark(m)&&mem?{bg:1}:{})});
     if(m.rx&&m.from!=='me'&&m.from!=='sys'&&S.look.cs==='new'&&rxOk(m))rows.push({role:'user',content:`（${me.name}贴了${m.rx}）`})});
   const msgs=[...pre,...rows,...(o.lines||[])];
   {const end=msgs.length,la=msgs.map(x=>x.role).lastIndexOf('assistant')+1;
@@ -1756,7 +1759,7 @@ function bubble(t,m,i){
 }
 function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
   switch(m.type){
-    case'img':return`<button class="pmsg" ${tap}><img ${picAttr(m.img)} alt="照片"></button>${m.content?`<button class="bub" ${tap}>${esc(m.content)}</button>`:''}`;
+    case'img':return`<button class="pmsg${m.vid?' vmsg':''}" ${tap}><img ${picAttr(m.img)} alt="${m.vid?'视频':'照片'}">${m.vid?`<i class="vpl">${ICONS.play}</i><i class="vdu">${fmt(m.dur)}</i>`:''}</button>${m.content?`<button class="bub" ${tap}>${esc(m.content)}</button>`:''}`;
     case'pic':return m.img?`<button class="pmsg" ${tap}><img ${picAttr(m.img)} alt="${esc(m.content)}"${picBox(m)}></button><span class="pcap">${esc(m.content)}</span>`
       :`<button class="tphoto" ${tap}>${esc(m.content)}</button>`;
     case'loc':return`<button class="locc" ${tap}><b>${esc(m.content)}</b>${m.sub?`<small>${esc(m.sub)}</small>`:''}<span class="lmap">${ICONS.pin}</span></button>`;
@@ -1779,7 +1782,7 @@ function msgsHTML(t){
     if(off){if(m.type!=='narr'&&!isMark(m))return;if(isMark(m)){if(m.content!=='回到线上'&&!/线上$/.test(m.content))h+=`<div class="stamp">${ago(m.t)} · ${hm(m.t)}</div>`;last=m.t;return}}
     else{if(m.type==='narr'){run++;return}if(isMark(m))return;flush()}
     if(m.t-last>40*60e3)h+=`<div class="stamp">${tr(`${ago(m.t)} · ${hm(m.t)}`,enStamp(m.t))}</div>`;last=m.t;
-    const pr=x=>x&&x.type==='img'&&!x.recalled&&!x.content,p0=t.msgs[i-1],p1=t.msgs[i+1],g=S.look.cs==='new'&&!cur()?.sel&&pr(m),gp=g&&pr(p0)&&p0.from===m.from&&m.t-p0.t<15e3,gn=g&&pr(p1)&&p1.from===m.from&&p1.t-m.t<15e3;
+    const pr=x=>x&&x.type==='img'&&!x.vid&&!x.recalled&&!x.content,p0=t.msgs[i-1],p1=t.msgs[i+1],g=S.look.cs==='new'&&!cur()?.sel&&pr(m),gp=g&&pr(p0)&&p0.from===m.from&&m.t-p0.t<15e3,gn=g&&pr(p1)&&p1.from===m.from&&p1.t-m.t<15e3;
     h+=(gn&&!gp?`<div class="prun ${m.from==='me'?'me':'ai'}">`:'')+bubble(t,m,i)+(gp&&!gn?'</div>':'')});
   if(!off)flush();
   if(busy.has(t.id))h+=`<div class="msg ai">${av(charById(t.chars[0])||{name:'?'},40)}<div class="col"><span class="bub"><span class="dots"><i></i><i></i><i></i></span></span></div></div>`;
@@ -1807,7 +1810,7 @@ async function sendMsg(t,ta){
   const txt=ta.value.trim();const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):null;
   if(r?.youBlocked){toast('你拉黑了TA，先解除拉黑');return}
   const online=t.mode!=='offline',v0=cur(),pics=online&&v0?.id===t.id&&v0.pics?.length?v0.pics.splice(0):[];
-  for(const img of pics)t.msgs.push({id:uid(),from:'me',type:'img',img,content:'',t:Date.now()});
+  for(const x of pics){if(typeof x==='string'){t.msgs.push({id:uid(),from:'me',type:'img',img:x,content:'',t:Date.now()});continue}const id=uid();t.msgs.push({id:uid(),from:'me',type:'img',img:x.frames[0],frames:x.frames.slice(1),dur:x.dur,vid:id,content:'',t:Date.now()});vidSave(id,x.f)}
   if(txt||pics.length){if(txt){const m={id:uid(),from:'me',type:online?'text':'narr',content:txt,t:Date.now()},v=cur();if(v?.id===t.id&&v.quote){m.q=v.quote;v.quote=null;if(cur()?.v==='chat')setTimeout(()=>render(true))}
     t.msgs.push(m);ta.value='';ta.style.height=''}t.t=Date.now();save();
     onThreadUpdate(t);if(pics.length&&cur()?.v==='chat')render(true);return}
@@ -2300,26 +2303,38 @@ function fillPics(){document.querySelectorAll('img[data-idb]').forEach(el=>{cons
 function picLost(ref){let n=0;S.threads.forEach(t=>t.msgs.forEach(m=>{if(m.img===ref){delete m.img;delete m.wh;n++}}));S.feed.forEach(p=>postPics(p).forEach(x=>{if(x.img===ref){delete x.img;delete x.wh;n++}}));if(n){save();if(isOpen())render(true)}}
 let LIB=[];const LIBR=new Map();
 function plusLib(){const v=cur(),P=v.pics||[],seen=new Set(),ok=u=>/^(data:image|idb:)/.test(u||''),tm=[];LIB=[];
-  S.threads.forEach(t=>t.msgs.forEach(m=>{if(m.from==='me'&&m.type==='img'&&!m.recalled&&ok(m.img))tm.push([m.t||0,m.img])}));S.feed.forEach(p=>{if(p.author==='me')postPics(p).forEach(x=>{if(ok(x.img))tm.push([p.t||0,x.img])})});
+  S.threads.forEach(t=>t.msgs.forEach(m=>{if(m.from==='me'&&m.type==='img'&&!m.vid&&!m.recalled&&ok(m.img))tm.push([m.t||0,m.img])}));S.feed.forEach(p=>{if(p.author==='me')postPics(p).forEach(x=>{if(ok(x.img))tm.push([p.t||0,x.img])})});
   for(const u of [...tm.sort((a,b)=>b[0]-a[0]).map(x=>x[1]),S.look.wallpaper,S.look.photo,...S.chars.map(c=>c.avatar),...S.masks.flatMap(m=>[m.avatar,m.mocover]),...S.threads.map(t=>t.avatar)])if(LIB.length<30&&ok(u)&&!seen.has(u)){seen.add(u);LIB.push(u)}
   const row=(a,ic,l)=>`<button data-a="${a}">${ICONS[ic]}<span>${l}</span></button>`;
-  sheet(`<div class="mlh"><b>${tr('相册','Library')}</b><label>${tr('全部','See all')}<input type="file" accept="image/*" multiple data-img="chatimg" class="vh" aria-label="相册"></label></div>`
+  sheet(`<div class="mlh"><b>${tr('相册','Library')}</b><label>${tr('全部','See all')}<input type="file" accept="image/*,video/*" multiple data-img="chatimg" class="vh" aria-label="相册"></label></div>`
    +`<div class="mlr"><label class="mlc">${ICONS.camera}<input type="file" accept="image/*" capture="environment" data-img="chatimg" class="vh" aria-label="拍照"></label>${LIB.map((u,k)=>`<button class="mlp${P.includes(LIBR.get(u)||u)?' on':''}" data-a="libPick" data-k="${k}"><img ${picAttr(u)} alt=""><i></i></button>`).join('')}</div>`
    +`<div class="mgr">${row('stickerPicker','smile',tr('表情包','Stickers'))}${row('plusMore','more',tr('更多','More'))}</div>`);$('#sheetIn').classList.add('msh')}
 function pvMsg(){const v=$('#pv');return v?thread(cur()?.id)?.msgs[+v.dataset.i]:null}
 async function picBlob(u){const id=picId(u);const b=id?await DB.blob('img:'+id):await(await fetch(u)).blob();if(!(b instanceof Blob))throw new Error('no');return b}
 function toPng(b){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(b);im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);c.toBlob(x=>x?ok(x):no(),'image/png')};im.onerror=no;im.src=u})}
-function pvOpen(i){const m=thread(cur()?.id)?.msgs[i];if(!m?.img)return;$('#pv')?.remove();$('#lp')?.remove();closeSheet();const v=document.createElement('div');v.id='pv';v.dataset.i=i;
-  v.innerHTML=`<img ${picAttr(m.img)} alt="" data-hold="pvMore"><div class="pvb"><button class="pk" data-a="pvClose" aria-label="关闭">${ICONS.xx}</button><span class="pvr"><button data-a="pvSave" aria-label="保存">${ICONS.dl}</button><button data-a="pvMore" aria-label="更多">⋯</button></span></div>`;document.body.append(v);fillPics()}
+function pvOpen(i){const m=thread(cur()?.id)?.msgs[i];if(!m?.img)return;pvGone();$('#lp')?.remove();closeSheet();const v=document.createElement('div');v.id='pv';v.dataset.i=i;
+  v.innerHTML=`<img ${picAttr(m.img)} alt="" data-hold="pvMore">${m.vid?`<i class="vpl">${ICONS.play}</i>`:''}<div class="pvb"><button class="pk" data-a="pvClose" aria-label="关闭">${ICONS.xx}</button><span class="pvr"><button data-a="pvSave" aria-label="保存">${ICONS.dl}</button><button data-a="pvMore" aria-label="更多">⋯</button></span></div>`;document.body.append(v);fillPics();if(m.vid)DB.blob('vid:'+m.vid).then(b=>{if(!(b instanceof Blob)||$('#pv')!==v)return;v.querySelector('.vpl')?.remove();const e=document.createElement('video');e.src=PVU=URL.createObjectURL(b);e.poster=v.querySelector('img').src;e.controls=e.playsInline=e.autoplay=true;e.setAttribute('playsinline','');v.querySelector('img').replaceWith(e)})}
+let PVU='';function pvGone(){$('#pv')?.remove();if(PVU){URL.revokeObjectURL(PVU);PVU=''}}
+const isVid=f=>/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name||'');
+function vidFrames(f,n=6,max=768){return new Promise((ok,no)=>{const v=document.createElement('video'),u=URL.createObjectURL(f);let dead=0;
+  const end=(e,r)=>{if(dead)return;dead=1;clearTimeout(to);v.removeAttribute('src');v.load();URL.revokeObjectURL(u);e?no(e):ok(r)},to=setTimeout(()=>end(new Error('t')),45e3);
+  v.muted=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.onerror=()=>end(new Error('e'));
+  v.onloadedmetadata=async()=>{try{await v.play().catch(()=>{});v.pause();const d=v.duration;if(!isFinite(d)||d<=0||!v.videoWidth)throw new Error('d');
+    const k=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);const g=c.getContext('2d'),out=[];
+    for(let i=0;i<n;i++){await new Promise(r=>{const s=()=>{v.removeEventListener('seeked',s);clearTimeout(w);requestAnimationFrame(()=>r())},w=setTimeout(s,5000);v.addEventListener('seeked',s);v.currentTime=Math.min(d-.05,d*(i+.5)/n)});g.drawImage(v,0,0,c.width,c.height);out.push(c.toDataURL('image/jpeg',.8))}
+    end(null,{frames:out,dur:Math.max(1,Math.round(d))})}catch(e){end(e)}};
+  v.src=u;v.load()})}
+async function vidSave(id,f){try{if(f.size>4e8)return;await DB.set('vid:'+id,new Blob([await f.arrayBuffer()],{type:f.type||'video/mp4'}))}catch(e){}}
 function picSheet(ref,desc,extra=''){viewRef=ref;sheet(`<img ${picAttr(ref)} alt="" style="width:100%;max-height:56vh;object-fit:contain;border-radius:12px;display:block">${desc?`<p class="hint" style="text-align:center">${esc(desc)}</p>`:''}<button class="opt" data-a="picSave">保存</button>${extra}${CANCEL}`)}
 async function savePic(u){let b=null;const id=picId(u);try{b=id?await DB.blob('img:'+id):await(await fetch(u)).blob()}catch(e){}
   if(!(b instanceof Blob)){if(/^https?:/.test(u||''))window.open(u,'_blank');else toast('这张存不了');return}
-  const f=new File([b],'冰雨机-'+Date.now()+(/png/.test(b.type)?'.png':'.jpg'),{type:b.type||'image/jpeg'});
+  saveFile(new File([b],'冰雨机-'+Date.now()+(/png/.test(b.type)?'.png':'.jpg'),{type:b.type||'image/jpeg'}))}
+async function saveFile(f){const b=f;
   if(navigator.share&&navigator.canShare&&/iP(hone|ad|od)|Android/i.test(navigator.userAgent)){let ok=false;try{ok=navigator.canShare({files:[f]})}catch(e){}
     if(ok){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60e3)}
-async function picGC(){const ks=await DB.keys(),used=new Set(),mids=new Set(S.threads.flatMap(t=>t.msgs.map(m=>m.id)));S.threads.forEach(t=>t.msgs.forEach(m=>{const id=picId(m.img);if(id)used.add(id)}));S.feed.forEach(p=>postPics(p).forEach(x=>{const id=picId(x.img);if(id)used.add(id)}));
-  for(const k of ks){if(typeof k!=='string')continue;if(k.startsWith('tts:')){if(!mids.has(k.slice(4).split('|')[0]))DB.del(k);continue}if(!k.startsWith('img:'))continue;const id=k.slice(4);if(used.has(id))continue;DB.del(k)}}
+async function picGC(){const ks=await DB.keys(),used=new Set(),mids=new Set(S.threads.flatMap(t=>t.msgs.map(m=>m.id)));S.threads.forEach(t=>t.msgs.forEach(m=>{const id=picId(m.img);if(id)used.add(id);if(m.vid)used.add('v'+m.vid)}));S.feed.forEach(p=>postPics(p).forEach(x=>{const id=picId(x.img);if(id)used.add(id)}));
+  for(const k of ks){if(typeof k!=='string')continue;if(k.startsWith('tts:')){if(!mids.has(k.slice(4).split('|')[0]))DB.del(k);continue}if(k.startsWith('vid:')){if(!used.has('v'+k.slice(4)))DB.del(k);continue}if(!k.startsWith('img:'))continue;const id=k.slice(4);if(used.has(id))continue;DB.del(k)}}
 
 function toBook(d,fallback){
   if(Array.isArray(d))d={entries:d};
@@ -2390,7 +2405,7 @@ chat(v){
     foot:`<textarea id="msgIn" rows="1" aria-label="你的动作和话"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`,
     after};
   const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):{};
-  const N=S.look.cs==='new',pics=(v.pics||[]).map((u,i)=>`<span class="fpic"><img ${picAttr(u)} alt=""><button data-a="picUnstage" data-i="${i}" aria-label="不发这张">×</button></span>`).join('');
+  const N=S.look.cs==='new',pics=(v.pics||[]).map((u,i)=>`<span class="fpic"><img ${picAttr(typeof u==='string'?u:u.frames[0])} alt="">${typeof u==='string'?'':`<i class="vdu">${fmt(u.dur)}</i>`}<button data-a="picUnstage" data-i="${i}" aria-label="不发这张">×</button></span>`).join('');
   let foot=`<div class="fbox">${v.quote?`<div class="qbar"><span>↪ ${esc(v.quote.who)}：${esc(v.quote.text)}</span><button data-a="qUnq" aria-label="取消引用">×</button></div>`:''}${pics?`<div class="fpics">${pics}</div>`:''}<div class="frow"><button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息" placeholder="Message"></textarea><button class="sq mic" data-a="pVoice" aria-label="语音">${ICONS.mic}</button>${goBtn(t)}</div></div>`;
   let footCls='cmp';if(N&&v.sel)foot=`<div class="fbox selbar"><button data-a="selX">${tr('取消','Cancel')}</button><span>${tr(`选了 ${v.sel.length} 条`,`${v.sel.length} Selected`)}</span><button data-a="selCopy">${tr('复制','Copy')}</button><button class="red" data-a="selDel">${tr('删除','Delete')}</button></div>`;
   if(!N){footCls='';foot=`<button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`;
@@ -2758,7 +2773,7 @@ const A={
     if(S.look.cs==='new'&&cur().sel){const L=cur().sel,k=L.indexOf(i);if(k<0)L.push(i);else L.splice(k,1);render(true);return}
     if(S.look.cs==='new'&&plain&&m.img&&(m.type==='pic'||m.type==='img')&&el.classList?.contains('pmsg')){pvOpen(i);return}
     if(S.look.cs!=='new'){const o=(a,l,cls='')=>`<button class="opt ${cls}" data-a="${a}" data-i="${i}">${l}</button>`;
-    sheet(`${plain&&m.img&&(m.type==='pic'||m.type==='img')?o('picView','看大图'):''}
+    sheet(`${plain&&m.img&&(m.type==='pic'||m.type==='img')?o('picView',m.vid?'播放':'看大图'):''}
       ${plain?o('mQuote','引用')+o('mCopy','复制')+o('mEdit','编辑'):''}
       ${!m.recalled&&m.type!=='sys'?o('mRecall','撤回'):''}
       ${m.recalled&&m.was?o('mReEdit','重新编辑'):''}
@@ -2766,26 +2781,26 @@ const A={
       ${o('mDel','删除这条','red')}${o('mDelAfter','从这条往下全删','red')}${CANCEL}`);return}
     const o=(a,l,cls='')=>`<button class="${cls}" data-a="${a}" data-i="${i}">${l}</button>`;
     const q=(a,ic,l,cls='')=>`<button class="${cls}" data-a="${a}" data-i="${i}">${ICONS[ic]}${l}</button>`;
-    lpOpen(i,m,`${plain&&m.img&&(m.type==='pic'||m.type==='img')?q('picView','image','View Photo'):''}${plain?q('mQuote','reply','Reply')+q('mCopy','copy','Copy'):''}${q('selOn','sel','Select')}${plain?q('mEdit','pen','Edit'):''}${!m.recalled&&m.type!=='sys'?q('mRecall','undo','Unsend'):''}${m.recalled&&m.was?q('mReEdit','pen','Edit Again'):''}${lastTheirs?q('mRegen','redo','Regenerate'):''}<i class="sep"></i>${q('mDel','trash','Delete','red')}${q('mDelAfter','trash','Delete All Below','red')}`)},
+    lpOpen(i,m,`${plain&&m.img&&(m.type==='pic'||m.type==='img')?q('picView',m.vid?'play':'image',m.vid?'Play':'View Photo'):''}${plain?q('mQuote','reply','Reply')+q('mCopy','copy','Copy'):''}${q('selOn','sel','Select')}${plain?q('mEdit','pen','Edit'):''}${!m.recalled&&m.type!=='sys'?q('mRecall','undo','Unsend'):''}${m.recalled&&m.was?q('mReEdit','pen','Edit Again'):''}${lastTheirs?q('mRegen','redo','Regenerate'):''}<i class="sep"></i>${q('mDel','trash','Delete','red')}${q('mDelAfter','trash','Delete All Below','red')}`)},
   mRx(el){const t=thread(cur().id),m=t?.msgs[+el.dataset.i];if(!m)return;if(m.rx===el.dataset.e)delete m.rx;else m.rx=el.dataset.e;save();closeSheet();refreshChat(true)},
   rxMore(el){const i=el.dataset.i;sheet(`<div class="rxg">${RX_MORE.map(e=>`<button data-a="mRx" data-i="${i}" data-e="${e}">${e}</button>`).join('')}</div>${CANCEL}`)},
   lpClose(){$('#lp')?.remove()},
   picUnstage(el){const v=cur();v.pics?.splice(+el.dataset.i,1);render(true)},
-  picView(el){const m=thread(cur().id)?.msgs[+el.dataset.i];if(!m?.img)return;if(S.look.cs==='new'){$('#lp')?.remove();pvOpen(+el.dataset.i);return}picSheet(m.img,m.type==='pic'?m.content:'')},
+  picView(el){const m=thread(cur().id)?.msgs[+el.dataset.i];if(!m?.img)return;if(S.look.cs==='new'||m.vid){closeSheet();$('#lp')?.remove();pvOpen(+el.dataset.i);return}picSheet(m.img,m.type==='pic'?m.content:'')},
   selOn(el){$('#lp')?.remove();cur().sel=[+el.dataset.i];render(true)},
   selX(){delete cur().sel;render(true)},
   selCopy(){const t=thread(cur().id),L=[...(cur().sel||[])].sort((a,b)=>a-b).map(i=>t.msgs[i]).filter(Boolean);if(!L.length)return;copy(L.map(m=>m.type==='text'?m.content:pv(m)).join('\n'),tr('复制好了','Copied'));delete cur().sel;render(true)},
   selDel(el){const L=cur().sel||[];if(!L.length)return;confirmTap(el,()=>{const t=thread(cur().id),out=[];let below=0;[...L].sort((a,b)=>b-a).forEach(i=>{if(!t.msgs[i])return;if(i<(t.sumUpTo||0))below++;out.push(...t.msgs.splice(i,1))});if(below)t.sumUpTo=Math.max(0,t.sumUpTo-below);unsay(t,out);delete cur().sel;save();render(true)})},
   stopGen(){const t=thread(cur()?.id),sc=t&&STOP.get(t.id);if(!sc)return;sc.off=1;sc.ctl?.abort()},
-  pvClose(){$('#pv')?.remove()},
+  pvClose(){pvGone()},
   pvMore(){const v=$('#pv');if(!v||v.querySelector('.pvm'))return;const i=+v.dataset.i,m=thread(cur().id)?.msgs[i];if(!m)return;const q=(a,ic,l,cls='')=>`<button class="${cls}" data-a="${a}">${ICONS[ic]}${l}</button>`;
-    v.insertAdjacentHTML('beforeend',`<div class="pvx" data-a="pvMenuX"></div><div class="pvm">${q('pvReply','reply','Reply')}${q('pvCopy','copy','Copy')}${q('pvShare','share','Share')}<i class="sep"></i>${q('pvDel','trash','Delete','red')}</div>`);v.classList.add('menu')},
+    v.insertAdjacentHTML('beforeend',`<div class="pvx" data-a="pvMenuX"></div><div class="pvm">${q('pvReply','reply','Reply')}${m.vid?'':q('pvCopy','copy','Copy')}${q('pvShare','share','Share')}<i class="sep"></i>${q('pvDel','trash','Delete','red')}</div>`);v.classList.add('menu')},
   pvMenuX(){const v=$('#pv');v?.querySelector('.pvm')?.remove();v?.querySelector('.pvx')?.remove();v?.classList.remove('menu')},
-  pvSave(){const m=pvMsg();if(m)savePic(m.img)},
-  pvReply(){const i=$('#pv')?.dataset.i;$('#pv')?.remove();if(i!=null)A.mQuote({dataset:{i}})},
-  pvDel(){const i=$('#pv')?.dataset.i;$('#pv')?.remove();if(i!=null)A.mDel({dataset:{i}})},
+  async pvSave(){const m=pvMsg();if(!m)return;if(m.vid){const b=await DB.blob('vid:'+m.vid);if(b instanceof Blob){saveFile(new File([b],'冰雨机-'+Date.now()+'.'+((b.type.split('/')[1]||'mp4').replace('quicktime','mov')),{type:b.type||'video/mp4'}));return}}savePic(m.img)},
+  pvReply(){const i=$('#pv')?.dataset.i;pvGone();if(i!=null)A.mQuote({dataset:{i}})},
+  pvDel(){const i=$('#pv')?.dataset.i;pvGone();if(i!=null)A.mDel({dataset:{i}})},
   async pvCopy(){const m=pvMsg();A.pvMenuX();if(!m)return;try{const png=picBlob(m.img).then(b=>toPng(b));await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);toast(tr('复制好了','Copied'))}catch(e){toast(tr('这张复制不了','Can’t copy this photo'))}},
-  async pvShare(){const m=pvMsg();A.pvMenuX();if(!m)return;try{const b=await picBlob(m.img),f=new File([b],'photo.'+(b.type.split('/')[1]||'jpg'),{type:b.type||'image/jpeg'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else savePic(m.img)}catch(e){}},
+  async pvShare(){const m=pvMsg();A.pvMenuX();if(!m)return;try{const v=m.vid&&await DB.blob('vid:'+m.vid),b=v instanceof Blob?v:await picBlob(m.img),f=new File([b],(v instanceof Blob?'video.':'photo.')+((b.type.split('/')[1]||'jpg').replace('quicktime','mov')),{type:b.type||'image/jpeg'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else savePic(m.img)}catch(e){}},
   picSave(){savePic(viewRef)},
   mRecall(el){const m=thread(cur().id).msgs[+el.dataset.i];if(!m)return;
     m.was=m.type==='text'?m.content:'';m.recalled=1;save();closeSheet();refreshChat()},
@@ -3121,7 +3136,7 @@ document.addEventListener('change',async e=>{const el=e.target;bind(e);
   if(el.dataset.img==='post'){const fs=[...(el.files||[])].slice(0,Math.max(0,9-postDraft.pics.length));let left=fs.length;el.value='';const done=()=>{if(--left<=0)render(true)};
     fs.forEach(f=>readImg(f,960,url=>{if(postDraft.pics.length<9)postDraft.pics.push(url);done()},'image/jpeg',done));return}
   if(el.dataset.img==='chatimg'&&S.look.cs==='new'){const v=cur();if(v?.v!=='chat')return;const fs=[...(el.files||[])].slice(0,Math.max(0,9-(v.pics||[]).length));let left=fs.length;el.value='';closeSheet();const done=()=>{if(--left<=0&&cur()===v)render(true)};
-    fs.forEach(f=>readImg(f,1600,url=>{if((v.pics||=[]).length<9)v.pics.push(url);done()},'image/jpeg',done));return}
+    fs.forEach(f=>{if(isVid(f)){vidFrames(f).then(r=>{if((v.pics||=[]).length<9)v.pics.push({f,...r});done()},()=>{toast(tr('这个视频读不出来','Can’t read this video'));done()});return}readImg(f,1600,url=>{if((v.pics||=[]).length<9)v.pics.push(url);done()},'image/jpeg',done)});return}
   if(el.dataset.img){const f=el.files?.[0];if(!f)return;const k=el.dataset.img;
     const max={gav:320,wall:Math.min(3200,Math.max(1600,Math.round(Math.max(screen.width,screen.height)*(devicePixelRatio||1)))),photo:600,char:320,mask:320,mocover:1400,chatimg:1600}[k]||400;
     readImg(f,max,url=>{if(k==='chatimg'){closeSheet();pushMine(thread(cur().id),{type:'img',img:url,content:''});return}
