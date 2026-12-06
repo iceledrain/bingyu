@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.06.5';</script>
+<script>window.BYJ_VER='2026.12.06.6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -683,6 +683,7 @@ html:root.wp .fbox{position:relative}html:root.wp .lpm button{text-shadow:inheri
 html:root.wp .foot.cmp::before,html:root.wp .foot.cmp::after{display:none}
 html:root.wp .foot.cmp textarea{background:none;border:0}html:root.wp .foot.cmp .sq{background:none}html:root.wp .foot.cmp .sq:not(.go)::after{display:none}html:root.wp .foot.cmp .sq.go{background:var(--gl2);color:var(--ink)}
 .prun{display:flex;flex-wrap:wrap;gap:6px}.prun.me{justify-content:flex-end}.prun .msg{flex:none;margin:0!important}.prun .msg .col{max-width:none!important}.prun .pmsg img{width:112px;height:112px;max-width:none;max-height:none;object-fit:cover}
+html.cs2:not(.dark):not(.wp) :is(.content.chat,.foot.cmp){background:#fafafa}html.cs2:not(.dark):not(.wp) .chat .msg.ai .bub{background:#ebebeb;color:#111;border-color:transparent}html.cs2:not(.dark):not(.wp) .chat .msg.me .bub,html:not(.dark):not(.wp) .foot.cmp .sq.go{background:#000;color:#fff}html.cs2:not(.dark):not(.wp) .rx{background:#ebebeb;border-color:#fafafa}
 </style>
 </head>
 <body>
@@ -1491,6 +1492,7 @@ function buildCtx(t,o={}){
   if(!group&&mode!=='call')rules.push('开头先写一行 [念头:内容]：一句话写接下来怎么做');
   if(!group&&mode!=='call')rules.push('末尾另起一行写此刻的心情 [心情:词]');
   if(!group&&mode==='online')rules.push('再另起一行写此刻没说出口的心里话 [心声:内容]，8字以内，句子、词语、单字、一个符号都行');
+  if(!group&&mode==='online'&&S.look.cs==='new')rules.push('单独写一行 [状态:你现在在干什么]，几个字。',`想给${me.name}刚发的话贴个表情，就单独写一行 [贴表情:表情]。`);
   const pre=items.filter(i=>i.role!=='system'&&!inChat(i)).map(i=>({role:i.role,content:mac(i.content)}));
   const nameOf=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
   const imgAll=hist.map((m,i)=>m.type==='img'&&m.img?i:-1).filter(i=>i>=0),imgIdx=new Set(imgAll.slice(Math.max(0,Math.floor(imgAll.length/3)-1)*3));
@@ -1502,7 +1504,8 @@ function buildCtx(t,o={}){
     if(mode==='offline'){if(m.type==='narr'&&histStart+i>curAt)rows.push({role:m.from==='me'?'user':'assistant',content:m.content});return}
     if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
     if(!isMark(m)){run=null;if(m.type!=='sys')mem=0}
-    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name),...(imgIdx.has(i)?{imgs:[m.img]}:{}),...(isMark(m)&&mem?{bg:1}:{})})});
+    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name),...(imgIdx.has(i)?{imgs:[m.img]}:{}),...(isMark(m)&&mem?{bg:1}:{})});
+    if(m.rx&&m.from!=='me'&&m.from!=='sys'&&S.look.cs==='new'&&rxOk(m))rows.push({role:'user',content:`（${me.name}贴了${m.rx}）`})});
   const msgs=[...pre,...rows,...(o.lines||[])];
   {const end=msgs.length,la=msgs.map(x=>x.role).lastIndexOf('assistant')+1;
     [...items.filter(inChat),...LH.filter(e=>e.pos==='depth').map(e=>({dep:1,role:e.role,depth:e.role==='assistant'?1e9:+e.depth||0,content:(e.role==='user'||e.role==='assistant'?'':'【世界书】\n')+loreTx(e)}))].map(i=>({i,d:Math.max(0,Math.floor(+i.depth))})).sort((a,b)=>b.d-a.d)
@@ -1586,11 +1589,12 @@ function extractExtras(out,chat=true,keep=false){
   out=out.replace(new RegExp(`^\\s*<(?:${THINK_TAG})>([\\s\\S]*)$`,'i'),(_,x)=>{const f=stripForeign(x,keep);if(f.plan){tk(f.plan);return f.out}const j=x.indexOf('\n');if(j<0||(chat&&[...x].length>200)){tk(x);return''}tk(x.slice(0,j));return x.slice(j+1)});
   out=out.replace(/<(inner|now|todo|待办|profile)>[\s\S]*?<\/\1>/gi,'').replace(/<inner>[\s\S]*?(?=<tide>|$)/i,'').replace(/<\/?reply>/gi,'');
   out=stripForeign(out,keep).out;if(chat)out=stripPlan(out);
-  const mood=[],acts=[],cards=[];
+  const mood=[],acts=[],cards=[];let stat='',rx='';
+  out=out.replace(/[\[【]\s*状态\s*[:：]\s*([^\]】\n]*)[\]】]/g,(_,x)=>{x=noTail(x.trim()).slice(0,20);if(x)stat=x;return''}).replace(/[\[【]\s*贴表情\s*[:：]\s*([^\]】\n]*)[\]】]/g,(_,x)=>{const e=x.match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/u);if(e)rx=e[0];return''});
   out=out.replace(/<tide>([\s\S]*?)<\/tide>|\[心情[:：]\s*([^\]\n]*)\]/gi,(_,a,b)=>{mood.push((a??b).trim());return''});
   out=out.replace(/\[送亲属卡[:：]\s*([\d.]*)[^\]]*\]/g,(_,a)=>{cards.push({give:1,amt:Math.max(0,+a||0)});return''}).replace(/\[刷亲属卡[:：]([^:：\]]+)[:：]\s*([\d.]+)[^\]]*\]/g,(_,w,a)=>{cards.push({what:w.trim(),amt:+a||0});return''});
   out=out.replace(/\[已读不回\]/g,'[沉默]').replace(/\[(拉黑|解除拉黑|删除好友|沉默|收下|退回|代付|不付|语音通话|视频通话|拒接|挂断|查手机|回群)\]/g,(_,x)=>{acts.push(x);return''});
-  return{text:out.trim(),mood,acts,cards,hs,think:nt||thinkCut(tks.filter(x=>x.split('\n').length<3).pop()||tks[tks.length-1]||'')};
+  return{text:out.trim(),mood,acts,cards,hs,stat,rx,think:nt||thinkCut(tks.filter(x=>x.split('\n').length<3).pop()||tks[tks.length-1]||'')};
 }
 const AWM=/^\s*[#＃]\s*(\d{1,2})(?:\s*[.、:：)）]\s*|\s+|$)(.*)$/;
 async function sortLeak(ex,ctx){const lines=ex.text.split('\n').map(l=>l.trim()).filter(Boolean),mark=l=>/^\[[^\]]+\]$/.test(l)||AWM.test(l);
@@ -1689,7 +1693,7 @@ function lpOpen(i,m,menu){closeSheet();const row=$(`#content [data-mi="${i}"]`);
   b.style.left=r.left+'px';b.style.width=Math.ceil(r.width)+1+'px';b.style.top=y+eh+'px';
   const side=x=>{x.style[mine?'right':'left']=Math.max(10,mine?W-r.right:r.left)+'px'};
   if(E){side(E);E.style.top=y+'px'}side(M);M.style.top=y+eh+bh+10+'px'}
-function nmHTML(t,c){const st=busy.has(t.id)?'正在输入…':statusOf(c)==='sleep'?STATUS_TXT.sleep:'';return`<b>${esc(threadTitle(t))}<small>${esc(kaoOf(c.mood,t.msgs.length))}</small></b>${st?`<i>${st}</i>`:''}`}
+function nmHTML(t,c){const st=busy.has(t.id)?'正在输入…':c.stat&&Date.now()-(c.statAt||0)<3*3600e3?c.stat:statusOf(c)==='sleep'?STATUS_TXT.sleep:'';return`<b>${esc(threadTitle(t))}<small>${esc(kaoOf(c.mood,t.msgs.length))}</small></b>${st?`<i>${st}</i>`:''}`}
 function bubble(t,m,i){
   if(m.recalled)return`<div class="stamp" data-mi="${i}" data-a="msg" data-i="${i}">${m.from==='me'?'你':esc(dn(charById(m.from))||'TA')}撤回了一条消息</div>`;
   if(isQuiet(m))return'';
@@ -1781,7 +1785,8 @@ async function reply(t,extra,stamps,free){
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
     const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
-    applyMood(ctx,ex);applyActs(ctx,ex);if(!ctx.group&&ctx.chars[0]){applyMoney(t,ex,ctx.chars[0]);applyCards(t,ex,ctx.chars[0])}save();
+    applyMood(ctx,ex);applyActs(ctx,ex);if(!ctx.group&&ctx.chars[0]){applyMoney(t,ex,ctx.chars[0]);applyCards(t,ex,ctx.chars[0])}
+    if(!ctx.group&&ctx.mode==='online'&&ctx.chars[0]){const c=ctx.chars[0];if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}if(ex.rx){const m=[...t.msgs].reverse().find(x=>x.from==='me'&&!isMark(x));if(m&&rxOk(m))m.rx=ex.rx}}save();
     const callAct=ex.acts.find(a=>a==='语音通话'||a==='视频通话');
     if(!ex.text&&!ex.acts.some(a=>a!=='沉默')){if(extra||stamps)return;throw new Error(r.cut?'光顾着想了，还没说话长度就用完了：把接口里的最大长度调大，或把思考深度调低':'回复是空的，再试一次')}
     const bought=boughtRecently(t),sAt=[],segs=stamps?awSeg(ex.text,stamps.length):[[-1,ex.text]],marked=segs.some(([s])=>s>=0),parts=ex.text?segs.flatMap(([s,x])=>{const P=parseReply(x,ctx).filter(p=>!(bought&&(p.type==='order'||p.type==='parcel'))&&!(p.type==='pic'&&/^(收到|已?存|保存|放大|截图|点开|看了|好的?$)/.test(String(p.content||'').trim())));P.forEach(()=>sAt.push(Math.max(0,s)));return P}):[];
