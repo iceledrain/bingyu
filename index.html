@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.06.4';</script>
+<script>window.BYJ_VER='2026.12.06.5';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -682,6 +682,7 @@ html:root.wp :is(.lpe,.lpm,.fbox,.bar.cav .nm,.bar.cav .bk,.bar.cav .br,.rx)::af
 html:root.wp .fbox{position:relative}html:root.wp .lpm button{text-shadow:inherit}
 html:root.wp .foot.cmp::before,html:root.wp .foot.cmp::after{display:none}
 html:root.wp .foot.cmp textarea{background:none;border:0}html:root.wp .foot.cmp .sq{background:none}html:root.wp .foot.cmp .sq:not(.go)::after{display:none}html:root.wp .foot.cmp .sq.go{background:var(--gl2);color:var(--ink)}
+.prun{display:flex;flex-wrap:wrap;gap:6px}.prun.me{justify-content:flex-end}.prun .msg{flex:none;margin:0!important}.prun .msg .col{max-width:none!important}.prun .pmsg img{width:112px;height:112px;max-width:none;max-height:none;object-fit:cover}
 </style>
 </head>
 <body>
@@ -1724,7 +1725,9 @@ function msgsHTML(t){
   t.msgs.forEach((m,i)=>{if(i<st)return;
     if(off){if(m.type!=='narr'&&!isMark(m))return;if(isMark(m)){if(m.content!=='回到线上'&&!/线上$/.test(m.content))h+=`<div class="stamp">${ago(m.t)} · ${hm(m.t)}</div>`;last=m.t;return}}
     else{if(m.type==='narr'){run++;return}if(isMark(m))return;flush()}
-    if(m.t-last>40*60e3)h+=`<div class="stamp">${ago(m.t)} · ${hm(m.t)}</div>`;last=m.t;h+=bubble(t,m,i)});
+    if(m.t-last>40*60e3)h+=`<div class="stamp">${ago(m.t)} · ${hm(m.t)}</div>`;last=m.t;
+    const pr=x=>x&&x.type==='img'&&!x.recalled&&!x.content,p0=t.msgs[i-1],p1=t.msgs[i+1],g=S.look.cs==='new'&&pr(m),gp=g&&pr(p0)&&p0.from===m.from&&m.t-p0.t<15e3,gn=g&&pr(p1)&&p1.from===m.from&&p1.t-m.t<15e3;
+    h+=(gn&&!gp?`<div class="prun ${m.from==='me'?'me':'ai'}">`:'')+bubble(t,m,i)+(gp&&!gn?'</div>':'')});
   if(!off)flush();
   if(busy.has(t.id))h+=`<div class="msg ai">${av(charById(t.chars[0])||{name:'?'},40)}<div class="col"><span class="bub"><span class="dots"><i></i><i></i><i></i></span></span></div></div>`;
     return h;
