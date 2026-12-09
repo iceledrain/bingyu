@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.09.1';</script>
+<script>window.BYJ_VER='2026.12.09.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -155,6 +155,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .offv .stamp{margin:14px auto 6px}
 .stamp{border:0;font-family:inherit;align-self:center;font-size:11.5px;color:var(--muted);background:var(--bub);padding:1px 10px;border-radius:999px}
 .stamp.pkl{max-width:86%;box-sizing:border-box;margin-top:-4px;padding:5px 12px;border-radius:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word;text-align:left}
+.stamp.fr{max-width:86%;box-sizing:border-box;padding:5px 12px;border-radius:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word;text-align:center}
 .dots{display:inline-flex;gap:5px;padding:5px 2px}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:bl 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
@@ -908,6 +909,7 @@ const hostOf=b=>{try{return new URL(String(b||'').trim()).host}catch(e){return''
 const allStickers=()=>S.stickers.groups.flatMap(g=>g.items);
 const rel=c=>c.rel||(c.rel={youBlocked:false,youDeleted:false});
 const visible=c=>c&&!rel(c).youBlocked&&!rel(c).youDeleted;
+const blockedT=t=>t?.type==='dm'&&!!charById(t.chars[0])?.rel?.youBlocked;
 const knows=(a,b)=>{if(!a||!b||a.id===b.id)return false;if(S.threads.some(t=>t.type==='group'&&t.chars.includes(a.id)&&t.chars.includes(b.id)))return true;
   const has=(x,n)=>!!n&&String(x||'').includes(n),lore=c=>S.books.filter(k=>(c.books||[]).includes(k.id)).flatMap(k=>k.entries.map(e=>e.content)).join('\n');
   return has(a.persona,b.name)||has(b.persona,a.name)||has(lore(a),b.name)||has(lore(b),a.name)};
@@ -1639,13 +1641,14 @@ function extractExtras(out,chat=true,keep=false){
   let nt='';{const y=takeNote(out);out=y.out;nt=y.nt;for(let i=tks.length-1;i>=0&&!nt;i--){const z=takeNote(tks[i]);if(!z.out.trim())nt=z.nt}}
   out=out.replace(new RegExp(`^\\s*<(?:${THINK_TAG})>([\\s\\S]*)$`,'i'),(_,x)=>{const f=stripForeign(x,keep);if(f.plan){tk(f.plan);return f.out}const j=x.indexOf('\n');if(j<0||(chat&&[...x].length>200)){tk(x);return''}tk(x.slice(0,j));return x.slice(j+1)});
   out=out.replace(/<(inner|now|todo|待办|profile)>[\s\S]*?<\/\1>/gi,'').replace(/<inner>[\s\S]*?(?=<tide>|$)/i,'').replace(/<\/?reply>/gi,'');
+  let fr=null;out=out.replace(/[\[【]\s*好友申请\s*(?:[:：]\s*([^\]】\n]*))?[\]】]/g,(_,x)=>{fr=String(x||'').trim().replace(/^[「『“"]+|[」』”"]+$/g,'').trim();return''});
   out=stripForeign(out,keep).out;if(chat)out=stripPlan(out);
   const mood=[],acts=[],cards=[];let stat='',rx='';
   out=out.replace(/[\[【]\s*状态\s*[:：]\s*([^\]】\n]*)[\]】]/g,(_,x)=>{x=noTail(x.trim()).slice(0,20);if(x)stat=x;return''}).replace(/[\[【]\s*贴表情\s*[:：]\s*([^\]】\n]*)[\]】]/g,(_,x)=>{const e=x.match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/u);if(e)rx=e[0];return''});
   out=out.replace(/<tide>([\s\S]*?)<\/tide>|\[心情[:：]\s*([^\]\n]*)\]/gi,(_,a,b)=>{mood.push((a??b).trim());return''});
   out=out.replace(/\[送亲属卡[:：]\s*([\d.]*)[^\]]*\]/g,(_,a)=>{cards.push({give:1,amt:Math.max(0,+a||0)});return''}).replace(/\[刷亲属卡[:：]([^:：\]]+)[:：]\s*([\d.]+)[^\]]*\]/g,(_,w,a)=>{cards.push({what:w.trim(),amt:+a||0});return''});
   out=out.replace(/\[已读不回\]/g,'[沉默]').replace(/\[(拉黑|解除拉黑|删除好友|沉默|收下|退回|代付|不付|语音通话|视频通话|拒接|挂断|查手机|回群)\]/g,(_,x)=>{acts.push(x);return''});
-  return{text:out.trim(),mood,acts,cards,hs,stat,rx,think:nt||thinkCut(tks.filter(x=>x.split('\n').length<3).pop()||tks[tks.length-1]||'')};
+  return{text:out.trim(),mood,acts,cards,hs,stat,rx,fr,think:nt||thinkCut(tks.filter(x=>x.split('\n').length<3).pop()||tks[tks.length-1]||'')};
 }
 const AWM=/^\s*[#＃]\s*(\d{1,2})(?:\s*[.、:：)）]\s*|\s+|$)(.*)$/;
 async function sortLeak(ex,ctx){const lines=ex.text.split('\n').map(l=>l.trim()).filter(Boolean),mark=l=>/^\[[^\]]+\]$/.test(l)||AWM.test(l);
@@ -1729,7 +1732,7 @@ function dmFor(cid){let t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===cid);if(
   save()}return t}
 function threadTitle(t){return t.type==='dm'?dn(charById(t.chars[0])):(t.title||t.chars.map(id=>dn(charById(id))).join('、'))}
 const isQuiet=m=>m&&m.type==='sys'&&/^(已读不回|没人回)$/.test(m.content||''),me0=t=>{const n=mask(t).name;return n==='user'?'对方':n};
-function lastPreview(t){const m=[...t.msgs].reverse().find(m=>!isQuiet(m));if(!m)return'';if(m.type==='sys')return m.content;const who=t.type==='group'&&m.from!=='me'?dn(charById(m.from))+'：':m.from==='me'?'我：':'';return who+pv(m)}
+function lastPreview(t){const m=[...t.msgs].reverse().find(m=>!isQuiet(m));if(!m)return'';if(m.type==='sys')return m.content+(m.why?'：'+m.why:'');const who=t.type==='group'&&m.from!=='me'?dn(charById(m.from))+'：':m.from==='me'?'我：':'';return who+pv(m)}
 const RX=['👍','❤️','😂','😮','🥺','😢','🔥'],RX_MORE=['😘','🥰','😍','😳','😭','😡','🙄','😏','🤔','👀','💔','💕','✨','🙏','👏','🤗','😴','🤤','🫶','😤','🥲','😋','🤭','🫠','💋','🌹','💯','👌'];
 const rxOk=m=>!m.recalled&&['text','voice','img','pic','sticker'].includes(m.type||'text');
 function lpOpen(i,m,menu){closeSheet();const row=$(`#content [data-mi="${i}"]`);if(!row)return;
@@ -1749,7 +1752,7 @@ function selCls(i){const L=S.look.cs==='new'&&cur()?.v==='chat'&&cur().sel;retur
 function bubble(t,m,i){
   if(m.recalled)return`<div class="stamp" data-mi="${i}" data-a="msg" data-i="${i}">${tr(`${m.from==='me'?'你':esc(dn(charById(m.from))||'TA')}撤回了一条消息`,`${m.from==='me'?'You':esc(dn(charById(m.from))||'TA')} unsent a message`)}</div>`;
   if(isQuiet(m))return'';
-  if(m.type==='sys'){const pk=peekOf(m);return`${pk?`<button class="stamp" data-mi="${i}" data-a="pkTap" data-i="${i}">${esc(m.content)}</button>${m.po?pkList(pk):''}`:`<div class="stamp" data-mi="${i}">${esc(m.content)}</div>`}${m.letter?`<div class="letter">${esc(m.letter)}</div>`:''}`}
+  if(m.type==='sys'){const pk=peekOf(m);return`${pk?`<button class="stamp" data-mi="${i}" data-a="pkTap" data-i="${i}">${esc(m.content)}</button>${m.po?pkList(pk):''}`:`<div class="stamp${m.why!=null?' fr':''}" data-mi="${i}">${esc(m.content)}${m.why?'\n「'+esc(m.why)+'」':''}</div>`}${m.letter?`<div class="letter">${esc(m.letter)}</div>`:''}`}
   const mine=m.from==='me',c=mine?null:charById(m.from),grp=t.type==='group',th=!mine&&m.th?`<button class="hs th${m.to?' open':''}" data-a="thTap" data-i="${i}" aria-label="思维链">${ICONS.brain}<span>${esc(m.th)}</span></button>`:'';
   if(m.type==='narr')return`${th?`<div class="msg ai"><div class="col">${th}</div></div>`:''}<button class="narr${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${esc(m.content)}</button>`;
   const inner=m.type==='sticker'?(()=>{const s=findSticker(m.content);return`<button class="stk" data-a="msg" data-i="${i}">${s?`<img src="${esc(s.src)}" alt="${esc(m.content)}">`:`<span class="bub">[${esc(m.content)}]</span>`}</button>`})()
@@ -2137,7 +2140,7 @@ function applyPeekActs(c,acts){const me=mask(c),done=[];
     if(a.k==='替发'&&a.text){if(!visible(x))continue;t2.msgs.push({id:uid(),from:'me',type:'text',content:a.text.slice(0,200),by:c.id,t:Date.now()});t2.t=Date.now();
       if(!t2.pending&&!busy.has(t2.id))t2.pending=Date.now()+(60+Math.random()*240)*1000;
       logEvent(c.id,`${c.name}用${me.name}的手机给${x.name}发了：${a.text}`);done.push(`替你给 ${dn(x)} 发了「${a.text.slice(0,30)}」`)}
-    else if(a.k==='拉黑'&&!r.youBlocked){r.youBlocked=true;r.blockBy=c.id;sysMsg(t2,`${dn(c)} 用你的手机拉黑了 ${dn(x)}`);logEvent(c.id,`${c.name}用${me.name}的手机把${x.name}拉黑了`);done.push(`拉黑了 ${dn(x)}`)}
+    else if(a.k==='拉黑'&&!r.youBlocked){r.youBlocked=true;r.blockBy=c.id;r.blockAt=Date.now();for(const k of['frN','frAt','frJ','frSent'])delete r[k];sysMsg(t2,`${dn(c)} 用你的手机拉黑了 ${dn(x)}`);logEvent(c.id,`${c.name}用${me.name}的手机把${x.name}拉黑了`);done.push(`拉黑了 ${dn(x)}`)}
     else if(a.k==='删除'&&!r.youDeleted){r.youDeleted=true;r.blockBy=c.id;sysMsg(t2,`${dn(c)} 用你的手机删除了 ${dn(x)}`);logEvent(c.id,`${c.name}用${me.name}的手机把${x.name}删了`);done.push(`删除了 ${dn(x)}`)}}
   if(done.length){sysMsg(dmFor(c.id),`${dn(c)} 动了你的手机：${done.join('；')}`);toast(`${dn(c)} 动了你的手机：${done.join('；')}`,6000)}
   return done}
@@ -2151,7 +2154,7 @@ function shopTick(now){const me=mask().name;
   for(const t of S.threads)for(const m of t.msgs)if(m.type==='parcel'&&m.state==='go'&&now>=m.eta){m.state='done';const c=charById(t.chars[0]);
     sysMsg(t,m.from==='me'?`${dn(c)}签收了你寄的快递`:`${dn(c)}寄给你的快递到了`);t.t=now;save();onThreadUpdate(t);
     logEvent(c?.id||null,m.from==='me'?`${c?.name}签收了${me}寄来的快递：${m.content}`:`${me}收到了${c?.name}寄的快递：${m.content}`);
-    if(m.from==='me'){if(!busy.has(t.id)&&!call)reply(t,'（你刚刚签收了'+me+'寄给你的快递：'+m.content+'。）')}else if(!viewing(t)){t.unread=(t.unread||0)+1}}}
+    if(m.from==='me'){if(!busy.has(t.id)&&!call&&!blockedT(t))reply(t,'（你刚刚签收了'+me+'寄给你的快递：'+m.content+'。）')}else if(!viewing(t)){t.unread=(t.unread||0)+1}}}
 
 const SHOP={food:{T:'外卖',h:'送到哪',menu:'我的菜单',ph:'点什么，可以写备注',go:'下单'},
   goods:{T:'网购',h:'寄给谁',menu:'我的购物车',ph:'买什么',go:'付款'}};
@@ -2185,18 +2188,33 @@ function beats(c,from,to){const s=defSched(c),L=locDate(to,c?.loc||S.loc),mid=to
   for(let d=-3;d<=0;d++){const base=mid+d*864e5,day=Math.round(base/864e5);
     for(const[k,h,w]of H){let x=2166136261;for(const ch of c.id+k+day)x=Math.imul(x^ch.charCodeAt(0),16777619)>>>0;const at=base+(h+(x%1000)/1000*w)*3600e3;if(at>from&&at<=to)out.push({k,at})}}
   return out.sort((a,b)=>a.at-b.at)}
-let memDay='',postBusy=false;
+let memDay='',postBusy=false,frBusy=false;
+async function askBack(t,c){if(frBusy)return;frBusy=true;const r=rel(c),me=mask(t).name,sent=r.frSent,at=r.blockAt||=Date.now();r.frN=(r.frN||0)+1;r.frAt=Date.now();r.frJ=Math.random();save();
+  try{if(t.mode!=='offline')await meetSum(t);const ctx=buildCtx(t,{pro:1});
+    const out=await callAI(ctx.system,[...ctx.msgs,{role:'user',content:`（现在是${nowText()}。${sent?`${me}还没通过你的好友申请。想再发`:`${me}把你拉黑了，消息发不过去。想加回来`}，就单独写一行 [好友申请:理由]。发不发看你。）`}],{thoughts:true,tag:'auto',side:true});
+    if(!r.youBlocked||r.blockAt!==at||!S.threads.includes(t))return;
+    const ex=extractExtras(out.text,true,ctx.chars.some(langOf));applyMood(ctx,ex);if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}
+    if(ex.fr!=null){t.msgs.push({id:uid(),from:'sys',type:'sys',content:`${dn(c)} 申请加你为好友`,why:ex.fr,ai:`你给${me==='user'?'用户':me}发了好友申请${ex.fr?`：「${ex.fr}」`:''}`,t:Date.now()});r.frSent=1;t.t=Date.now();if(!viewing(t))t.unread=(t.unread||0)+1}
+    save();onThreadUpdate(t);if(cur()?.v==='threads')render(true);if(!isOpen())renderHome()}
+  catch(e){}finally{frBusy=false}}
+function unblockDo(t,c){const r=rel(c),sent=r.frSent;r.youBlocked=false;for(const k of['blockBy','blockAt','frN','frAt','frJ','frSent'])delete r[k];if(t)sysMsg(t,`你解除了对 ${dn(c)} 的拉黑`);save();
+  if(t&&sent&&(t.mode||'online')==='online'&&api()?.key&&!busy.has(t.id)&&!call)setTimeout(()=>{if(!rel(c).youBlocked&&S.threads.includes(t))reply(t,`（${mask(t).name}通过了你的好友申请。）`,null,1)},1200)}
 function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(d.getFullYear());if(d.getMonth()===11)ensureHolidays(d.getFullYear()+1)}
   shopTick(now);if(memDay!==dayKey()&&api()?.key){memDay=dayKey();S.chars.forEach(c=>{if(!visible(c))return;memRoll(c)})}
   for(const t of S.threads)for(const m of t.msgs)if(m.type==='order'&&m.state==='go'&&now>=m.eta){m.state='done';const c=charById(t.chars[0]);
     sysMsg(t,m.from==='me'?`外卖送到${dn(c)}那里了`:`${dn(c)}给你点的外卖到了`);t.t=now;save();onThreadUpdate(t);
-    if(m.from==='me'){if(!busy.has(t.id)&&!call)reply(t,'（你刚刚收到了'+mask(t).name+'给你点的外卖：'+m.content+'。）')}else{if(!viewing(t)){t.unread=(t.unread||0)+1}}}
-  for(const t of S.threads){if(t.pending&&now>=t.pending&&!busy.has(t.id)&&!call){const g=now-(t.msgs.filter(m=>m.from==='me').slice(-1)[0]?.t||now);const why=g>90e3?`（你刚才在忙，过了${gapText(g)}才看到消息。）`:'';t.pending=0;save();reply(t,why);return}}
+    if(m.from==='me'){if(!busy.has(t.id)&&!call&&!blockedT(t))reply(t,'（你刚刚收到了'+mask(t).name+'给你点的外卖：'+m.content+'。）')}else{if(!viewing(t)){t.unread=(t.unread||0)+1}}}
+  for(const t of S.threads){if(t.pending&&now>=t.pending&&!busy.has(t.id)&&!call&&!blockedT(t)){const g=now-(t.msgs.filter(m=>m.from==='me').slice(-1)[0]?.t||now);const why=g>90e3?`（你刚才在忙，过了${gapText(g)}才看到消息。）`:'';t.pending=0;save();reply(t,why);return}}
   if(api()?.key&&!document.hidden&&!postBusy){const d=ds(locNow()),c=S.chars.filter(visible).find(c=>{const t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);return c.postDay!==d&&now>(c.postWait||0)&&now-(t?.msgs?.[0]?.t||now)>12*3600e3});
     if(c){postBusy=true;charPost(c).then(()=>{if(onFeed())render(true)}).catch(()=>{c.postWait=Date.now()+3600e3}).finally(()=>postBusy=false)}}
   if(api()?.key&&!busy.size&&!call&&!document.hidden&&!peekBusy){const t=S.threads.find(t=>{const c=charById(t.chars[0]);return t.type==='dm'&&(t.mode||'online')==='online'&&visible(c)&&now-(c.peekAt||0)>864e5&&now-t.t<2*864e5&&t.msgs.some(m=>m.from==='me')});
     if(t&&Math.random()<1-Math.pow(1-1/90,mins)){autoPeek(t,charById(t.chars[0]),'sneak');return}}
-  if(busy.size||call||document.hidden||!api()?.key)return;
+  if(busy.size||call||document.hidden||!api()?.key||frBusy)return;
+  for(const t of S.threads){if(t.type!=='dm'||(t.mode||'online')!=='online')continue;const c=charById(t.chars[0]),r=c?.rel;if(!r?.youBlocked||r.youDeleted||statusOf(c)==='sleep')continue;
+    if(!r.frN){if(now-(r.blockAt||0)<90e3)continue}
+    else if(r.frN<3){if(now-r.frAt<(r.frN===1?15+15*(r.frJ||0):30+30*(r.frJ||0))*60e3)continue}
+    else{if(now-(r.blockAt||now)>3*864e5)continue;const b=beats(c,now-90*60e3,now).filter(x=>x.at>(c.beatDone||0)).pop();if(!b)continue;c.beatDone=b.at;save();if(now-r.frAt<3600e3)continue}
+    askBack(t,c);return}
   const dms=S.threads.filter(t=>t.type==='dm'&&!t.pending&&(t.mode||'online')==='online').sort(()=>Math.random()-.5);
   for(const c of S.chars.filter(visible).sort(()=>Math.random()-.5)){if(statusOf(c)==='sleep'||now-(c.helloAt||0)<6*3600e3)continue;const old=(c.said||[]).length>0;
     const d=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);if(d&&(d.msgs.some(m=>m.type!=='sys')||d.pending||(d.mode||'online')!=='online'))continue;
@@ -2752,9 +2770,9 @@ const A={
     else render(true)},
   tab(el){const v=cur();v.tab=el.dataset.t||null;v.err=0;render()},
   tideOpen(el){const t=dmFor(el.dataset.id);stack=[{v:'threads'}];go({v:'chat',id:t.id})},
-  block(){const t=thread(cur().id),c=charById(t.chars[0]);rel(c).youBlocked=true;sysMsg(t,`你拉黑了 ${dn(c)}`);save();closeSheet();render()},
-  unblock(){const t=thread(cur().id),c=charById(t.chars[0]);rel(c).youBlocked=false;delete rel(c).blockBy;sysMsg(t,`你解除了对 ${dn(c)} 的拉黑`);save();closeSheet();render()},
-  unblockC(el){const c=charById(el.dataset.id);rel(c).youBlocked=false;delete rel(c).blockBy;const t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);if(t)sysMsg(t,`你解除了对 ${dn(c)} 的拉黑`);save();render(true)},
+  block(){const t=thread(cur().id),c=charById(t.chars[0]),r=rel(c),sc=STOP.get(t.id);if(sc){sc.off=1;sc.ctl?.abort()}r.youBlocked=true;r.blockAt=Date.now();for(const k of['frN','frAt','frJ','frSent'])delete r[k];sysMsg(t,`你拉黑了 ${dn(c)}`);save();closeSheet();render()},
+  unblock(){const t=thread(cur().id);unblockDo(t,charById(t.chars[0]));closeSheet();render()},
+  unblockC(el){const c=charById(el.dataset.id);unblockDo(S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id),c);render(true)},
   reAdd(el){const c=charById(el.dataset.id);rel(c).youDeleted=false;if(!rel(c).youBlocked)delete rel(c).blockBy;const t=dmFor(c.id);sysMsg(t,`你重新添加了 ${dn(c)}`);save();render();toast('重新加上了')},
   newThread(){sheet(`<h3>新建</h3><button class="opt" data-a="newDm">单聊</button><button class="opt" data-a="newGroupChat">群聊</button>${CANCEL}`)},
   dataMore(){const v=stack[stack.length-1];v.more=!v.more;render(true)},
