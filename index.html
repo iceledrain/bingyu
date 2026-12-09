@@ -1633,7 +1633,7 @@ function takeNote(text){const own=[],mid=[],keep=[];
     const head=m[1].replace(/[\s*]+$/,'');if(head.trim())keep.push(head);
     if(rest.replace(/[\s*。.，,、；;！!]/g,''))L.splice(i+1,0,rest)}
   return{out:keep.join('\n'),nt:pick(own)||pick(mid)}}
-function extractExtras(out,chat=true,keep=false){
+function extractExtras(out,chat=true,keep=false,ask=false){
   const tks=[];let hs='';const hp=x=>{x=noTail(x);if(x)hs=x;return''};
   out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【]\s*心声\s*[:：]\s*([^\]】\[【\n]*)[\]】]|[(（]\s*心声\s*[:：]\s*((?:[^()（）\n]|[(（][^()（）\n]*[)）])*)[)）]|[\[【(（]\s*心声\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,(_,a,b,c,d,e,f)=>hp(a??b??c??d??e??f));
   const tk=(x,first)=>{x=String(x||'').replace(/<\/?[a-z]{1,10}>/gi,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');if(x)first?tks.unshift(x):tks.push(x);return''};
@@ -1641,7 +1641,7 @@ function extractExtras(out,chat=true,keep=false){
   let nt='';{const y=takeNote(out);out=y.out;nt=y.nt;for(let i=tks.length-1;i>=0&&!nt;i--){const z=takeNote(tks[i]);if(!z.out.trim())nt=z.nt}}
   out=out.replace(new RegExp(`^\\s*<(?:${THINK_TAG})>([\\s\\S]*)$`,'i'),(_,x)=>{const f=stripForeign(x,keep);if(f.plan){tk(f.plan);return f.out}const j=x.indexOf('\n');if(j<0||(chat&&[...x].length>200)){tk(x);return''}tk(x.slice(0,j));return x.slice(j+1)});
   out=out.replace(/<(inner|now|todo|待办|profile)>[\s\S]*?<\/\1>/gi,'').replace(/<inner>[\s\S]*?(?=<tide>|$)/i,'').replace(/<\/?reply>/gi,'');
-  let fr=null;out=out.replace(/[\[【]\s*好友申请\s*(?:[:：]\s*([^\]】\n]*))?[\]】]/g,(_,x)=>{fr=String(x||'').trim().replace(/^[「『“"]+|[」』”"]+$/g,'').trim();return''});
+  let fr=null;if(ask)out=out.replace(/[\[【]\s*好友申请\s*(?:[:：]\s*([^\]】\n]*))?[\]】]/g,(_,x)=>{fr=String(x||'').trim().replace(/^[「『“"]+|[」』”"]+$/g,'').trim();return''});
   out=stripForeign(out,keep).out;if(chat)out=stripPlan(out);
   const mood=[],acts=[],cards=[];let stat='',rx='';
   out=out.replace(/[\[【]\s*状态\s*[:：]\s*([^\]】\n]*)[\]】]/g,(_,x)=>{x=noTail(x.trim()).slice(0,20);if(x)stat=x;return''}).replace(/[\[【]\s*贴表情\s*[:：]\s*([^\]】\n]*)[\]】]/g,(_,x)=>{const e=x.match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/u);if(e)rx=e[0];return''});
@@ -1708,7 +1708,7 @@ function grpAct(t,p){const c=charById(p.from);if(!c)return;
   const k=p.who.toLowerCase(),x=S.chars.find(y=>visible(y)&&!t.chars.includes(y.id)&&[y.name,y.remark,dn(y)].some(n=>n&&n.toLowerCase()===k));if(!x)return;
   t.chars.push(x.id);t.left=(t.left||[]).filter(i=>i!==x.id);sysMsg(t,`${dn(c)} 邀请 ${dn(x)} 加入了群聊`)}
 const leftGroups=c=>S.threads.filter(g=>g.type==='group'&&(g.left||[]).includes(c.id)&&!g.chars.includes(c.id));
-const sysMsg=(t,content)=>t.msgs.push({id:uid(),from:'sys',type:'sys',content,t:Date.now()});
+const sysMsg=(t,content)=>t.msgs.push({id:uid(),from:'sys',type:'sys',content,t:Date.now()}),bkMsg=(t,content)=>{sysMsg(t,content);t.msgs[t.msgs.length-1].bk=1};
 const isMark=m=>m&&m.type==='sys'&&(m.mk||/· 线[上下]$/.test(m.content||''));
 function talkMode(t,m){if((t.mode||'online')===m)return;t.mode=m;const L=t.msgs[t.msgs.length-1];
   if(isMark(L))t.msgs.pop();else t.msgs.push({id:uid(),from:'sys',type:'sys',mk:1,content:m==='offline'?'见面':'回到线上',t:Date.now()});save();if(m==='online')meetSum(t)}
@@ -1831,17 +1831,17 @@ const awSeg=(x,n)=>{const out=[],put=()=>{if(b.join('').trim())out.push([cur,b.j
   put();return out};
 const STOP=new Map();
 async function reply(t,extra,stamps,free){
-  if(busy.has(t.id))return;busy.add(t.id);const sc={off:0};STOP.set(t.id,sc);onThreadUpdate(t);
+  if(busy.has(t.id)||blockedT(t))return;busy.add(t.id);const sc={off:0};STOP.set(t.id,sc);onThreadUpdate(t);
   try{
     await Promise.all([...STKP.values(),ensureWx(S.loc),...t.chars.map(id=>ensureWx(charById(id)?.loc))].map(p=>p.catch(()=>{})));
     if(stamps&&[...t.msgs].reverse().find(m=>m.type!=='sys')?.from==='me')return;
     if(t.mode!=='offline')await meetSum(t);
     await linkLoad(t);if(sc.off)return;const ctx=buildCtx(t,{ev:1,pro:!!extra}),at=t.msgs.length,tg=extra?{tag:'auto'}:{};if(extra)ctx.msgs.push({role:'user',content:extra});
     const offMax=ctx.mode==='offline'?{max:Math.max((num(api()?.maxTokens)||2048)-4096,Math.round((num((t.offline||S.offline).words)||1000)*3)+2000)}:{};
-    let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off)return;
+    let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off||blockedT(t))return;
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
-    if(sc.off)return;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off)return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
+    if(sc.off||blockedT(t))return;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
     applyMood(ctx,ex);applyActs(ctx,ex);if(!ctx.group&&ctx.chars[0]){applyMoney(t,ex,ctx.chars[0]);applyCards(t,ex,ctx.chars[0])}
     if(!ctx.group&&ctx.mode==='online'&&ctx.chars[0]){const c=ctx.chars[0];if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}if(ex.rx){const m=[...t.msgs].reverse().find(x=>x.from==='me'&&!isMark(x));if(m&&rxOk(m))m.rx=ex.rx}}save();
     const callAct=ex.acts.find(a=>a==='语音通话'||a==='视频通话');
@@ -1851,7 +1851,7 @@ async function reply(t,extra,stamps,free){
     if(r.searched?.length&&parts.length){const sm={id:uid(),from:'sys',type:'sys',content:'上网查了：'+r.searched[0],ai:'你上网查了：'+r.searched[0],t:stamps?Math.min(Date.now(),stamps[0]):Date.now()};if(stamps){t.msgs.splice(at,0,sm);so=1}else t.msgs.push(sm);save();onThreadUpdate(t)}
     for(let i=0;i<parts.length;i++){
       if(parts[i].type==='gact'){grpAct(t,parts[i]);save();onThreadUpdate(t);continue}
-      if(i)await sleep(ctx.mode==='offline'||stamps?0:Math.min(1400,350+String(parts[i].content||'').length*25));if(sc.off)break;
+      if(i)await sleep(ctx.mode==='offline'||stamps?0:Math.min(1400,350+String(parts[i].content||'').length*25));if(sc.off||blockedT(t))break;
       const si=stamps?Math.min(stamps.length-1,marked?sAt[i]||0:Math.floor(i*stamps.length/parts.length)):0,nth=marked?sAt.slice(0,i).filter(s=>s===sAt[i]).length:i;
       const pm={id:uid(),...parts[i],...(stamps?{aw:1}:{}),...(!posted.length&&ex.think&&!ctx.group?{th:ex.think}:{}),t:stamps?Math.min(Date.now(),stamps[si]+nth*20e3):Date.now()};if(stamps)t.msgs.splice(at+so+posted.length,0,pm);else t.msgs.push(pm);posted.push(pm);t.t=Date.now();
       if(!viewing(t)){t.unread=(t.unread||0)+1;}
@@ -1947,7 +1947,7 @@ async function buzzMine(p){const me=mask(),pool=S.chars.filter(visible).sort(()=
   pool.forEach((c,i)=>{if(i===0||Math.random()<.7)setTimeout(()=>{if(S.feed.includes(p)&&!p.likes.includes(c.id)){p.likes.push(c.id);save();ref()}},(3+Math.random()*30)*1000)});
   if(!api()?.key)return;
   const who=pool.slice(0,Math.min(pool.length,1+Math.floor(Math.random()*3)));
-  for(const c of who){await sleep(2000+Math.random()*6000);if(!S.feed.includes(p))return;await charReply(p,c);ref()}
+  for(const c of who){await sleep(2000+Math.random()*6000);if(!S.feed.includes(p))return;if(!visible(c))continue;await charReply(p,c);ref()}
   const cs=p.replies.filter(r=>r.author!=='me');
   if(cs.length>=2&&Math.random()<.6){const r=cs[cs.length-1],a=charById(r.author),b=charById(cs[0].author);if(a&&b&&a.id!==b.id&&visible(b)){await sleep(3000+Math.random()*5000);await charReply(p,b,r.text,r.id,a.name);ref()}}
   const c=who[0],t=c&&S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);
@@ -2140,7 +2140,7 @@ function applyPeekActs(c,acts){const me=mask(c),done=[];
     if(a.k==='替发'&&a.text){if(!visible(x))continue;t2.msgs.push({id:uid(),from:'me',type:'text',content:a.text.slice(0,200),by:c.id,t:Date.now()});t2.t=Date.now();
       if(!t2.pending&&!busy.has(t2.id))t2.pending=Date.now()+(60+Math.random()*240)*1000;
       logEvent(c.id,`${c.name}用${me.name}的手机给${x.name}发了：${a.text}`);done.push(`替你给 ${dn(x)} 发了「${a.text.slice(0,30)}」`)}
-    else if(a.k==='拉黑'&&!r.youBlocked){r.youBlocked=true;r.blockBy=c.id;r.blockAt=Date.now();for(const k of['frN','frAt','frJ','frSent'])delete r[k];sysMsg(t2,`${dn(c)} 用你的手机拉黑了 ${dn(x)}`);logEvent(c.id,`${c.name}用${me.name}的手机把${x.name}拉黑了`);done.push(`拉黑了 ${dn(x)}`)}
+    else if(a.k==='拉黑'&&!r.youBlocked){{const sc=STOP.get(t2.id);if(sc){sc.off=1;sc.ctl?.abort()}}r.youBlocked=true;r.blockBy=c.id;r.blockAt=Date.now();for(const k of['frN','frAt','frJ','frSent'])delete r[k];t2.pending=0;bkMsg(t2,`${dn(c)} 用你的手机拉黑了 ${dn(x)}`);logEvent(c.id,`${c.name}用${me.name}的手机把${x.name}拉黑了`);done.push(`拉黑了 ${dn(x)}`)}
     else if(a.k==='删除'&&!r.youDeleted){r.youDeleted=true;r.blockBy=c.id;sysMsg(t2,`${dn(c)} 用你的手机删除了 ${dn(x)}`);logEvent(c.id,`${c.name}用${me.name}的手机把${x.name}删了`);done.push(`删除了 ${dn(x)}`)}}
   if(done.length){sysMsg(dmFor(c.id),`${dn(c)} 动了你的手机：${done.join('；')}`);toast(`${dn(c)} 动了你的手机：${done.join('；')}`,6000)}
   return done}
@@ -2189,15 +2189,16 @@ function beats(c,from,to){const s=defSched(c),L=locDate(to,c?.loc||S.loc),mid=to
     for(const[k,h,w]of H){let x=2166136261;for(const ch of c.id+k+day)x=Math.imul(x^ch.charCodeAt(0),16777619)>>>0;const at=base+(h+(x%1000)/1000*w)*3600e3;if(at>from&&at<=to)out.push({k,at})}}
   return out.sort((a,b)=>a.at-b.at)}
 let memDay='',postBusy=false,frBusy=false;
-async function askBack(t,c){if(frBusy)return;frBusy=true;const r=rel(c),me=mask(t).name,sent=r.frSent,at=r.blockAt||=Date.now();r.frN=(r.frN||0)+1;r.frAt=Date.now();r.frJ=Math.random();save();
+async function askBack(t,c){if(frBusy)return;frBusy=true;const dm=()=>S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);t=t||dm()||{id:uid(),type:'dm',chars:[c.id],title:'',mode:'online',msgs:[],unread:0,t:Date.now()};
+  const r=rel(c),me=mask(t).name,sent=r.frSent,at=r.blockAt||=Date.now();r.frN=(r.frN||0)+1;r.frAt=Date.now();r.frJ=Math.random();save();
   try{if(t.mode!=='offline')await meetSum(t);const ctx=buildCtx(t,{pro:1});
     const out=await callAI(ctx.system,[...ctx.msgs,{role:'user',content:`（现在是${nowText()}。${sent?`${me}还没通过你的好友申请。想再发`:`${me}把你拉黑了，消息发不过去。想加回来`}，就单独写一行 [好友申请:理由]。发不发看你。）`}],{thoughts:true,tag:'auto',side:true});
-    if(!r.youBlocked||r.blockAt!==at||!S.threads.includes(t))return;
-    const ex=extractExtras(out.text,true,ctx.chars.some(langOf));applyMood(ctx,ex);if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}
-    if(ex.fr!=null){t.msgs.push({id:uid(),from:'sys',type:'sys',content:`${dn(c)} 申请加你为好友`,why:ex.fr,ai:`你给${me==='user'?'用户':me}发了好友申请${ex.fr?`：「${ex.fr}」`:''}`,t:Date.now()});r.frSent=1;t.t=Date.now();if(!viewing(t))t.unread=(t.unread||0)+1}
-    save();onThreadUpdate(t);if(cur()?.v==='threads')render(true);if(!isOpen())renderHome()}
+    if(!r.youBlocked||r.blockAt!==at||!S.chars.includes(c)||(dm()?.mode||'online')!=='online')return;
+    const ex=extractExtras(out.text,true,ctx.chars.some(langOf),true);applyMood(ctx,ex);if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}
+    if(ex.fr!=null){t=dmFor(c.id);t.msgs.push({id:uid(),from:'sys',type:'sys',bk:1,content:`${dn(c)} 申请加你为好友`,why:ex.fr,ai:`你给${me==='user'?'用户':me}发了好友申请${ex.fr?`：「${ex.fr}」`:''}`,t:Date.now()});r.frSent=1;t.t=Date.now();if(!viewing(t))t.unread=(t.unread||0)+1;onThreadUpdate(t)}
+    save();if(cur()?.v==='threads')render(true);if(!isOpen())renderHome()}
   catch(e){}finally{frBusy=false}}
-function unblockDo(t,c){const r=rel(c),sent=r.frSent;r.youBlocked=false;for(const k of['blockBy','blockAt','frN','frAt','frJ','frSent'])delete r[k];if(t)sysMsg(t,`你解除了对 ${dn(c)} 的拉黑`);save();
+function unblockDo(t,c){const r=rel(c),sent=r.frSent;r.youBlocked=false;for(const k of['blockBy','blockAt','frN','frAt','frJ','frSent'])delete r[k];if(t)bkMsg(t,`你解除了对 ${dn(c)} 的拉黑`);if(t&&sent)t.pending=0;save();
   if(t&&sent&&(t.mode||'online')==='online'&&api()?.key&&!busy.has(t.id)&&!call)setTimeout(()=>{if(!rel(c).youBlocked&&S.threads.includes(t))reply(t,`（${mask(t).name}通过了你的好友申请。）`,null,1)},1200)}
 function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(d.getFullYear());if(d.getMonth()===11)ensureHolidays(d.getFullYear()+1)}
   shopTick(now);if(memDay!==dayKey()&&api()?.key){memDay=dayKey();S.chars.forEach(c=>{if(!visible(c))return;memRoll(c)})}
@@ -2210,10 +2211,10 @@ function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(
   if(api()?.key&&!busy.size&&!call&&!document.hidden&&!peekBusy){const t=S.threads.find(t=>{const c=charById(t.chars[0]);return t.type==='dm'&&(t.mode||'online')==='online'&&visible(c)&&now-(c.peekAt||0)>864e5&&now-t.t<2*864e5&&t.msgs.some(m=>m.from==='me')});
     if(t&&Math.random()<1-Math.pow(1-1/90,mins)){autoPeek(t,charById(t.chars[0]),'sneak');return}}
   if(busy.size||call||document.hidden||!api()?.key||frBusy)return;
-  for(const t of S.threads){if(t.type!=='dm'||(t.mode||'online')!=='online')continue;const c=charById(t.chars[0]),r=c?.rel;if(!r?.youBlocked||r.youDeleted||statusOf(c)==='sleep')continue;
+  for(const c of S.chars){const r=c.rel;if(!r?.youBlocked||r.youDeleted||statusOf(c)==='sleep')continue;const t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);if(t&&(t.mode||'online')!=='online')continue;
     if(!r.frN){if(now-(r.blockAt||0)<90e3)continue}
     else if(r.frN<3){if(now-r.frAt<(r.frN===1?15+15*(r.frJ||0):30+30*(r.frJ||0))*60e3)continue}
-    else{if(now-(r.blockAt||now)>3*864e5)continue;const b=beats(c,now-90*60e3,now).filter(x=>x.at>(c.beatDone||0)).pop();if(!b)continue;c.beatDone=b.at;save();if(now-r.frAt<3600e3)continue}
+    else{if(r.frN>=12)continue;const b=beats(c,now-90*60e3,now).filter(x=>x.at>(c.beatDone||0)).pop();if(!b)continue;c.beatDone=b.at;save();if(now-r.frAt<3600e3)continue}
     askBack(t,c);return}
   const dms=S.threads.filter(t=>t.type==='dm'&&!t.pending&&(t.mode||'online')==='online').sort(()=>Math.random()-.5);
   for(const c of S.chars.filter(visible).sort(()=>Math.random()-.5)){if(statusOf(c)==='sleep'||now-(c.helloAt||0)<6*3600e3)continue;const old=(c.said||[]).length>0;
@@ -2268,7 +2269,7 @@ const peekOf=m=>{if(m.type!=='sys')return null;if(m.pk)return m.pk;if(!/手机�
 const pkList=pk=>`<div class="stamp pkl">${esc(pk.map(([a,x])=>a+(x?'：'+x:'')).join('\n'))}</div>`;
 const peekAI=(c,how,r)=>{const n=mask(c).name,u=n==='user'?'用户':n;return`${how==='open'?`${u}把自己的手机递给你，你翻了${u}的手机`:`你偷偷翻了${u}的手机`}（是${u}的手机，不是你的；${u}没看过你的手机）。你在${u}手机里看到的：${r.steps.map(s=>s.app+'：'+s.saw+(s.think?'（当时想：'+s.think+'）':'')).join('；')}`};
 async function autoPeek(t,c,how){if(peekBusy||!c||!visible(c))return;peekBusy=true;c.peekAt=Date.now();
-  try{const r=await genPeek(c,how);sysMsg(t,how==='open'?`${dn(c)} 看了你的手机`:`${dn(c)} 偷偷翻了你的手机`);{const pm=t.msgs[t.msgs.length-1];pm.ai=peekAI(c,how,r);pm.pk=r.steps.map(s=>[s.app,s.saw])}applyPeekActs(c,r.acts);
+  try{const r=await genPeek(c,how);if(!visible(c))return;sysMsg(t,how==='open'?`${dn(c)} 看了你的手机`:`${dn(c)} 偷偷翻了你的手机`);{const pm=t.msgs[t.msgs.length-1];pm.ai=peekAI(c,how,r);pm.pk=r.steps.map(s=>[s.app,s.saw])}applyPeekActs(c,r.acts);
     let n=0;for(const l of r.say.split(/[/／]/).map(s=>s.trim()).filter(Boolean).slice(0,BUBBLE_MAX))for(const p of splitStickers(l)){t.msgs.push({id:uid(),from:c.id,...p,t:Date.now()});n++}
     t.t=Date.now();if(n&&!viewing(t))t.unread=(t.unread||0)+n;save();onThreadUpdate(t);if(cur()?.v==='chat'&&cur().id===t.id)render(true);if(!isOpen())renderHome()}
   catch(e){}finally{peekBusy=false}}
@@ -2770,7 +2771,7 @@ const A={
     else render(true)},
   tab(el){const v=cur();v.tab=el.dataset.t||null;v.err=0;render()},
   tideOpen(el){const t=dmFor(el.dataset.id);stack=[{v:'threads'}];go({v:'chat',id:t.id})},
-  block(){const t=thread(cur().id),c=charById(t.chars[0]),r=rel(c),sc=STOP.get(t.id);if(sc){sc.off=1;sc.ctl?.abort()}r.youBlocked=true;r.blockAt=Date.now();for(const k of['frN','frAt','frJ','frSent'])delete r[k];sysMsg(t,`你拉黑了 ${dn(c)}`);save();closeSheet();render()},
+  block(){const t=thread(cur().id),c=charById(t.chars[0]),r=rel(c),sc=STOP.get(t.id);if(sc){sc.off=1;sc.ctl?.abort()}r.youBlocked=true;r.blockAt=Date.now();for(const k of['frN','frAt','frJ','frSent'])delete r[k];t.pending=0;bkMsg(t,`你拉黑了 ${dn(c)}`);save();closeSheet();render()},
   unblock(){const t=thread(cur().id);unblockDo(t,charById(t.chars[0]));closeSheet();render()},
   unblockC(el){const c=charById(el.dataset.id);unblockDo(S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id),c);render(true)},
   reAdd(el){const c=charById(el.dataset.id);rel(c).youDeleted=false;if(!rel(c).youBlocked)delete rel(c).blockBy;const t=dmFor(c.id);sysMsg(t,`你重新添加了 ${dn(c)}`);save();render();toast('重新加上了')},
@@ -2786,7 +2787,7 @@ const A={
   openThread(el){go({v:'chat',id:el.dataset.id})},
   send(){sendMsg(thread(cur().id),$('#msgIn'))},
   msg(el){const t=thread(cur().id),i=+el.dataset.i,m=t.msgs[i];if(!m)return;
-    const lastTheirs=m.from!=='me'&&!isMark(m)&&t.msgs.slice(i+1).every(x=>x.from!=='me'&&!isMark(x));
+    const lastTheirs=m.from!=='me'&&!isMark(m)&&!blockedT(t)&&t.msgs.slice(i+1).every(x=>x.from!=='me'&&!isMark(x));
     const plain=m.type!=='sticker'&&m.type!=='sys'&&!m.recalled;
     if(S.look.cs==='new'&&cur().sel){const L=cur().sel,k=L.indexOf(i);if(k<0)L.push(i);else L.splice(k,1);render(true);return}
     if(S.look.cs==='new'&&plain&&m.img&&(m.type==='pic'||m.type==='img')&&el.classList?.contains('pmsg')){pvOpen(i);return}
@@ -2832,7 +2833,7 @@ const A={
   mSave(el){const m=thread(cur().id).msgs[+el.dataset.i];m.content=$('#editTa').value;save();closeSheet();refreshChat()},
   mDel(el){const t=thread(cur().id);unsay(t,t.msgs.splice(+el.dataset.i,1));save();closeSheet();refreshChat()},
   mDelAfter(el){confirmTap(el,()=>{const t=thread(cur().id);unsay(t,t.msgs.splice(+el.dataset.i));if((t.sumUpTo||0)>t.msgs.length)t.sumUpTo=t.msgs.length;save();closeSheet();refreshChat()})},
-  mRegen(){const t=thread(cur().id);closeSheet();if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}while(t.msgs.length){const L=t.msgs[t.msgs.length-1];if(L.from==='me'||isMark(L))break;t.msgs.pop()}save();reply(t)},
+  mRegen(){const t=thread(cur().id);closeSheet();if(blockedT(t))return;if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}while(t.msgs.length){const L=t.msgs[t.msgs.length-1];if(L.from==='me'||isMark(L)||L.bk)break;t.msgs.pop()}save();reply(t)},
   chatMenu(){const t=thread(cur().id);
     const o=(a,l,x='')=>`<button class="opt l${x}" data-a="${a}"><span>${l}</span><i>›</i></button>`,dm=t.type==='dm',c=charById(t.chars[0]);
     sheet(`<h3>${esc(threadTitle(t))}</h3>
@@ -3052,7 +3053,7 @@ const A={
   calDay(el){const v=cur(),d=el.dataset.d;v.d=d;v.m=d.slice(0,7);render(true)},
   calNav(el){const v=cur(),d=dOf(v.m+'-01');d.setMonth(d.getMonth()+ +el.dataset.n);v.m=ds(d).slice(0,7);render(true)},
   calNow(){const v=cur();v.d=ds(locNow());v.m=v.d.slice(0,7);render(true)},
-  perOn(){const d=cur().d,I=perInfo(),nx=I.P.find(p=>p.s>d);if(nx&&dGap(d,nx.s)<=13)nx.s=d;else S.cal.per.push(!nx&&dGap(d,ds(locNow()))<I.len?{s:d,e:d,o:1}:{s:d,e:nx&&dGap(d,nx.s)<=I.len?dAdd(nx.s,-1):dAdd(d,I.len-1)});save();render(true)},
+  perOn(){const d=cur().d,t=ds(locNow()),I=perInfo(),nx=I.P.find(p=>p.s>d),g=nx?dGap(d,nx.s):99;if(g<I.len&&dGap(d,nx.e)<=13){if(nx.o&&dGap(d,t)>=I.len){nx.e=t;delete nx.o}nx.s=d}else S.cal.per.push(!nx&&dGap(d,t)<I.len?{s:d,e:d,o:1}:{s:d,e:dAdd(d,Math.min(I.len,g)-1)});save();render(true)},
   perEnd(){const d=cur().d,p=perInfo().P.filter(p=>p.s<=d).pop();if(p){p.e=d;delete p.o;save();render(true)}},
   perDel(el){confirmTap(el,()=>{const d=cur().d,p=perInfo().P.find(p=>p.s<=d&&d<=p.e);if(!p)return;if(p.s===d)S.cal.per=S.cal.per.filter(x=>x!==p);else{p.e=dAdd(d,-1);delete p.o}save();render(true)})},
   perSet(){const C=S.cal;sheet(`<h3>周期</h3><label class="f">多少天来一次<input type="number" id="pcIn" inputmode="numeric" min="15" max="60" value="${C.cyc||''}"></label><label class="f">一次几天<input type="number" id="plIn" inputmode="numeric" min="1" max="14" value="${C.len||''}"></label><button class="btn" data-a="perSetGo">好</button>${CANCEL}`)},
