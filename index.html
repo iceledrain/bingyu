@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.06.14';</script>
+<script>window.BYJ_VER='2026.12.09.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1077,7 +1077,7 @@ const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dOf=s=>{const p=String(s).split('-');return new Date(+p[0],p[1]-1,+p[2]||1)},dAdd=(s,n)=>{const d=dOf(s);d.setDate(d.getDate()+n);return ds(d)},dGap=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5),mdText=s=>{const d=dOf(s);return`${d.getMonth()+1}月${d.getDate()}日`};
 function perInfo(){const C=S.cal,P=[...C.per].sort((a,b)=>a.s<b.s?-1:1),avg=(L,d)=>L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):d;
   const cyc=+C.cyc||avg(P.slice(1).map((p,i)=>dGap(P[i].s,p.s)).filter(g=>g>=15&&g<=60).slice(-6),28),len=+C.len||avg(P.filter(p=>!p.o).slice(-6).map(p=>dGap(p.s,p.e)+1),5),next=[];
-  {const t=ds(locNow());P.forEach(p=>{if(!p.o)return;const g=dGap(p.s,t);if(g>13){p.e=dAdd(p.s,len-1);delete p.o}else p.e=g>0?t:p.s})}
+  {const t=ds(locNow());P.forEach(p=>{if(!p.o)return;const g=dGap(p.s,t);if(g>=len){p.e=dAdd(p.s,len-1);delete p.o}else p.e=g>0?t:p.s})}
   if(P.length)for(let i=1;i<=6;i++)next.push(dAdd(P[P.length-1].s,cyc*i));
   return{P,cyc,len,next}}
 function perMap(I=perInfo()){const M={},put=(d,k)=>{(M[d]||={})[k]=1};
@@ -3034,9 +3034,9 @@ const A={
   calDay(el){const v=cur(),d=el.dataset.d;v.d=d;v.m=d.slice(0,7);render(true)},
   calNav(el){const v=cur(),d=dOf(v.m+'-01');d.setMonth(d.getMonth()+ +el.dataset.n);v.m=ds(d).slice(0,7);render(true)},
   calNow(){const v=cur();v.d=ds(locNow());v.m=v.d.slice(0,7);render(true)},
-  perOn(){const d=cur().d,I=perInfo(),nx=I.P.find(p=>p.s>d);if(nx&&dGap(d,nx.s)<=13)nx.s=d;else S.cal.per.push(!nx&&dGap(d,ds(locNow()))<=13?{s:d,e:d,o:1}:{s:d,e:nx&&dGap(d,nx.s)<=I.len?dAdd(nx.s,-1):dAdd(d,I.len-1)});save();render(true)},
+  perOn(){const d=cur().d,I=perInfo(),nx=I.P.find(p=>p.s>d);if(nx&&dGap(d,nx.s)<=13)nx.s=d;else S.cal.per.push(!nx&&dGap(d,ds(locNow()))<I.len?{s:d,e:d,o:1}:{s:d,e:nx&&dGap(d,nx.s)<=I.len?dAdd(nx.s,-1):dAdd(d,I.len-1)});save();render(true)},
   perEnd(){const d=cur().d,p=perInfo().P.filter(p=>p.s<=d).pop();if(p){p.e=d;delete p.o;save();render(true)}},
-  perDel(el){confirmTap(el,()=>{const d=cur().d;S.cal.per=S.cal.per.filter(p=>!(p.s<=d&&d<=p.e));save();render(true)})},
+  perDel(el){confirmTap(el,()=>{const d=cur().d,p=perInfo().P.find(p=>p.s<=d&&d<=p.e);if(!p)return;if(p.s===d)S.cal.per=S.cal.per.filter(x=>x!==p);else{p.e=dAdd(d,-1);delete p.o}save();render(true)})},
   perSet(){const C=S.cal;sheet(`<h3>周期</h3><label class="f">多少天来一次<input type="number" id="pcIn" inputmode="numeric" min="15" max="60" value="${C.cyc||''}"></label><label class="f">一次几天<input type="number" id="plIn" inputmode="numeric" min="1" max="14" value="${C.len||''}"></label><button class="btn" data-a="perSetGo">好</button>${CANCEL}`)},
   perSetGo(){const C=S.cal,c=Math.round(+$('#pcIn').value),l=Math.round(+$('#plIn').value);if(c>=15&&c<=60)C.cyc=c;else delete C.cyc;if(l>=1&&l<=14)C.len=l;else delete C.len;save();closeSheet();render(true)},
   presetMenu(){sheet(`<h3>预设</h3><button class="opt" data-a="newPreset">新建</button><button class="opt" data-a="defPreset">默认预设</button><button class="opt" data-a="importPresetSheet">导入</button>${CANCEL}`)},
