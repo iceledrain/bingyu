@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.11.1';</script>
+<script>window.BYJ_VER='2026.12.11.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -376,10 +376,10 @@ html.eco .bar,html.eco .call .ln{-webkit-backdrop-filter:none;backdrop-filter:no
 .goods button small{font-size:11.5px;color:var(--muted)}
 .goods button.on{border-color:var(--accent);background:var(--accent-soft)}
 .player{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:16px 16px 10px;flex:none}
-.player::before{content:'';position:absolute;inset:-40px;background:var(--cv,none) center/cover;filter:blur(40px) saturate(1.6);opacity:.4;pointer-events:none}
+.player::before{content:'';position:absolute;inset:-40px;background:var(--cv,none) center/cover;filter:blur(40px) grayscale(1);opacity:.4;pointer-events:none}
 .player>*{position:relative}
 .mtop{display:flex;align-items:center;gap:14px}
-.mcov{width:92px;height:92px;flex:none;border-radius:14px;border:0;padding:0;background:var(--accent-soft) center/cover;color:var(--deep);font-size:26px;box-shadow:0 8px 20px rgba(0,0,0,.16);cursor:pointer}
+.mcov{width:92px;height:92px;flex:none;border-radius:14px;border:0;padding:0;background:var(--accent-soft) center/cover;color:var(--deep);font-size:26px;box-shadow:0 8px 20px rgba(0,0,0,.16);cursor:pointer;filter:grayscale(1)}
 .mi{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .mi b{font-weight:600;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mi small{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -397,7 +397,7 @@ html.eco .bar,html.eco .call .ln{-webkit-backdrop-filter:none;backdrop-filter:no
 .ctrl .pp{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
 .ctrl .pp svg{width:26px;height:26px}
 .ctrl .mini svg{width:20px;height:20px;opacity:.8}
-.scov{width:46px;height:46px;flex:none;border-radius:12px;border:0;padding:0;background:var(--accent-soft) center/cover;color:var(--deep);font-size:18px}
+.scov{width:46px;height:46px;flex:none;border-radius:12px;border:0;padding:0;background:var(--accent-soft) center/cover;color:var(--deep);font-size:18px;filter:grayscale(1)}
 .song{gap:10px}
 .song .meta{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;flex:1;min-width:0}
 .song.on b{color:var(--deep)}
@@ -620,7 +620,7 @@ html:root .sheet-in>.opt{background:none!important;box-shadow:none!important;bor
 .lyr .lyn{margin-top:30px}
 .mfav{background:none;border:0;padding:6px;color:var(--muted);display:grid;place-items:center;flex:none;cursor:pointer}
 .mfav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
-.mfav.on{color:#f4b3c7}.mfav.on svg{fill:currentColor}
+.mfav.on{color:var(--ink)}.mfav.on svg{fill:currentColor}
 .mbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:20px;background:var(--panel);border:1px solid var(--line);flex:none}
 .mbar .scov{display:grid;place-items:center;width:42px;height:42px}
 .mbar .sq{width:38px;height:38px;flex:none;border-radius:50%;background:var(--accent-soft);border:0;display:grid;place-items:center;color:var(--deep);padding:0}.mbar .sq svg{width:18px;height:18px;display:block}
@@ -2453,8 +2453,7 @@ cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=p
   return{title:'日历',cls:'cal',right:v.d===td&&v.m===td.slice(0,7)?'':'<button class="tb" data-a="calNow">今天</button>',body:`<div class="panel">
     <div class="cal-h"><button data-a="calNav" data-n="-1" aria-label="上个月">‹</button><b>${m0.getFullYear()}年${m0.getMonth()+1}月</b><button data-a="calNav" data-n="1" aria-label="下个月">›</button></div>
     <div class="cal-g">${[...WK].map(w=>`<span>${w}</span>`).join('')}${cells}</div>
-    <div class="cal-l"><span class="per">经期</span><span class="pre">预测</span><span class="fer">易孕</span><span class="ov">排卵</span></div>
-    <div class="cal-s"><span>${perText(I,M,td)||'点一天，记「来了」'}</span><button data-a="perSet">周期 ${I.cyc} · 经期 ${I.len} 天</button></div></div>
+    <div class="cal-s"><span>${perText(I,M,td)}</span><button data-a="perSet">周期 ${I.cyc} · 经期 ${I.len} 天</button></div></div>
   <div class="panel"><h2>${sd.getMonth()+1}月${sd.getDate()}日 周${WK[sd.getDay()]}${tag?`<span class="pill">${tag}</span>`:''}</h2>
     ${pb?`<div class="cal-b">${pb}</div>`:''}</div>`}},
 books(v){const tab=v.tab==='local'?'local':'global',own=b=>S.chars.find(c=>(c.books||[]).includes(b.id)),L=S.books.filter(b=>(b.scope==='global')===(tab==='global'));
