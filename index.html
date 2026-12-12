@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.12.2';</script>
+<script>window.BYJ_VER='2026.12.12.3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1164,7 +1164,7 @@ setAppH();
  addEventListener('resize',refit);addEventListener('orientationchange',refit);addEventListener('load',refit);addEventListener('pageshow',refit);
  addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});[60,300,1000].forEach(d=>setTimeout(refit,d));
  try{visualViewport.addEventListener('resize',refit);visualViewport.addEventListener('scroll',refit)}catch(e){}}
-const BILL_C={out:['食品烟酒','衣着','居住','生活用品及服务','交通通信','教育文化娱乐','医疗保健','其他用品及服务'],in:['工资','奖金','其他']},billCs=k=>S.billC?.[k]||BILL_C[k];let billPend=null;;
+const BILL_C={out:['食品烟酒','衣着','居住','生活用品及服务','交通通信','教育文化娱乐','医疗保健','护肤','订阅','其他用品及服务'],in:['工资性收入','经营净收入','财产净收入','转移净收入']},billCs=k=>S.billC?.[k]||BILL_C[k];let billPend=null;;
 const yuan=n=>'¥'+(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
 function billForm(){return{id:$('#bId').value,k:$('#bSeg .on').dataset.k,amt:Math.round(+$('#bAmt').value*100)/100,c:$('#bCats .on')?.textContent||'',n:$('#bNote').value.trim(),d:$('#bDay').value||ds(locNow())}}
 function billSheet(b){const k=b.k==='in'?'in':'out',C0=billCs(k),L=C0.includes(b.c)||!b.c?C0:[...C0,b.c],c=b.c||L[0];
