@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.14.1';</script>
+<script>window.BYJ_VER='2026.12.14.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -589,7 +589,7 @@ html:root .content.flat .fl .player{padding:16px 0}html:root .content.flat .fl .
 html:root .content.flat .pill{background:none;border:0;border-radius:0;padding:0;font-size:12px;color:var(--muted)}
 html:root :is(.content.flat,.sheet-in) .seg{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:0}html:root :is(.content.flat,.sheet-in) .seg button{border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:400}html:root :is(.content.flat,.sheet-in) .seg button.on{background:none;box-shadow:none;color:var(--ink);border-bottom-color:var(--ink)}
 html:root .content.flat .goods{gap:0 14px}html:root .content.flat .goods button{border-bottom:1px solid var(--line);padding:10px 0}
-html :is(.content.flat,.sheet-in) :is(input[type=text],input[type=password],input[type=number],input[type=url],input[type=date],textarea,select){background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;box-shadow:none;outline:0}html :is(.content.flat,.sheet-in) :is(input,textarea,select):focus{border-bottom-color:var(--deep)}.content.flat .f{gap:2px}
+html :is(.content.flat,.sheet-in) :is(input[type=text],input[type=password],input[type=number],input[type=url],input[type=date],input[type=time],textarea,select){background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;box-shadow:none;outline:0}html :is(.content.flat,.sheet-in) :is(input,textarea,select):focus{border-bottom-color:var(--deep)}.content.flat .f{gap:2px}
 html .content.flat .tabs button{border-radius:0;padding:10px;border-bottom:2px solid transparent}html .content.flat .tabs button.on{background:none;box-shadow:none;color:var(--ink);border-bottom-color:var(--ink)}.content.flat .tabs{gap:0}
 .content.flat .btns{gap:10px 22px}html :is(.content.flat,.sheet-in) .btn{background:none;box-shadow:none;border:0;border-bottom:1px solid var(--deep);border-radius:0;padding:3px 0;font-size:15px;font-weight:400;color:var(--ink)}
 html .content.flat .lights{gap:0;border-bottom:1px solid var(--line)}html .content.flat .lights button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;color:var(--muted);font-weight:400}html .content.flat .lights button.on{color:var(--ink);border-bottom-color:var(--ink)}
@@ -734,6 +734,12 @@ html:root.wp .msh .mgr button{text-shadow:inherit}
 html:root .icons .ic-g::after,html:root.wp .icons .ic-g::after,html:root.dark .icons .ic-g::after{display:block!important;background:rgba(255,255,255,.3)!important}html:root.dark .icons .ic-g::after{background:rgba(255,255,255,.16)!important}
 html:root.wp .pi .ic::after,html:root.wp .msh :is(.mlc,.mgr)::after{display:block!important;background:rgba(255,255,255,.3)!important}html:root.dark.wp .pi .ic::after,html:root.dark.wp .msh :is(.mlc,.mgr)::after{background:rgba(255,255,255,.16)!important}
 html:root.wp .pi .ic{box-shadow:none!important}
+.content.sv{gap:0;padding-left:0;padding-right:0}.sv svg.sc{display:block;width:100%;height:auto;flex:none}
+.sv .t{text-align:center}.sv .t small{display:block;font-size:13px;opacity:.82;letter-spacing:.04em}.sv .bg{display:flex;justify-content:center;align-items:baseline;gap:3px;margin:2px 0}.sv .bg b{font-size:46px;font-weight:200;line-height:1.08}.sv .bg i{font-style:normal;font-size:15px;opacity:.8}
+.sv .sp{flex:1 1 0;min-height:12px}.sv .go{display:flex;justify-content:center;padding:6px 0 28px}.sv .go button{background:none;border:0;border-bottom:1px solid currentColor;padding:3px 0 3px .2em;font:inherit;font-size:17px;color:inherit;letter-spacing:.2em;text-shadow:inherit}
+.sv .wk{margin:0 16px;padding:4px 16px}.sv .wk .h{display:flex;justify-content:space-between;font-size:13px;opacity:.85;padding:10px 0 8px}
+.sv .sr{display:flex;align-items:center;gap:12px;width:100%;height:34px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;text-align:left;text-shadow:inherit}.sv .sr .d{width:18px;opacity:.85}.sv .sr .ss{flex:1;display:flex;gap:1px;overflow:hidden}.sv .sr .ss svg{flex:none;width:22px;height:18px}.sv .sr .tt{opacity:.85;font-variant-numeric:tabular-nums}.sv .sr.on .d,.sv .sr.on .tt{opacity:1}
+html.wp .sv{color:#fff;text-shadow:var(--gt)}html.wp .sv :is(svg.sc,.sr .ss svg){filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.28))}html:root.wp .sv .wk{background:var(--gl);border:1px solid var(--gr);border-radius:20px;--line:rgba(255,255,255,.22)}
 </style>
 </head>
 <body>
@@ -842,7 +848,7 @@ function mergeState(d){
   s.api=d.api&&Array.isArray(d.api.profiles)&&d.api.profiles.length?d.api:def().api;
   s.offline=Object.assign(def().offline,d.offline||{});
   for(const k of ['chars','books','presets','masks','threads','feed','events','days'])if(!Array.isArray(s[k]))s[k]=def()[k];
-  delete s.soc;delete s.qw;delete s.regex;delete s.memo;delete s.memoF;if(!Array.isArray(s.bill))s.bill=[];if(s.billV===1){s.billV=2;const B2={'穿':'穿搭','房租水电':'居住'};for(const b of s.bill)if(B2[b.c])b.c=B2[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>B2[x]||x))]}
+  delete s.soc;delete s.qw;delete s.regex;delete s.memo;delete s.memoF;if(!Array.isArray(s.bill))s.bill=[];if(!Array.isArray(s.sleep))s.sleep=[];if(s.billV===1){s.billV=2;const B2={'穿':'穿搭','房租水电':'居住'};for(const b of s.bill)if(B2[b.c])b.c=B2[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>B2[x]||x))]}
   if(!s.billV){s.billV=2;const BM={'食品烟酒':'吃喝','衣着':'穿搭','居住':'居住','生活用品及服务':'日用','交通通信':'交通','教育文化娱乐':'娱乐','医疗保健':'医疗','护肤':'日用','订阅':'娱乐','其他用品及服务':'其他','工资性收入':'工资','经营净收入':'奖金','财产净收入':'其他','转移净收入':'其他'};for(const b of s.bill)if(BM[b.c])b.c=BM[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>BM[x]||x))]}if(s.look)delete s.look.memoList;
   
   s.music=Object.assign(def().music,d.music&&typeof d.music==='object'?d.music:{});if(!Array.isArray(s.music.songs))s.music.songs=[];delete s.music.rec;
@@ -971,11 +977,12 @@ const ICONS={
   pin:SV('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
   weather:SV('<path d="M7.5 19h9.2a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.7-1A4.1 4.1 0 0 0 7.5 19z"/><path d="M4.6 4.8l1 1M9.2 2.8v1.4M2.4 9.2h1.4"/>'),
   preset:SV('<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="1.8" fill="currentColor"/><circle cx="15" cy="12" r="1.8" fill="currentColor"/><circle cx="8" cy="18" r="1.8" fill="currentColor"/>'),
+  sleep:SV('<path d="M12 4.8A2.4 2.4 0 0 1 16.23 6.18A2.4 2.4 0 0 1 18.85 9.78A2.4 2.4 0 0 1 18.85 14.22A2.4 2.4 0 0 1 16.23 17.82A2.4 2.4 0 0 1 12 19.2A2.4 2.4 0 0 1 7.77 17.82A2.4 2.4 0 0 1 5.15 14.22A2.4 2.4 0 0 1 5.15 9.78A2.4 2.4 0 0 1 7.77 6.18A2.4 2.4 0 0 1 12 4.8z"/><ellipse cx="12" cy="12.7" rx="3.5" ry="3.3" stroke-width="1.4"/><path d="M8.6 12C7.4 11.2 5.8 11.2 4.9 11.9c.9.7 2.5.8 3.7.4M15.4 12c1.2-.8 2.8-.8 3.7-.1-.9.7-2.5.8-3.7.4" stroke-width="1.3"/><path d="M10.1 12.3h1.1M12.8 12.3h1.1" stroke-width="1"/><path d="M11.1 14.1q.45.6.9 0q.45.6.9 0" stroke-width=".9"/>'),
   bill:SV('<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9.2 7.5l2.8 3.5 2.8-3.5M12 11v5.8M9.5 12h5M9.5 14.6h5"/>'),
   cal:SV('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.7-2.6-3.3a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.3-2.6 3.3z" fill="currentColor" stroke="none"/>'),
 };
 const APPS=[
-  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'bill',name:'记账',v:'bill'},{id:'music',name:'音乐',v:'music'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'settings',name:'设置',v:'settings'}];
+  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'bill',name:'记账',v:'bill'},{id:'music',name:'音乐',v:'music'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'settings',name:'设置',v:'settings'},{id:'sleep',name:'睡眠',v:'sleep'}];
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):0;
   return`<button class="ic-app" data-a="open" data-v="${a.v}" aria-label="${a.name}"><span class="ic-g">${ICONS[a.id]}${n?`<span class="badge">${n>99?'99+':n}</span>`:''}</span><span class="ic-n">${a.name}</span></button>`}
 
@@ -1159,6 +1166,24 @@ setAppH();
 const BILL_C={out:['吃喝','穿搭','居住','日用','交通','娱乐','医疗','其他'],in:['工资','奖金','其他']},billCs=k=>S.billC?.[k]||BILL_C[k];let billPend=null;;
 const yuan=n=>'¥'+(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
 function billForm(){return{id:$('#bId').value,k:$('#bSeg .on').dataset.k,amt:Math.round(+$('#bAmt').value*100)/100,c:$('#bCats .on')?.textContent||'',n:$('#bNote').value.trim(),d:$('#bDay').value||ds(locNow())}}
+let SHDEF='';
+function sheepDefs(){if(SHDEF)return SHDEF;const G='#62666b',W='#fdfdfd',HD='#55595e',EA='#d2d3d5',FC='#e6e7e8',CU='#c3c5c8',INK='#3d3d3d',f=n=>+n.toFixed(2);
+  const cs=(C,c,o=0)=>C.map(([x,y,r])=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r+o)}" fill="${c}"/>`).join('');
+  const curl=(x,y,k)=>`<path d="M${f(x-2*k)} ${f(y)}a${f(2*k)} ${f(2*k)} 0 1 1 ${f(2*k)} ${f(2*k)} ${f(1.2*k)} ${f(1.2*k)} 0 1 1 ${f(1.1*k)}-${f(1.4*k)}" stroke="${CU}" stroke-width="${f(.85*k)}" fill="none" stroke-linecap="round"/>`;
+  const EYE={a:(x,y)=>`<circle cx="${x}" cy="${y}" r="1.2" fill="${INK}"/>`,s:(x,y)=>`<path d="M${f(x-2)} ${y}h4" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>`,h:(x,y)=>`<path d="M${f(x-1.9)} ${f(y+.9)}l1.9-1.9 1.9 1.9" stroke="${INK}" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`};
+  const one=({cy=24,ry=1,eye='a',legs='stand',curls=1,o=1})=>{const C=[];for(let i=0;i<11;i++){const a=i/11*Math.PI*2;C.push([28+15*Math.cos(a),cy+15*Math.sin(a)*ry,6])}C.push([28,cy,14]);const fy=cy+1,tk=legs==='tuck',L=(x,a)=>`<rect x="${x}" y="${cy+13}" width="4" height="10" rx="2" fill="${HD}" transform="rotate(${a} ${x+2} ${cy+13})"/>`;let s=legs==='jump'?L(18,38)+L(34,-38):'';
+    s+=cs(C,G,1.2*o)+cs(C,W);
+    if(curls)s+=[[-140,.95],[-100,1],[-62,.95],[-25,.9],[150,.9],[115,.95],[65,.95],[30,.9]].map(([d,k],i)=>{const a=d*Math.PI/180,x=28+16.5*Math.cos(a),y=cy+16.5*Math.sin(a)*ry;return`<g transform="rotate(${i*61%360} ${f(x)} ${f(y)})">${curl(x,y,k)}</g>`}).join('');
+    if(tk)s+=`<ellipse cx="18.5" cy="${f(cy+15*ry+4)}" rx="3.4" ry="2.3" fill="${HD}"/><ellipse cx="37.5" cy="${f(cy+15*ry+4)}" rx="3.4" ry="2.3" fill="${HD}"/>`;
+    return s+`<ellipse cx="14.4" cy="${fy-1}" rx="5.6" ry="2.6" transform="rotate(${tk?26:18} 14.4 ${fy-1})" fill="${EA}" stroke="${G}"/><ellipse cx="41.6" cy="${fy-1}" rx="5.6" ry="2.6" transform="rotate(${tk?-26:-18} 41.6 ${fy-1})" fill="${EA}" stroke="${G}"/><ellipse cx="28" cy="${fy+2}" rx="10" ry="9.2" fill="${FC}"/>${cs([[24.5,fy-6.5,3.2],[28,fy-7.8,3.4],[31.5,fy-6.5,3.2]],W)}${EYE[eye](23.8,f(fy+2.4))}${EYE[eye](32.2,f(fy+2.4))}<path d="M25.5 ${f(fy+5.4)}q1.25 1.8 2.5 0q1.25 1.8 2.5 0" stroke="${INK}" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`};
+  return SHDEF=`<symbol id="shJ" viewBox="2 -8 52 56"><g transform="translate(0 -4)">${one({eye:'h',legs:'jump'})}</g></symbol><symbol id="shL" viewBox="2 8 52 42">${one({cy:30,ry:.72,eye:'s',legs:'tuck'})}</symbol><symbol id="shM" viewBox="4 9 48 39">${one({cy:30,ry:.72,eye:'s',legs:'tuck',curls:0,o:2.4})}</symbol>`}
+const slMin=x=>Math.max(0,Math.floor(((x.e||Date.now())-x.s)/60e3)),slHm=t=>{const d=locDate(t);return d.getHours()+':'+pad(d.getMinutes())},slHs=m=>(m>=60?Math.floor(m/60)+'小时':'')+(m%60||m<60?m%60+'分':'');
+const slOnTx=x=>`${slHm(x.s)} 睡下 · 睡了 ${slHs(slMin(x))}`;
+const locTs=(d,hm)=>{const[y,m,dd]=d.split('-').map(Number),[h,mi]=hm.split(':').map(Number),u=Date.UTC(y,m-1,dd,h,mi),o=tzOff(S.loc,u);return o===null?new Date(y,m-1,dd,h,mi).getTime():u-o*1e3};
+function slSheet(x){const L=S.sleep.filter(y=>y.e&&(h=>h>=18||h<8)(locDate(y.s).getHours())).sort((a,b)=>b.e-a.e)[0],t2=t=>{const d=locDate(t);return pad(d.getHours())+':'+pad(d.getMinutes())},has=x.id&&S.sleep.some(y=>y.id===x.id);
+  sheet(`<input type="hidden" id="slId" value="${x.id||''}"><label class="f">醒来那天<input type="date" id="slD" value="${x.e?ds(locDate(x.e)):ds(locNow())}"></label><label class="f">睡下<input type="time" id="slS" value="${x.s?t2(x.s):L?t2(L.s):'23:30'}"></label><label class="f">醒来<input type="time" id="slE" value="${x.e?t2(x.e):L?t2(L.e):'07:30'}"></label>
+  <div class="btns"><button class="btn" data-a="slOk">好</button>${has?`<button class="btn" data-a="slDel" data-id="${x.id}">删除</button>`:''}</div>${CANCEL}`)}
+function tickSleep(){const v=cur();if(!isOpen()||v?.v!=='sleep')return;const x=S.sleep.find(y=>!y.e);if(!x)return;if(Math.floor(slMin(x)/60)!==v.n){render(true);return}const t=$('#slT');if(t)t.textContent=slOnTx(x)}
 function billSheet(b){const k=b.k==='in'?'in':'out',C0=billCs(k),L=C0.includes(b.c)||!b.c?C0:[...C0,b.c],c=b.c||L[0];
   sheet(`<input type="hidden" id="bId" value="${b.id||''}"><div class="seg" id="bSeg">${[['out','支出'],['in','收入']].map(([x,l])=>`<button class="${k===x?'on':''}" data-a="billKind" data-k="${x}">${l}</button>`).join('')}</div>
   <label class="f">金额<input type="number" id="bAmt" inputmode="decimal" min="0" step="0.01" value="${b.amt||''}"></label>
@@ -1184,7 +1209,7 @@ function renderHome(){
   const hmEl=$('#hm');if(hmEl)hmEl.scrollTop=sc;fitHome();paintCanvas();
   if(S.loc){const k=wxKey(S.loc),t0=(S.wx||{})[k]?.t;ensureWx(S.loc).then(()=>{if((S.wx||{})[k]?.t!==t0&&!isOpen())renderHome()})}
 }
-function tickHome(){if(document.documentElement.classList.contains('dark')!==darkOn())applyLook();if(isOpen())return;const t=$('.hc-t');if(!t){renderHome();return}const d=locNow(),hm=pad(d.getHours())+':'+pad(d.getMinutes());
+function tickHome(){if(document.documentElement.classList.contains('dark')!==darkOn())applyLook();tickSleep();if(isOpen())return;const t=$('.hc-t');if(!t){renderHome();return}const d=locNow(),hm=pad(d.getHours())+':'+pad(d.getMinutes());
   if(ds(d)!==homeDay){renderHome();return}if(t.textContent===hm)return;t.textContent=hm}
 setInterval(tickHome,20000);
 
@@ -2451,6 +2476,19 @@ cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=p
     <div class="cal-s"><span>${perText(I,M,td)}</span><button data-a="perSet">周期 ${I.cyc} · 经期 ${I.len} 天</button></div></div>
   <div class="panel"><h2>${sd.getMonth()+1}月${sd.getDate()}日 周${WK[sd.getDay()]}${tag?`<span class="pill">${tag}</span>`:''}</h2>
     ${pb?`<div class="cal-b">${pb}</div>`:''}</div>`}},
+sleep(v){const on=S.sleep.find(x=>!x.e),L=S.sleep.filter(x=>x.e).sort((a,b)=>b.e-a.e),last=L[0],td=ds(locNow()),f=n=>+n.toFixed(2),n=on?Math.floor(slMin(on)/60):last?Math.floor(slMin(last)/60):0;v.n=on?n:-1;
+  let sk='',q=4;const R=()=>(q=(q*9301+49297)%233280)/233280;for(let i=0;i<14;i++){const a=R()*358,b=R()*110;if(a>110&&a<250&&b>40)continue;sk+=R()<.25?`<path d="M${f(a-3)} ${f(b)}H${f(a+3)}M${f(a)} ${f(b-3)}V${f(b+3)}" stroke="currentColor" stroke-width=".7" opacity=".85"/>`:`<circle cx="${f(a)}" cy="${f(b)}" r=".9" fill="currentColor" opacity="${f(.5+R()*.4)}"/>`}
+  const P=[[214,131],[247,131],[280,131],[313,131],[199,117],[232,117],[265,117],[298,117],[215,103],[248,103],[281,103],[314,103]].slice(0,Math.min(n,12)).sort((a,b)=>a[1]-b[1]),top=P.length?P[0][1]:131;
+  const sc=`<svg class="sc" viewBox="0 0 358 196" aria-hidden="true"><defs>${sheepDefs()}<mask id="slMk"><rect width="358" height="196" fill="#fff"/><circle cx="47" cy="28" r="11" fill="#000"/></mask></defs>${sk}<circle cx="40" cy="33" r="12" fill="currentColor" mask="url(#slMk)"/>
+    <path d="M0 176Q90 160 179 168T358 162" stroke="currentColor" stroke-width="1.3" fill="none" opacity=".85"/><path d="M72 170Q150 22 236 150" stroke="currentColor" stroke-width="1.1" fill="none" stroke-dasharray=".1 5" stroke-linecap="round" opacity=".7"/>
+    <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M146 171V128l3-5 3 5V171M172 169V126l3-5 3 5V169"/><path d="M138 141H186M138 156H186"/></g>
+    ${on?`<g><use href="#shJ" x="-23" y="-25" width="46" height="50"/><animateMotion dur="2.8s" repeatCount="indefinite" path="M66 150Q150 -2 240 130"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.85;1" dur="2.8s" repeatCount="indefinite"/></g>`:'<use href="#shJ" x="139" y="44" width="46" height="50"/>'}
+    ${P.map(([a,b])=>`<use href="#shL" x="${a}" y="${b}" width="38" height="31"/>`).join('')}${P.length?`<text x="322" y="${top-8}" font-size="11" fill="currentColor" font-style="italic" opacity=".85">z</text><text x="333" y="${top-21}" font-size="15" fill="currentColor" font-style="italic" opacity=".9">Z</text>`:''}</svg>`;
+  const sh=last&&locDate(last.s).getHours(),lab=on?'已经跳过去':!last?'':Date.now()-last.e<864e5&&(sh>=18||sh<8)?'昨晚跳过去':ds(locDate(last.e))===td?'今天跳过去':(d=>`${d.getMonth()+1}月${d.getDate()}日跳过去`)(locDate(last.e));
+  const W=L.filter(x=>dGap(ds(locDate(x.e)),td)<7),avg=W.length?Math.round(W.reduce((a,x)=>a+slMin(x),0)/new Set(W.map(x=>ds(locDate(x.e)))).size):0;
+  return{title:'睡眠',cls:'sv',right:`<button class="tb" data-a="slAdd" aria-label="补一晚">${ICONS.plus}</button>`,body:`${sc}${on||last?`<div class="t"><small>${lab}</small><div class="bg"><b>${n}</b><i>只</i></div><small id="slT">${on?slOnTx(on):`${slHs(slMin(last))} · ${slHm(last.s)} 睡下 · ${slHm(last.e)} 醒来`}</small></div>`:''}
+  <i class="sp"></i>${W.length?`<div class="wk"><div class="h"><span>这周</span><span>平均 ${slHs(avg)}</span></div>${W.map((x,i)=>{const m=slMin(x);return`<button class="sr${i?'':' on'}" data-a="slEdit" data-id="${x.id}"><span class="d">${WK[locDate(x.e).getDay()]}</span><span class="ss">${'<svg viewBox="0 0 22 18"><use href="#shM"/></svg>'.repeat(Math.min(12,Math.floor(m/60)))}</span><span class="tt">${Math.floor(m/60)}:${pad(m%60)}</span></button>`}).join('')}</div>`:''}
+  <i class="sp"></i><div class="go"><button data-a="${on?'slWake':'slGo'}">${on?'醒了':'睡了'}</button></div>`}},
 bill(v){const td=ds(locNow()),p=['d','m','y'].includes(v.p)?v.p:'m';v.at||=td;const A=dOf(v.at),Y=A.getFullYear(),M=A.getMonth(),Q=Math.floor(M/3),p2=n=>String(n).padStart(2,'0'),sum=a=>a.reduce((s,b)=>s+b.amt,0),f2=n=>(Math.round(n*100)/100).toFixed(2);
   const [s0,s1]=p==='d'?[v.at,v.at]:p==='m'?[ds(new Date(Y,M,1)),ds(new Date(Y,M+1,0))]:p==='q'?[ds(new Date(Y,Q*3,1)),ds(new Date(Y,Q*3+3,0))]:[Y+'-01-01',Y+'-12-31'],e1=s1>td&&s0<=td?td:s1;
   const lab=p==='d'?`${Y}年${M+1}月${A.getDate()}日 周${WK[A.getDay()]}`:p==='m'?`${Y}年${M+1}月`:p==='q'?`${Y}年 第${'一二三四'[Q]}季度`:`${Y}年`;
@@ -2923,6 +2961,12 @@ const A={
   perEnd(){const d=cur().d,p=perInfo().P.filter(p=>p.s<=d).pop();if(p){p.e=d;delete p.o;delete p.n;save();render(true)}},
   perDel(el){confirmTap(el,()=>{const d=cur().d,p=perInfo().P.find(p=>p.s<=d&&d<=p.e);if(!p)return;if(p.s===d)S.cal.per=S.cal.per.filter(x=>x!==p);else{p.e=dAdd(d,-1);delete p.o;delete p.n}save();render(true)})},
   billNav(el){const v=cur(),n=+el.dataset.n,p=v.p||'m',d=dOf(v.at||ds(locNow()));if(p==='d')d.setDate(d.getDate()+n);else{d.setDate(1);if(p==='y')d.setFullYear(d.getFullYear()+n);else d.setMonth(d.getMonth()+n*(p==='q'?3:1))}v.at=ds(d);render()},billP(el){const v=cur();v.p=el.dataset.p;if(v.p==='d')v.at=ds(locNow());render()},billMon(el){const v=cur();v.p='m';v.at=el.dataset.m+'-01';render()},billK(el){cur().k=el.dataset.k;render()},
+  slGo(){if(S.sleep.some(x=>!x.e))return;S.sleep.push({id:uid(),s:Date.now(),e:0});save();render(true)},
+  slWake(){const x=S.sleep.find(y=>!y.e);if(!x)return;const m=slMin(x);if(m<10){S.sleep=S.sleep.filter(y=>y!==x);save();render(true);return}if(m>16*60){slSheet({...x,e:Date.now()});return}x.e=Date.now();save();render(true)},
+  slAdd(){slSheet({})},slEdit(el){const x=S.sleep.find(y=>y.id===el.dataset.id);if(x)slSheet({...x})},
+  slOk(){const id=$('#slId').value,d=$('#slD').value,a=$('#slS').value,b=$('#slE').value;if(!d||!a||!b||a===b)return;const e=locTs(d,b);let s=locTs(d,a);if(s>=e)s-=864e5;
+    const x=id&&S.sleep.find(y=>y.id===id);if(x){x.s=s;x.e=e}else S.sleep.push({id:uid(),s,e});save();closeSheet();render(true)},
+  slDel(el){S.sleep=S.sleep.filter(x=>x.id!==el.dataset.id);save();closeSheet();render(true)},
   billAdd(){billSheet({k:'out',d:ds(locNow())})},billEdit(el){const b=S.bill.find(x=>x.id===el.dataset.id);if(b)billSheet({...b})},
   billKind(el){billSheet({...billForm(),k:el.dataset.k,c:''})},billCat(el){document.querySelectorAll('#bCats button').forEach(b=>b.classList.toggle('on',b===el))},
   billCats(){billPend=billPend||billForm();const k=billPend.k==='in'?'in':'out';sheet(`<h3>${k==='in'?'收入':'支出'}分类</h3>${billCs(k).map((x,i)=>`<div class="bc-r"><span>${esc(x)}</span><button class="btn" data-a="billCatDel" data-i="${i}">删除</button></div>`).join('')}<div class="inline" style="flex-wrap:nowrap"><input type="text" id="bcNew" aria-label="新分类"><button class="btn" data-a="billCatNew">加</button></div><button class="btn" data-a="billCatOk">好</button>`)},
