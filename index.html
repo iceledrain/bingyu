@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.14.3';</script>
+<script>window.BYJ_VER='2026.12.14.4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1178,12 +1178,12 @@ function sheepDefs(){if(SHDEF)return SHDEF;const G='#62666b',W='#fdfdfd',HD='#55
     return s+`<ellipse cx="14.4" cy="${fy-1}" rx="5.6" ry="2.6" transform="rotate(${tk?26:18} 14.4 ${fy-1})" fill="${EA}" stroke="${G}"/><ellipse cx="41.6" cy="${fy-1}" rx="5.6" ry="2.6" transform="rotate(${tk?-26:-18} 41.6 ${fy-1})" fill="${EA}" stroke="${G}"/><ellipse cx="28" cy="${fy+2}" rx="10" ry="9.2" fill="${FC}"/>${cs([[24.5,fy-6.5,3.2],[28,fy-7.8,3.4],[31.5,fy-6.5,3.2]],W)}${EYE[eye](23.8,f(fy+2.4))}${EYE[eye](32.2,f(fy+2.4))}<path d="M25.5 ${f(fy+5.4)}q1.25 1.8 2.5 0q1.25 1.8 2.5 0" stroke="${INK}" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`};
   return SHDEF=`<symbol id="shS" viewBox="2 -4 52 54">${one({})}</symbol><symbol id="shJ" viewBox="2 -8 52 56"><g transform="translate(0 -4)">${one({eye:'h',legs:'jump'})}</g></symbol><symbol id="shL" viewBox="2 8 52 42">${one({cy:30,ry:.72,eye:'s',legs:'tuck'})}</symbol><symbol id="shM" viewBox="4 9 48 39">${one({cy:30,ry:.72,eye:'s',legs:'tuck',curls:0,o:2.4})}</symbol>`}
 const slMin=x=>Math.max(0,Math.floor(((x.e||Date.now())-x.s)/60e3)),slHm=t=>{const d=locDate(t);return d.getHours()+':'+pad(d.getMinutes())},slHs=m=>(m>=60?Math.floor(m/60)+'小时':'')+(m%60||m<60?m%60+'分':'');
-const slOnTx=x=>`${slHm(x.s)} 睡下 · 睡了 ${slHs(slMin(x))}`;
+const slN=x=>Math.floor(slMin(x)/90),slOnTx=x=>`${slHm(x.s)} 睡下 · 睡了 ${slHs(slMin(x))}`;
 const locTs=(d,hm)=>{const[y,m,dd]=d.split('-').map(Number),[h,mi]=hm.split(':').map(Number),u=Date.UTC(y,m-1,dd,h,mi),o=tzOff(S.loc,u);return o===null?new Date(y,m-1,dd,h,mi).getTime():u-o*1e3};
 function slSheet(x){const L=S.sleep.filter(y=>y.e&&(h=>h>=18||h<8)(locDate(y.s).getHours())).sort((a,b)=>b.e-a.e)[0],t2=t=>{const d=locDate(t);return pad(d.getHours())+':'+pad(d.getMinutes())},has=x.id&&S.sleep.some(y=>y.id===x.id);
   sheet(`<input type="hidden" id="slId" value="${x.id||''}"><label class="f">醒来那天<input type="date" id="slD" value="${x.e?ds(locDate(x.e)):ds(locNow())}"></label><label class="f">睡下<input type="time" id="slS" value="${x.s?t2(x.s):L?t2(L.s):'23:30'}"></label><label class="f">醒来<input type="time" id="slE" value="${x.e?t2(x.e):L?t2(L.e):'07:30'}"></label>
   <div class="btns"><button class="btn" data-a="slOk">好</button>${has?`<button class="btn" data-a="slDel" data-id="${x.id}">删除</button>`:''}</div>${CANCEL}`)}
-function tickSleep(){const v=cur();if(!isOpen()||v?.v!=='sleep')return;const x=S.sleep.find(y=>!y.e);if(!x)return;if(Math.floor(slMin(x)/60)!==v.n){render(true);return}const t=$('#slT');if(t)t.textContent=slOnTx(x)}
+function tickSleep(){const v=cur();if(!isOpen()||v?.v!=='sleep')return;const x=S.sleep.find(y=>!y.e);if(!x)return;if(slN(x)!==v.n){render(true);return}const t=$('#slT');if(t)t.textContent=slOnTx(x)}
 function billSheet(b){const k=b.k==='in'?'in':'out',C0=billCs(k),L=C0.includes(b.c)||!b.c?C0:[...C0,b.c],c=b.c||L[0];
   sheet(`<input type="hidden" id="bId" value="${b.id||''}"><div class="seg" id="bSeg">${[['out','支出'],['in','收入']].map(([x,l])=>`<button class="${k===x?'on':''}" data-a="billKind" data-k="${x}">${l}</button>`).join('')}</div>
   <label class="f">金额<input type="number" id="bAmt" inputmode="decimal" min="0" step="0.01" value="${b.amt||''}"></label>
@@ -2476,7 +2476,7 @@ cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=p
     <div class="cal-s"><span>${perText(I,M,td)}</span><button data-a="perSet">周期 ${I.cyc} · 经期 ${I.len} 天</button></div></div>
   <div class="panel"><h2>${sd.getMonth()+1}月${sd.getDate()}日 周${WK[sd.getDay()]}${tag?`<span class="pill">${tag}</span>`:''}</h2>
     ${pb?`<div class="cal-b">${pb}</div>`:''}</div>`}},
-sleep(v){const on=S.sleep.find(x=>!x.e),L=S.sleep.filter(x=>x.e).sort((a,b)=>b.e-a.e),last=L[0],td=ds(locNow()),f=n=>+n.toFixed(2),n=on?Math.floor(slMin(on)/60):last?Math.floor(slMin(last)/60):0;v.n=on?n:-1;
+sleep(v){const on=S.sleep.find(x=>!x.e),L=S.sleep.filter(x=>x.e).sort((a,b)=>b.e-a.e),last=L[0],td=ds(locNow()),f=n=>+n.toFixed(2),n=on?slN(on):last?slN(last):0;v.n=on?n:-1;
   const G='#62666b',Wt='#fdfdfd',st=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const k=i%2?r*.5:r,a=-Math.PI/2+i*Math.PI/5;d+=(i?'L':'M')+f(x+k*Math.cos(a))+' '+f(y+k*Math.sin(a))}return`<path d="${d}Z"/>`},zz=(x,y,k)=>`<path d="M${x} ${y}h${k}l-${k} ${k}h${k}"/>`,B=166,gr=`M-4 ${B}H362`;
   const m=Math.min(on?n+1:n,24),k=Math.min(n,24),w=f(Math.min(34,210/(.62*Math.max(m-1,0)+1))),sp=m>1?Math.min(36,(210-w)/(m-1)):0,X=i=>f(142+i*sp),ly=f(B+1-.769*w),zx=f(Math.min(142+(k-1)*sp+w/2-12,334)),Z=zz(zx,f(ly+.077*w-10),5)+zz(f(zx+11),f(ly+.077*w-26),7),jx=f(142+k*sp+w/2);
   const sc=`<svg class="sc" viewBox="0 0 358 196" aria-hidden="true"><defs>${sheepDefs()}<linearGradient id="slGd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${Wt}" stop-opacity=".9"/><stop offset="1" stop-color="${Wt}" stop-opacity="0"/></linearGradient></defs>
@@ -2491,7 +2491,7 @@ sleep(v){const on=S.sleep.find(x=>!x.e),L=S.sleep.filter(x=>x.e).sort((a,b)=>b.e
   const sh=last&&locDate(last.s).getHours(),lab=on?'已经跳过去':!last?'':Date.now()-last.e<864e5&&(sh>=18||sh<8)?'昨晚跳过去':ds(locDate(last.e))===td?'今天跳过去':(d=>`${d.getMonth()+1}月${d.getDate()}日跳过去`)(locDate(last.e));
   const W=L.filter(x=>dGap(ds(locDate(x.e)),td)<7),avg=W.length?Math.round(W.reduce((a,x)=>a+slMin(x),0)/new Set(W.map(x=>ds(locDate(x.e)))).size):0;
   return{title:'睡眠',cls:'sv',right:`<button class="tb" data-a="slAdd" aria-label="补一晚">${ICONS.plus}</button>`,body:`${sc}${on||last?`<div class="t"><small>${lab}</small><div class="bg"><b>${n}</b><i>只</i></div><small id="slT">${on?slOnTx(on):`${slHs(slMin(last))} · ${slHm(last.s)} 睡下 · ${slHm(last.e)} 醒来`}</small></div>`:''}
-  <i class="sp"></i>${W.length?`<div class="wk"><div class="h"><span>这周</span><span>平均 ${slHs(avg)}</span></div>${W.map((x,i)=>{const m=slMin(x);return`<button class="sr${i?'':' on'}" data-a="slEdit" data-id="${x.id}"><span class="d">${WK[locDate(x.e).getDay()]}</span><span class="ss">${'<svg viewBox="0 0 22 18"><use href="#shM"/></svg>'.repeat(Math.min(12,Math.floor(m/60)))}</span><span class="tt">${Math.floor(m/60)}:${pad(m%60)}</span></button>`}).join('')}</div>`:''}
+  <i class="sp"></i>${W.length?`<div class="wk"><div class="h"><span>这周</span><span>平均 ${slHs(avg)}</span></div>${W.map((x,i)=>{const m=slMin(x);return`<button class="sr${i?'':' on'}" data-a="slEdit" data-id="${x.id}"><span class="d">${WK[locDate(x.e).getDay()]}</span><span class="ss">${'<svg viewBox="0 0 22 18"><use href="#shM"/></svg>'.repeat(Math.min(12,Math.floor(m/90)))}</span><span class="tt">${Math.floor(m/60)}:${pad(m%60)}</span></button>`}).join('')}</div>`:''}
   <i class="sp"></i><div class="go"><button data-a="${on?'slWake':'slGo'}">${on?'醒了':'睡了'}</button></div>`}},
 bill(v){const td=ds(locNow()),p=['d','m','y'].includes(v.p)?v.p:'m';v.at||=td;const A=dOf(v.at),Y=A.getFullYear(),M=A.getMonth(),Q=Math.floor(M/3),p2=n=>String(n).padStart(2,'0'),sum=a=>a.reduce((s,b)=>s+b.amt,0),f2=n=>(Math.round(n*100)/100).toFixed(2);
   const [s0,s1]=p==='d'?[v.at,v.at]:p==='m'?[ds(new Date(Y,M,1)),ds(new Date(Y,M+1,0))]:p==='q'?[ds(new Date(Y,Q*3,1)),ds(new Date(Y,Q*3+3,0))]:[Y+'-01-01',Y+'-12-31'],e1=s1>td&&s0<=td?td:s1;
