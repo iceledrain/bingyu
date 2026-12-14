@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.13.1';</script>
+<script>window.BYJ_VER='2026.12.14.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -463,7 +463,7 @@ html.wp .polaroid,html.wp .ava .av,html.wp .chat .bub,html.wp .chat .stamp{-webk
 html.wp .chat .stamp{background:var(--bub-ai)}
 html.wp .chat:not(.offv) .hs{color:var(--ink);opacity:.75;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:8px;padding:0 6px;text-shadow:0 0 4px rgba(var(--panel-rgb),.9)}
 html.wp .bar h1 small{color:inherit;opacity:.7}
-html.wp .chat .tphoto{color:var(--ink)}html.wp .chat :is(.order,.callcard,.hb,.locc){--ac:var(--bub-ai)}html.wp .chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc){background:var(--bub-ai);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
+html.wp .chat .tphoto{color:var(--ink)}html.wp .chat :is(.order,.callcard,.hb,.locc,.fcard){--ac:var(--bub-ai)}html.wp .chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc,.fcard){background:var(--bub-ai);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
 html.wp .content.offv{background:var(--bub);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
 html.wp .mo :is(.mo-p,.mo-comp,.away){background:var(--panel);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}html.wp .mo-cover:not(.sm){margin-bottom:0;z-index:1}html.wp .mo-cover:not(.sm)+.mo-p{padding-top:44px}html.wp .mo .away{align-self:center;padding:4px 12px;border-radius:12px}html:not(.wp) .content.mo{background:var(--panel)}
 html.wp :is(.bar,.foot){background:none;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-clip-path:inset(0);clip-path:inset(0)}
@@ -566,12 +566,12 @@ html:root.wp .chat .msg .bub{box-shadow:0 4px 12px rgba(0,0,0,.12)}html:root.wp 
 html:root.wp .chat .msg .col>.bub::after{border:0;padding:1px;box-sizing:border-box;background:var(--gr);-webkit-mask:linear-gradient(transparent 11px,#000 0 23px,transparent 0) 0 0/1px 100% no-repeat,linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor,xor;mask:linear-gradient(transparent 11px,#000 0 23px,transparent 0) 0 0/1px 100% no-repeat,linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude,exclude;pointer-events:none}
 html:root.wp .chat .msg.me .col>.bub::after{-webkit-mask-position:100% 0,0 0,0 0;mask-position:100% 0,0 0,0 0}
 html:root.wp :is(.fl,.mo-comp) :is(input,textarea,select,button){text-shadow:inherit}
-html:root.wp :is(.fl,.mo .mo-p,.mo .mo-comp,.chat .msg .bub,.bar,.foot,.wx .wxg,.chat .stamp,.sumcard,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc),.content:not(.mo):not(.offv)>.sec,.content.offv){--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.7);--line:rgba(255,255,255,.3)}
-html:root.wp :is(.fl,.mo .mo-p,.mo .mo-comp,.wx .wxg,.chat .stamp,.sumcard,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc),.content:not(.mo):not(.offv)>.sec,.foot .sq){position:relative}html:root.wp :is(.fl,.mo .mo-p,.mo .mo-comp,.wx .wxg,.chat .stamp,.sumcard,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc),.content:not(.mo):not(.offv)>.sec,.foot .sq)::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;box-sizing:border-box;background:var(--gr);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+html:root.wp :is(.fl,.mo .mo-p,.mo .mo-comp,.chat .msg .bub,.bar,.foot,.wx .wxg,.chat .stamp,.sumcard,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc,.fcard),.content:not(.mo):not(.offv)>.sec,.content.offv){--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.7);--line:rgba(255,255,255,.3)}
+html:root.wp :is(.fl,.mo .mo-p,.mo .mo-comp,.wx .wxg,.chat .stamp,.sumcard,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc,.fcard),.content:not(.mo):not(.offv)>.sec,.foot .sq){position:relative}html:root.wp :is(.fl,.mo .mo-p,.mo .mo-comp,.wx .wxg,.chat .stamp,.sumcard,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc,.fcard),.content:not(.mo):not(.offv)>.sec,.foot .sq)::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;box-sizing:border-box;background:var(--gr);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
 html:root.wp :is(.bar,.foot)::before{content:"";position:absolute;inset:0;z-index:0;filter:none;padding:1px;box-sizing:border-box;background:var(--gr);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}html:root.wp :is(.bar,.foot)::after{background:var(--gl)}html:root.wp .bar{border-bottom:0}html:root.wp .foot{border-top:0}
-html:root.wp :is(.bar,.foot,.wx .wxg,.chat .stamp,.sumcard,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc),.content:not(.mo):not(.offv)>.sec){color:var(--ink);text-shadow:var(--gt)}
+html:root.wp :is(.bar,.foot,.wx .wxg,.chat .stamp,.sumcard,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc,.fcard),.content:not(.mo):not(.offv)>.sec){color:var(--ink);text-shadow:var(--gt)}
 html:root.wp .wx .wxg>*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root.wp .wxm .wxg>.wxr{min-height:60px}html:root.wp .wx .wxgap{display:block;margin-left:57px;border-top:1px solid var(--line)}html:root.wp .wx .wxg{margin:8px 8px 0;border:0;border-radius:20px;overflow:hidden;background:var(--gl);box-shadow:var(--ge);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html:root.wp :is(.chat .stamp,.sumcard,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc),.content:not(.mo):not(.offv)>.sec){background:var(--gl);box-shadow:var(--ge);border-color:transparent;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root.wp :is(.chat .stamp,.sumcard,.chat :is(.order,.callcard,.hb,.tphoto,.qt,.locc,.fcard),.content:not(.mo):not(.offv)>.sec){background:var(--gl);box-shadow:var(--ge);border-color:transparent;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html:root.wp .foot textarea{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);box-shadow:none;color:var(--ink)}html:root.wp .foot textarea::placeholder{color:var(--muted)}
 html:root.wp .sheet{background:transparent}html:root.wp .sheet-in{background:none;box-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-clip-path:inset(0 round 26px 26px 0 0);clip-path:inset(0 round 26px 26px 0 0);outline:1px solid rgba(255,255,255,.45);outline-offset:-1px}html:root.wp .sheet-in::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--wall-h,100dvh);min-height:100%;z-index:-1;background:var(--gl),linear-gradient(var(--wpd),var(--wpd)),var(--wp) center/cover no-repeat;pointer-events:none}html:root.wp.full .sheet-in::before{height:var(--scr-h)}html:root.wp .sheet-in{text-shadow:var(--gt)}html:root.wp .sheet-in{--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.7);--line:rgba(255,255,255,.3)}
 html:root.wp .content.offv{background:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root.wp .offv .narr{color:var(--ink);text-shadow:var(--gt)}
@@ -630,7 +630,7 @@ html:root .sheet-in>.opt{background:none!important;box-shadow:none!important;bor
 .lmap{height:84px;margin-top:8px;border-radius:0 0 5px 5px;display:grid;place-items:center;background:linear-gradient(115deg,transparent 45%,rgba(127,127,127,.28) 45% 47.5%,transparent 47.5%),linear-gradient(8deg,transparent 58%,rgba(127,127,127,.2) 58% 60%,transparent 60%),linear-gradient(90deg,transparent 28%,rgba(127,127,127,.16) 28% 29%,transparent 29%),linear-gradient(0deg,transparent 30%,rgba(127,127,127,.14) 30% 31.5%,transparent 31.5%),var(--accent-soft)}
 .lmap svg{width:30px;height:30px;color:#35b56a;fill:currentColor;stroke:#fff;stroke-width:1.4;margin-top:-10px}
 :root{--hrt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.4C5.4 16.5 1.8 12.7 1.8 8.6 1.8 5.4 4.3 3 7.3 3c1.9 0 3.6 1 4.7 2.6C13.1 4 14.8 3 16.7 3c3 0 5.5 2.4 5.5 5.6 0 4.1-3.6 7.9-10.2 12.8z'/%3E%3C/svg%3E")}
-.chat .msg .col>:is(.order,.hb,.locc,.scard,.callcard){position:relative}.scard{--ac:var(--bub)}.chat .msg.me .callcard{--ac:var(--accent)}html.dark .chat .msg.me .callcard{--ac:var(--bub-me)}
+.chat .msg .col>:is(.order,.hb,.locc,.scard,.callcard){position:relative}.scard{--ac:var(--bub)}.fcard{gap:4px}.fcard>span{display:block;max-width:100%;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcard>small{align-self:stretch;border-top:1px solid var(--line);padding-top:6px;margin-top:4px}.fwl{max-height:62vh;overflow:auto;text-align:left}.fwr{padding:10px 2px;border-bottom:1px solid var(--line)}.fwr:last-child{border-bottom:0}.fwr b{display:block;font-size:12.5px;font-weight:400;opacity:.6;margin-bottom:3px}.fwr p{margin:0;white-space:pre-wrap;word-break:break-word}.fwr img{display:block;max-width:150px;max-height:150px;border-radius:10px;object-fit:cover}.chat .msg.me .callcard{--ac:var(--accent)}html.dark .chat .msg.me .callcard{--ac:var(--bub-me)}
 .chat .msg .col>:is(.order,.hb,.locc,.scard,.callcard)::before{content:"";position:absolute;top:11px;width:0;height:0;border:6px solid transparent}
 .chat .msg.ai .col>:is(.order,.hb,.locc,.scard,.callcard)::before{left:-12px;border-right-color:var(--ac,var(--panel))}
 .chat .msg.me .col>:is(.order,.hb,.locc,.scard,.callcard)::before{right:-12px;border-left-color:var(--ac,var(--panel))}
@@ -1386,8 +1386,9 @@ function bodyText(m){switch(m.type){
   case'call':return`[${m.kind==='video'?'视频':'语音'}通话 ${fmt(m.dur||0)}]\n${m.content}`;
   case'share':return`[分享了一${m.kind==='song'?'首歌':'条朋友圈'}]《${m.title}》${m.sub?'（'+m.sub+'）':''}${m.text?'\n'+m.text:''}`;
   case'narr':return'[线下] '+m.content;
+  case'fwd':return`[转发了一段聊天记录]《${m.title}》\n${(m.items||[]).map(x=>`${x.n}：${x.x}`).join('\n')}`;
   default:return(m.q?`[引用 ${m.q.who}：${m.q.text}] `:'')+m.content}}
-const pv=m=>m.recalled?'撤回了一条消息':m.vid?'[视频]':m.type==='share'?'[分享] '+m.title:({loc:'[位置] '+m.content,sticker:'[表情]',img:'[照片]',pic:'[图片] '+m.content,voice:'[语音] '+m.content,call:'['+(m.kind==='video'?'视频':'语音')+'通话]',narr:'[线下] '+m.content}[m.type]??m.content);
+const pv=m=>m.recalled?'撤回了一条消息':m.vid?'[视频]':m.type==='share'?'[分享] '+m.title:({loc:'[位置] '+m.content,sticker:'[表情]',img:'[照片]',pic:'[图片] '+m.content,voice:'[语音] '+m.content,call:'['+(m.kind==='video'?'视频':'语音')+'通话]',narr:'[线下] '+m.content,fwd:'[聊天记录]'}[m.type]??m.content);
 const sysAI=(x,me)=>{const u=!me||me==='user'?'用户':me;let s=String(x||'');for(const c of S.chars)if(c.remark&&c.name&&c.remark!==c.name)s=s.split(c.remark).join(c.name);return s.split(/(「[^」]*」)/).map((p,i)=>i%2?p:p.replace(/你/g,u)).join('')};
 function msgText(m,group,me){
   if(m.recalled)return`（${m.from==='me'?mask().name:charById(m.from)?.name||'TA'}撤回了一条消息，你没看清写的是什么）`;
@@ -1520,7 +1521,7 @@ function buildCtx(t,o={}){
   if(!group&&mode==='online'&&S.look.cs==='new')rules.push('单独写一行 [状态:你现在在干什么]，几个字。',`想给${me.name}刚发的话贴个表情，就单独写一行 [贴表情:表情]。`);
   const pre=items.filter(i=>i.role!=='system'&&!inChat(i)).map(i=>({role:i.role,content:mac(i.content)}));
   const nameOf=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
-  const imgAll=hist.map((m,i)=>m.type==='img'&&m.img?i:-1).filter(i=>i>=0),imgIdx=new Set(imgAll.slice(Math.max(0,Math.floor(imgAll.length/3)-1)*3));
+  const imgAll=hist.map((m,i)=>m.type==='img'&&m.img||m.type==='fwd'&&m.items?.some(x=>x.img)?i:-1).filter(i=>i>=0),imgIdx=new Set(imgAll.slice(Math.max(0,Math.floor(imgAll.length/3)-1)*3));
   const rows=[];let run=null,runK=null,mem=0,dk0='';
   hist.forEach((m,i)=>{
     if(isQuiet(m))return;
@@ -1529,7 +1530,7 @@ function buildCtx(t,o={}){
     if(mode==='offline'){if(m.type==='narr'&&histStart+i>curAt)rows.push({role:m.from==='me'?'user':'assistant',content:m.content});return}
     if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
     if(!isMark(m)){run=null;if(m.type!=='sys')mem=0}
-    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name),...(imgIdx.has(i)?{imgs:[m.img,...(m.vid&&m.frames||[])]}:{}),...(isMark(m)&&mem?{bg:1}:{})});
+    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name),...(imgIdx.has(i)?{imgs:m.type==='fwd'?m.items.filter(x=>x.img).map(x=>x.img).slice(0,9):[m.img,...(m.vid&&m.frames||[])]}:{}),...(isMark(m)&&mem?{bg:1}:{})});
     if(m.rx&&m.from!=='me'&&m.from!=='sys'&&S.look.cs==='new'&&rxOk(m))rows.push({role:'user',content:`（${me.name}贴了${m.rx}）`})});
   const msgs=[...pre,...rows,...(o.lines||[])];
   {const end=msgs.length,la=msgs.map(x=>x.role).lastIndexOf('assistant')+1;
@@ -1705,7 +1706,7 @@ function lpOpen(i,m,menu){closeSheet();const row=$(`#content [data-mi="${i}"]`);
   const side=x=>{x.style[mine?'right':'left']=Math.max(10,mine?W-r.right:r.left)+'px'};
   if(E){side(E);E.style.top=y+'px'}side(M);M.style.top=y+eh+bh+10+'px'}
 function nmHTML(t,c){const st=busy.has(t.id)?tr('正在输入…','is responding'):c.stat&&Date.now()-(c.statAt||0)<3*3600e3?c.stat:statusOf(c)==='sleep'?tr(STATUS_TXT.sleep,'is sleeping'):'';return`<b>${esc(threadTitle(t))}<small>${esc(kaoOf(c.mood,t.msgs.length))}</small></b>${st?`<i>${st}</i>`:''}`}
-function selCls(i){const L=S.look.cs==='new'&&cur()?.v==='chat'&&cur().sel;return L?' sk'+(L.includes(i)?' sel':'')+`" data-a="msg" data-i="${i}`:''}
+function selCls(i){const L=cur()?.v==='chat'&&cur().sel;return L?' sk'+(L.includes(i)?' sel':'')+`" data-a="msg" data-i="${i}`:''}
 function bubble(t,m,i){
   if(m.recalled)return`<div class="stamp" data-mi="${i}" data-a="msg" data-i="${i}">${tr(`${m.from==='me'?'你':esc(dn(charById(m.from))||'TA')}撤回了一条消息`,`${m.from==='me'?'You':esc(dn(charById(m.from))||'TA')} unsent a message`)}</div>`;
   if(isQuiet(m))return'';
@@ -1722,6 +1723,7 @@ function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
     case'img':return`<button class="pmsg${m.vid?' vmsg':''}" ${tap}><img ${picAttr(m.img)} alt="${m.vid?'视频':'照片'}">${m.vid?`<i class="vpl">${ICONS.play}</i><i class="vdu">${fmt(m.dur)}</i>`:''}</button>${m.content?`<button class="bub" ${tap}>${esc(m.content)}</button>`:''}`;
     case'pic':return m.img?`<button class="pmsg" ${tap}><img ${picAttr(m.img)} alt="${esc(m.content)}"${picBox(m)}></button><span class="pcap">${esc(m.content)}</span>`
       :`<button class="tphoto" ${tap}>${esc(m.content)}</button>`;
+    case'fwd':return`<button class="scard fcard" data-a="fwdOpen" data-i="${i}"><b>${esc(m.title)}</b>${(m.items||[]).slice(0,3).map(x=>`<span>${esc(fwdWho(x))}：${esc(x.p)}</span>`).join('')}<small>${tr('聊天记录','Chat History')}</small></button>`;
     case'loc':return`<button class="locc" ${tap}><b>${esc(m.content)}</b>${m.sub?`<small>${esc(m.sub)}</small>`:''}<span class="lmap">${ICONS.pin}</span></button>`;
     case'voice':return`<button class="bub voice${m.open?' open':''}" data-a="voice" data-i="${i}"><span class="vrow">${ICONS.wave}<b>${m.dur||voiceDur(m.content)}″</b></span><span class="vtx">${esc(m.content)}</span></button>`;
     case'call':return`<details class="callcard"><summary>${m.kind==='video'?ICONS.video:ICONS.phone}<span>${m.kind==='video'?'视频':'语音'}通话 ${fmt(m.dur||0)}</span></summary><div>${esc(m.content||'（没说什么）')}</div></details>`;
@@ -1906,6 +1908,10 @@ async function buzzMine(p){const me=mask(),pool=S.chars.filter(visible).sort(()=
   if(t&&(t.mode||'online')==='online'){await sleep(8000+Math.random()*25000);if(!busy.has(t.id)&&!call)reply(t,`（你刚在朋友圈刷到${me.name}发的：「${postDesc(p)}」，也在下面评论过了。想就这条私聊TA几句。）`,null,1)}}
 const fmt=s=>{s=Math.max(0,Math.floor(+s||0));return Math.floor(s/60)+':'+pad(s%60)};
 let pendShare=null;
+let pendFwd=null;
+const fwdWho=x=>x.w==='me'?x.n:dn(charById(x.w))||x.n;
+function fwdOf(t,L){const c0=t.type==='dm'?charById(t.chars[0]):null,me=mask(t).name;
+  return{type:'fwd',title:c0?`${me}和${c0.name}的聊天记录`:'群聊的聊天记录',items:L.map(m=>({w:m.from==='me'?'me':m.from,n:m.from==='me'?me:charById(m.from)?.name||'TA',x:bodyText(m),p:pv(m),...(m.img&&!m.vid?{img:m.img}:{})}))}}
 function shareSheet(m){const chars=S.chars.filter(visible);
   if(!chars.length){toast('还没有角色');return}
   pendShare=m;
@@ -2285,7 +2291,7 @@ async function saveFile(f){const b=f;
   if(navigator.share&&navigator.canShare&&/iP(hone|ad|od)|Android/i.test(navigator.userAgent)){let ok=false;try{ok=navigator.canShare({files:[f]})}catch(e){}
     if(ok){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60e3)}
-async function picGC(){const ks=await DB.keys(),used=new Set(),mids=new Set(S.threads.flatMap(t=>t.msgs.map(m=>m.id)));S.threads.forEach(t=>t.msgs.forEach(m=>{const id=picId(m.img);if(id)used.add(id);if(m.vid)used.add('v'+m.vid)}));S.feed.forEach(p=>postPics(p).forEach(x=>{const id=picId(x.img);if(id)used.add(id)}));
+async function picGC(){const ks=await DB.keys(),used=new Set(),mids=new Set(S.threads.flatMap(t=>t.msgs.map(m=>m.id)));S.threads.forEach(t=>t.msgs.forEach(m=>{const id=picId(m.img);if(id)used.add(id);if(m.vid)used.add('v'+m.vid);(m.items||[]).forEach(x=>{const k=picId(x.img);if(k)used.add(k)})}));S.feed.forEach(p=>postPics(p).forEach(x=>{const id=picId(x.img);if(id)used.add(id)}));
   for(const k of ks){if(typeof k!=='string')continue;if(k.startsWith('tts:')){if(!mids.has(k.slice(4).split('|')[0]))DB.del(k);continue}if(k.startsWith('vid:')){if(!used.has('v'+k.slice(4)))DB.del(k);continue}if(!k.startsWith('img:'))continue;const id=k.slice(4);if(used.has(id))continue;DB.del(k)}}
 
 function toBook(d,fallback){
@@ -2358,12 +2364,13 @@ chat(v){
   const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):{};
   const N=S.look.cs==='new',pics=(v.pics||[]).map((u,i)=>`<span class="fpic"><img ${picAttr(typeof u==='string'?u:u.frames[0])} alt="">${typeof u==='string'?'':`<i class="vdu">${fmt(u.dur)}</i>`}<button data-a="picUnstage" data-i="${i}" aria-label="不发这张">×</button></span>`).join('');
   let foot=`<div class="fbox">${v.quote?`<div class="qbar"><span>↪ ${esc(v.quote.who)}：${esc(v.quote.text)}</span><button data-a="qUnq" aria-label="取消引用">×</button></div>`:''}${pics?`<div class="fpics">${pics}</div>`:''}<div class="frow"><button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息" placeholder="Message"></textarea><button class="sq mic" data-a="pVoice" aria-label="语音">${ICONS.mic}</button>${goBtn(t)}</div></div>`;
-  let footCls='cmp';if(N&&v.sel)foot=`<div class="fbox selbar"><button data-a="selX">${tr('取消','Cancel')}</button><span>${tr(`选了 ${v.sel.length} 条`,`${v.sel.length} Selected`)}</span><button data-a="selCopy">${tr('复制','Copy')}</button><button class="red" data-a="selDel">${tr('删除','Delete')}</button></div>`;
+  let footCls='cmp';
   if(!N){footCls='';foot=`<button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`;
     if(v.quote){footCls='wrap';foot=`<div class="qbar"><span>↪ ${esc(v.quote.who)}：${esc(v.quote.text)}</span><button data-a="qUnq" aria-label="取消引用">×</button></div>`+foot}}
+  if(v.sel){footCls='cmp';foot=`<div class="fbox selbar"><button data-a="selX">${tr('取消','Cancel')}</button><span>${tr(`选了 ${v.sel.length} 条`,`${v.sel.length} Selected`)}</span><button data-a="selCopy">${tr('复制','Copy')}</button><button data-a="selFwd">${tr('转发','Forward')}</button><button class="red" data-a="selDel">${tr('删除','Delete')}</button></div>`}
   if(r.youBlocked){footCls='';foot=`<div class="notice">你已拉黑${esc(dn(c0))}<button class="btn o" data-a="unblock">解除拉黑</button></div>`}
   const sub=t.type==='group'?tr((t.chars.length+1)+' 人',(t.chars.length+1)+' members'):(c0?kaoOf(c0.mood,t.msgs.length):'在线');
-  return{title:threadTitle(t),sub,cls:'chat'+(c0&&N?' dm':'')+(N&&v.sel?' selm':''),footCls,...(c0&&N?{barCls:'cav',head:av(c0,76)+`<span class="nm">${nmHTML(t,c0)}</span>`}:{}),
+  return{title:threadTitle(t),sub,cls:'chat'+(c0&&N?' dm':'')+(v.sel?' selm':''),footCls,...(c0&&N?{barCls:'cav',head:av(c0,76)+`<span class="nm">${nmHTML(t,c0)}</span>`}:{}),
     right,
     body:msgsHTML(t),foot,
     after};
@@ -2682,12 +2689,12 @@ const A={
   send(){sendMsg(thread(cur().id),$('#msgIn'))},
   msg(el){const t=thread(cur().id),i=+el.dataset.i,m=t.msgs[i];if(!m)return;
     const lastTheirs=m.from!=='me'&&!isMark(m)&&!blockedT(t)&&t.msgs.slice(i+1).every(x=>x.from!=='me'&&!isMark(x));
-    const plain=m.type!=='sticker'&&m.type!=='sys'&&!m.recalled;
-    if(S.look.cs==='new'&&cur().sel){const L=cur().sel,k=L.indexOf(i);if(k<0)L.push(i);else L.splice(k,1);render(true);return}
+    const plain=m.type!=='sticker'&&m.type!=='sys'&&m.type!=='fwd'&&!m.recalled;
+    if(cur().sel){const L=cur().sel,k=L.indexOf(i);if(k<0)L.push(i);else L.splice(k,1);render(true);return}
     if(S.look.cs==='new'&&plain&&m.img&&(m.type==='pic'||m.type==='img')&&el.classList?.contains('pmsg')){pvOpen(i);return}
     if(S.look.cs!=='new'){const o=(a,l,cls='')=>`<button class="opt ${cls}" data-a="${a}" data-i="${i}">${l}</button>`;
     sheet(`${plain&&m.img&&(m.type==='pic'||m.type==='img')?o('picView',m.vid?'播放':'看大图'):''}
-      ${plain?o('mQuote','引用')+o('mCopy','复制')+o('mEdit','编辑'):''}
+      ${plain?o('mQuote','引用')+o('mCopy','复制')+o('mEdit','编辑'):''}${o('selOn','多选')}
       ${!m.recalled&&m.type!=='sys'?o('mRecall','撤回'):''}
       ${m.recalled&&m.was?o('mReEdit','重新编辑'):''}
       ${lastTheirs?'<button class="opt" data-a="mRegen">重新生成</button>':''}
@@ -2700,8 +2707,14 @@ const A={
   lpClose(){$('#lp')?.remove()},
   picUnstage(el){const v=cur();v.pics?.splice(+el.dataset.i,1);render(true)},
   picView(el){const m=thread(cur().id)?.msgs[+el.dataset.i];if(!m?.img)return;if(S.look.cs==='new'||m.vid){closeSheet();$('#lp')?.remove();pvOpen(+el.dataset.i);return}picSheet(m.img,m.type==='pic'?m.content:'')},
-  selOn(el){$('#lp')?.remove();cur().sel=[+el.dataset.i];render(true)},
+  selOn(el){$('#lp')?.remove();closeSheet();cur().sel=[+el.dataset.i];render(true)},
   selX(){delete cur().sel;render(true)},
+  selFwd(){const v=cur(),t=thread(v.id),L=[...(v.sel||[])].sort((a,b)=>a-b).map(i=>t.msgs[i]).filter(m=>m&&!m.recalled&&m.type!=='sys'&&!isQuiet(m));if(!L.length){toast(tr('这几条转不了','Nothing to forward'));return}
+    pendFwd=fwdOf(t,L);const T=S.threads.filter(x=>x!==t&&(x.type==='group'||visible(charById(x.chars[0])))).sort((a,b)=>(b.t||0)-(a.t||0)),C=S.chars.filter(c=>visible(c)&&!S.threads.some(x=>x.type==='dm'&&x.chars[0]===c.id));
+    if(!T.length&&!C.length){toast(tr('没有能转给的人','No one to forward to'));return}
+    sheet(`<h3>${tr('转发给','Forward to')}</h3>`+T.map(x=>`<button class="opt" data-a="fwdTo" data-t="${x.id}">${esc(threadTitle(x))}</button>`).join('')+C.map(c=>`<button class="opt" data-a="fwdTo" data-c="${c.id}">${esc(dn(c))}</button>`).join('')+`<button class="opt" data-a="closeSheet">${tr('取消','Cancel')}</button>`)},
+  fwdTo(el){if(!pendFwd)return;const t=el.dataset.t?thread(el.dataset.t):dmFor(el.dataset.c);if(!t)return;closeSheet();if(pushMine(t,{...pendFwd})){pendFwd=null;delete cur().sel;stack=[{v:'threads'}];go({v:'chat',id:t.id})}},
+  fwdOpen(el){if(cur().sel)return A.msg(el);const m=thread(cur().id)?.msgs[+el.dataset.i];if(!m?.items)return;sheet(`<h3>${esc(m.title)}</h3><div class="fwl">${m.items.map(x=>`<div class="fwr"><b>${esc(fwdWho(x))}</b>${x.img?`<img ${picAttr(x.img)} alt="">`:''}${x.img&&x.p==='[照片]'?'':`<p>${esc(x.p)}</p>`}</div>`).join('')}</div><button class="opt" data-a="closeSheet">${tr('关闭','Close')}</button>`);fillPics()},
   selCopy(){const t=thread(cur().id),L=[...(cur().sel||[])].sort((a,b)=>a-b).map(i=>t.msgs[i]).filter(Boolean);if(!L.length)return;copy(L.map(m=>m.type==='text'?m.content:pv(m)).join('\n'),tr('复制好了','Copied'));delete cur().sel;render(true)},
   selDel(el){const L=cur().sel||[];if(!L.length)return;confirmTap(el,()=>{const t=thread(cur().id),out=[];let below=0;[...L].sort((a,b)=>b-a).forEach(i=>{if(!t.msgs[i])return;if(i<(t.sumUpTo||0))below++;out.push(...t.msgs.splice(i,1))});if(below)t.sumUpTo=Math.max(0,t.sumUpTo-below);unsay(t,out);delete cur().sel;save();render(true)})},
   stopGen(){const t=thread(cur()?.id),sc=t&&STOP.get(t.id);if(!sc)return;sc.off=1;sc.ctl?.abort()},
