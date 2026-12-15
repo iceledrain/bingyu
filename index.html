@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.14.4';</script>
+<script>window.BYJ_VER='2026.12.15.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1430,7 +1430,10 @@ const dayDiff=t=>Math.round((locNow().setHours(0,0,0,0)-locDate(t).setHours(0,0,
 const dayLabel=t=>{const d=locDate(t);return`${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}`};
 const dayWord=n=>n===1?'昨天':n===2?'前天':n+'天前';
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-function logEvent(who,text){text=String(text).replace(/\s+/g,' ').trim();(S.events||=[]).push({id:uid(),t:Date.now(),who,me:mask(who).id,text:wholeText(text,120)});if(S.events.length>1000)S.events.splice(0,S.events.length-1000)}
+function logEvent(who,text,pid,rid){text=String(text).replace(/\s+/g,' ').trim();(S.events||=[]).push({id:uid(),t:Date.now(),who,me:mask(who).id,text:wholeText(text,120),...(pid?{pid}:{}),...(rid?{rid}:{})});if(S.events.length>1000)S.events.splice(0,S.events.length-1000)}
+const evSnip=x=>String(x||'').replace(/\s+/g,' ').trim().slice(0,24);
+const evPost=(e,p,r)=>r?e.rid===r.id||!e.rid&&!!evSnip(r.text)&&e.text.includes('朋友圈下')&&e.text.includes(evSnip(r.text)):e.pid===p.id||!e.pid&&e.text.includes('朋友圈：「'+evSnip(postDesc(p)))||(p.replies||[]).some(x=>evPost(e,p,x));
+function evDrop(f){const G=S.evGone||=[];S.events=(S.events||[]).filter(e=>{if(!f(e))return true;G.push(e.id);return false});if(G.length>3000)G.splice(0,G.length-3000)}
 function evWipeApply(s){const w=s.evWipe||{},mw=s.memWipe||{},gone=new Set(s.evGone||[]);
   (s.chars||[]).forEach(c=>{const at=w[c.id]||0,mt=Math.max(at,mw[c.id]||0);if(at&&(c.evFrom||0)<at)c.evFrom=at;if(mt&&c.longMem&&(c.memT||0)<mt){c.longMem='';c.memAt=Math.max(c.memAt||0,mt)}});
   s.events=(s.events||[]).filter(e=>!gone.has(e.id)&&!(e.who&&w[e.who]&&e.t<w[e.who]))}
@@ -1557,7 +1560,7 @@ function buildCtx(t,o={}){
     if(mode==='offline'){if(m.type==='narr'&&histStart+i>curAt)rows.push({role:m.from==='me'?'user':'assistant',content:m.content});return}
     if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
     if(!isMark(m)){run=null;if(m.type!=='sys')mem=0}
-    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name)+(m.type==='file'&&m.text&&i>=hist.length-30?(x=>`\n"""\n${x}${x.length<m.text.trim().length?'……':''}\n"""`)(wholeText(m.text,8000)):''),...(imgIdx.has(i)?{imgs:m.type==='fwd'?m.items.filter(x=>x.img).map(x=>x.img).slice(0,9):[m.img,...(m.vid&&m.frames||[])]}:{}),...(isMark(m)&&mem?{bg:1}:{})});
+    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name)+(m.type==='file'&&m.text?`\n"""\n${m.text.trim()}\n"""`:''),...(imgIdx.has(i)?{imgs:m.type==='fwd'?m.items.filter(x=>x.img).map(x=>x.img).slice(0,9):[m.img,...(m.vid&&m.frames||[])]}:{}),...(isMark(m)&&mem?{bg:1}:{})});
     if(m.rx&&m.from!=='me'&&m.from!=='sys'&&S.look.cs==='new'&&rxOk(m))rows.push({role:'user',content:`（${me.name}贴了${m.rx}）`})});
   const msgs=[...pre,...rows,...(o.lines||[])];
   {const end=msgs.length,la=msgs.map(x=>x.role).lastIndexOf('assistant')+1;
@@ -1911,9 +1914,9 @@ async function charReply(p,c,toWhat,toId,toName){
   const sys=sysFor(c,charLore(c,postDesc(p)+'\n'+thr+'\n'+(toWhat||''))+'你在刷微信朋友圈。'+extraFor(c));
   let txt;try{txt=await callAI(sys,[{role:'user',content:ask,...(imgs.length?{imgs}:{})}],{max:1024,side:true})}catch(e){if(!imgs.length)throw e;txt=await callAI(sys,[{role:'user',content:ask}],{max:1024,side:true})}
   const line=(String(txt).split('\n').map(s=>s.trim()).filter(Boolean)[0]||'').replace(new RegExp('^'+c.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:：]\\s*'),'').replace(/^["“「]|["”」]$/g,'');if(!line)return;
-  (p.replies||=[]).push({id:uid(),author:c.id,text:line,t:Date.now(),likes:[],...(toId?{to:toId}:{})});
+  const rr={id:uid(),author:c.id,text:line,t:Date.now(),likes:[],...(toId?{to:toId}:{})};(p.replies||=[]).push(rr);
   if(!(p.likes||[]).includes(c.id)&&p.author!==c.id&&Math.random()<.8)(p.likes||=[]).push(c.id);
-  logEvent(c.id,`${c.name}在${p.author==='me'?me.name:p.author===c.id?'自己':a.name}的朋友圈下${toId?'回复'+who:'评论'}：${line}`);save();
+  logEvent(c.id,`${c.name}在${p.author==='me'?me.name:p.author===c.id?'自己':a.name}的朋友圈下${toId?'回复'+who:'评论'}：${line}`,p.id,rr.id);save();
 }
 async function charPost(c){
   const me=mask(c),t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);
@@ -1926,7 +1929,7 @@ async function charPost(c){
   for(const l of String(txt).split('\n')){let rest=l;for(const m of l.matchAll(/\[(?:图片|照片|图)[:：]\s*([^\]]+)\]/g)){pics.push({desc:m[1].trim()});rest=rest.replace(m[0],'')}rest=rest.trim();if(rest)lines.push(rest)}
   const text=lines.join('\n').replace(/^["“「]|["”」]$/g,'').trim().slice(0,300);
   if(!text&&!pics.length)throw new Error('TA没想好发什么，再试一次');
-  const p={id:uid(),author:c.id,text,pics:pics.slice(0,9),t:Date.now(),likes:[],replies:[]};S.feed.push(p);c.postDay=ds(locNow());logEvent(c.id,`${c.name}发了朋友圈：「${postDesc(p)}」`);save();
+  const p={id:uid(),author:c.id,text,pics:pics.slice(0,9),t:Date.now(),likes:[],replies:[]};S.feed.push(p);c.postDay=ds(locNow());logEvent(c.id,`${c.name}发了朋友圈：「${postDesc(p)}」`,p.id);save();
   buzzChar(p,c).catch(()=>{});
   return p}
 async function buzzChar(p,c){const ref=()=>{if(onFeed()||cur()?.id===p.id)render(true)};
@@ -2326,8 +2329,8 @@ async function fileText(f){const n=f.name||'';if(/\.(docx|html?)$/i.test(n))retu
   const b=new Uint8Array(await f.arrayBuffer());if(b[0]===0xFF&&b[1]===0xFE)return new TextDecoder('utf-16le').decode(b).replace(/^\uFEFF/,'');
   let t=new TextDecoder('utf-8').decode(b);if(t.includes('\uFFFD'))try{t=new TextDecoder('gb18030').decode(b)}catch(e){}return t.replace(/^\uFEFF/,'')}
 async function sendFile(f){const t=thread(cur()?.id);if(!t||cur().v!=='chat')return;let x=null;try{x=await fileText(f)}catch(e){}
-  const fid=f.size<=25e6?uid():'';if(fid)try{await DB.set('file:'+fid,new Blob([await f.arrayBuffer()],{type:f.type||'application/octet-stream'}))}catch(e){}
-  const nm=f.name||'文件';pushMine(t,{type:'file',name:nm,size:f.size,mime:f.type||'',...(fid?{fid}:{}),...(x!=null?{text:String(x).slice(0,20000)}:{}),content:nm})}
+  const fid=f.size<=4e8?uid():'';if(fid)try{await DB.set('file:'+fid,new Blob([await f.arrayBuffer()],{type:f.type||'application/octet-stream'}))}catch(e){}
+  const nm=f.name||'文件';pushMine(t,{type:'file',name:nm,size:f.size,mime:f.type||'',...(fid?{fid}:{}),...(x!=null?{text:String(x)}:{}),content:nm})}
 async function vidSave(id,f){try{if(f.size>4e8)return;await DB.set('vid:'+id,new Blob([await f.arrayBuffer()],{type:f.type||'video/mp4'}))}catch(e){}}
 function picSheet(ref,desc,extra=''){viewRef=ref;sheet(`<img ${picAttr(ref)} alt="" style="width:100%;max-height:56vh;object-fit:contain;border-radius:12px;display:block">${desc?`<p class="hint" style="text-align:center">${esc(desc)}</p>`:''}<button class="opt" data-a="picSave">保存</button>${extra}${CANCEL}`)}
 async function savePic(u){let b=null;const id=picId(u);try{b=id?await DB.blob('img:'+id):await(await fetch(u)).blob()}catch(e){}
@@ -2842,13 +2845,13 @@ const A={
   delThread(el){confirmTap(el,()=>{const id=cur().id,t=thread(id);forgetChat(t);if(t&&t.type==='dm'){const c=charById(t.chars[0]);if(c)delete c.mood}S.threads=S.threads.filter(t=>t.id!==id);save();closeSheet();back()})},
   async myPost(){const tx=$('#postIn').value.trim(),pics=postDraft.pics.slice(0,9);if(!tx&&!pics.length){toast('写点什么，或者加张照片');return}
     const p={id:uid(),author:'me',text:tx,pics:pics.map(img=>({img})),t:Date.now(),likes:[],replies:[]};S.feed.push(p);postDraft.pics=[];postDraft.text='';
-    logEvent(null,`${mask().name}发了朋友圈：「${postDesc(p)}」`);save();if(cur()?.v==='moNew')back();else render();
+    logEvent(null,`${mask().name}发了朋友圈：「${postDesc(p)}」`,p.id);save();if(cur()?.v==='moNew')back();else render();
     try{await buzzMine(p)}catch(e){toast(e.message,5600)}},
   moRq(el){const p=S.feed.find(x=>x.id===el.dataset.id);if(!p)return;const r=el.dataset.r?(p.replies||[]).find(x=>x.id===el.dataset.r):null;
     if(r&&r.author==='me'){sheet(`<p class="hint" style="text-align:center">${esc(r.text)}</p><button class="opt red" data-a="moCDel" data-id="${p.id}" data-r="${r.id}">删除这条评论</button>${CANCEL}`);return}
     const rq=r?{id:r.id,name:authorOf(r.author,r).name}:null;
     if(cur()?.v==='post'&&cur().id===p.id){cur().rq=rq;render(true)}else go({v:'post',id:p.id,rq});setTimeout(()=>$('#replyIn')?.focus(),60)},
-  moCDel(el){const p=S.feed.find(x=>x.id===el.dataset.id);if(p)p.replies=(p.replies||[]).filter(x=>x.id!==el.dataset.r);save();closeSheet();render(true)},
+  moCDel(el){const p=S.feed.find(x=>x.id===el.dataset.id),r=p&&(p.replies||[]).find(x=>x.id===el.dataset.r);if(p)p.replies=(p.replies||[]).filter(x=>x!==r);if(r)evDrop(e=>evPost(e,p,r));save();closeSheet();render(true)},
   moPic(el){const p=S.feed.find(x=>x.id===el.dataset.id),x=p&&postPics(p)[+el.dataset.i];if(!x)return;
     if(x.img){picSheet(x.img,x.desc);return}
     sheet(`<h3>照片</h3><p style="white-space:pre-wrap;line-height:1.7;margin:0 4px 10px">${esc(x.desc||'')}</p>${CANCEL}`)},
@@ -2859,10 +2862,10 @@ const A={
     try{await charPost(c);$('#toast').hidden=true;if(onFeed())render();else toast(dn(c)+' 发好了，在朋友圈里看')}catch(e){toast(e.message,5600)}},
   openPost(el){go({v:'post',id:el.dataset.id})},
   like(el){const p=S.feed.find(x=>x.id===el.dataset.id);p.likes=p.likes||[];const i=p.likes.indexOf('me');i<0?p.likes.push('me'):p.likes.splice(i,1);save();render(true)},
-  delPost(el){confirmTap(el,()=>{S.feed=S.feed.filter(x=>x.id!==el.dataset.id);save();if(cur().v==='post')back();else render(true)})},
+  delPost(el){confirmTap(el,()=>{const p=S.feed.find(x=>x.id===el.dataset.id);S.feed=S.feed.filter(x=>x!==p);if(p)evDrop(e=>evPost(e,p));save();if(cur().v==='post')back();else render(true)})},
   async replyPost(){const v=cur(),p=S.feed.find(x=>x.id===v.id),tx=$('#replyIn').value.trim();if(!tx)return;const rq=v.rq;v.rq=null;
     const mine={id:uid(),author:'me',text:tx,t:Date.now(),likes:[],...(rq?{to:rq.id}:{})};(p.replies||=[]).push(mine);
-    logEvent(p.author==='me'?null:p.author,`${mask().name}在${p.author==='me'?'自己':authorOf(p.author,p).name}的朋友圈下${rq?'回复'+rq.name:'评论'}：${tx}`);save();render();
+    logEvent(p.author==='me'?null:p.author,`${mask().name}在${p.author==='me'?'自己':authorOf(p.author,p).name}的朋友圈下${rq?'回复'+rq.name:'评论'}：${tx}`,p.id,mine.id);save();render();
     const tgt=rq?p.replies.find(x=>x.id===rq.id):null;let c=null;
     if(tgt){if(tgt.author!=='me')c=charById(tgt.author)}
     else if(p.author!=='me')c=charById(p.author);
