@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.5';</script>
+<script>window.BYJ_VER='2026.12.15.6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1960,12 +1960,22 @@ function shareSheet(m){const chars=S.chars.filter(visible);
 
 const audio=new Audio();audio.preload='metadata';
 const mState={playing:false,loaded:null,res:[],q:'',busy:false};
-const MAPI='https://music-api.gdstudio.xyz/api.php';
-async function mApi(q,k=0){let r;try{r=await fetch(MAPI+'?'+new URLSearchParams(q))}catch(e){if(!k){await new Promise(f=>setTimeout(f,1500));return mApi(q,1)}throw new Error('音乐接口连不上，检查一下网络')}const d=await r.json().catch(()=>null);if(!r.ok||!d){if(!k&&r.status>=500){await new Promise(f=>setTimeout(f,1500));return mApi(q,1)}throw new Error('音乐接口出错了 '+r.status)}return d}
+const MAPI='https://music-api.gdstudio.xyz/api.php',MAPI2='https://api.i-meto.com/meting/api',metoSong=new Map();let gdDown=0;
+async function mGD(q){const r=await fetch(MAPI+'?'+new URLSearchParams(q)),d=await r.json().catch(()=>null);if(!r.ok||!d)throw new Error(r.status);return d}
+async function mMetoSong(id){if(metoSong.has(id))return metoSong.get(id);const r=await fetch(MAPI2+'?'+new URLSearchParams({server:'netease',type:'song',id})),x=(await r.json().catch(()=>null))?.[0];if(!x?.url)throw new Error('这首拿不到音频，可能是版权原因');metoSong.set(id,x);return x}
+async function mMeto(q){if(q.source!=='netease')return q.types==='search'?[]:{};
+  if(q.types==='search'){const r=await fetch(MAPI2+'?'+new URLSearchParams({server:'netease',type:'search',id:q.name})),d=await r.json().catch(()=>null);if(!r.ok||!Array.isArray(d))throw new Error(r.status);
+    return d.slice(0,q.count||20).map(x=>{const id=(String(x.url).match(/[?&]id=(\d+)/)||[])[1];if(id)metoSong.set(id,x);return{name:x.title,artist:[x.author],album:'',id,pic_id:''}}).filter(x=>x.id)}
+  if(q.types==='lyric'){try{const x=await mMetoSong(String(q.id)),r=await fetch(x.lrc);return{lyric:r.ok?await r.text():'',tlyric:''}}catch(e){return{lyric:'',tlyric:''}}}
+  if(q.types==='url'){const x=await mMetoSong(String(q.id)),r=await fetch(x.url,{redirect:'manual'});return r.type==='opaqueredirect'||r.ok?{url:x.url,pic:x.pic}:{}}
+  return{}}
+async function mApi(q){if(Date.now()>gdDown){try{return await mGD(q)}catch(e){gdDown=Date.now()+600e3}}
+  try{return await mMeto(q)}catch(e){throw/^这首/.test(e.message)?e:new Error('音乐接口连不上，检查一下网络')}}
 async function mSearch(q,src='netease'){const d=await mApi({types:'search',source:src,name:q,count:20,pages:1});
   return(Array.isArray(d)?d:[]).map(x=>({title:x.name,artist:[].concat(x.artist||[]).join(' / '),album:x.album||'',online:{src,id:String(x.url_id||x.id),pic:x.pic_id||''}}))}
 async function mAlt(s,e){const k=x=>String(x||'').toLowerCase().replace(/[\s（(].*$/,'');try{const r=(await mSearch((s.title+' '+(s.artist||'')).trim(),'kuwo')).find(x=>k(x.title)===k(s.title));if(r)return await mOnline({online:r.online,cover:1})}catch(x){}throw e}
 async function mOnline(s){let d={};for(let k=0;k<3&&!d.url;k++){if(k)await new Promise(r=>setTimeout(r,700));d=await mApi({types:'url',source:s.online.src,id:s.online.id,br:320}).catch(e=>{if(k>1)throw e;return{}})}if(!d.url)throw new Error('这首拿不到音频，可能是版权原因');
+  if(!s.cover&&d.pic){s.cover=d.pic;save()}
   if(!s.cover&&s.online.pic)mApi({types:'pic',source:s.online.src,id:s.online.pic,size:800}).then(p=>{if(p.url){s.cover=p.url.replace(/^http:/,'https:');save();if(cur()?.v==='music')render(true)}}).catch(()=>{});
   return d.url.replace(/^http:/,'https:')}
 const songById=id=>S.music.songs.find(s=>s.id===id);
