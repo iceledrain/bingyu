@@ -2629,7 +2629,7 @@ itemEdit(v){
 },
 music(v){return musicView(v)},
 video(){const c=charById(S.music.with),me=mask();
-  const row=(y,a,i)=>`<button class="vrow${y.id===vState.id?' on':''}" data-a="${a}" data-i="${i}"><span class="vth" style="background-image:url(${ytCov(y.id)})">${y.dur?`<small>${esc(y.dur)}</small>`:''}</span><span class="vmeta"><b>${esc(y.raw||y.title)}</b><small>${esc(y.ch||y.artist||'')}</small></span></button>`;
+  const row=(y,a,i)=>{const id=y.id||y.online?.id;return`<button class="vrow${id===vState.id?' on':''}" data-a="${a}" data-i="${i}"><span class="vth" style="background-image:url(${ytCov(id)})">${y.dur?`<small>${esc(y.dur)}</small>`:''}</span><span class="vmeta"><b>${esc(y.raw||y.title)}</b><small>${esc(y.ch||y.artist||'')}</small></span></button>`};
   return{title:'视频',sub:c?'和 '+dn(c)+' 一起看':'',body:`${vState.id&&!mState.yt?'<div class="vslot" id="vslot"></div>':''}
   <div class="panel"><div class="inline" style="flex-wrap:nowrap"><input type="text" id="vQ" value="${esc(vState.q)}" enterkeyhint="search" aria-label="搜视频"><button class="btn" data-a="vFind">${vState.busy?'搜索中…':'搜索'}</button></div>
     <div class="duo">${av(me,26)}${c?`<button data-a="vInvite" aria-label="换一起看的人">${av(c,26)}</button>`:`<button class="addw" data-a="vInvite" aria-label="邀请 TA 一起看">+</button>`}</div>
