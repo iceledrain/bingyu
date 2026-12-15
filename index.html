@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.14';</script>
+<script>window.BYJ_VER='2026.12.15.15';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -302,6 +302,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .more{align-self:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:12px;color:var(--deep)}
 #np{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--bt) + 53px);z-index:45;display:flex;align-items:center;gap:7px;max-width:62vw;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(var(--panel-rgb),.8);color:var(--ink);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:12.5px;line-height:1.2}
 #ytb{position:fixed;z-index:6;left:-400px;top:0;width:200px;height:200px;border-radius:14px;overflow:hidden;background:#000}#ytb iframe{display:block;width:100%;height:100%;border:0}
+.vslot{position:sticky;top:0;z-index:2;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;margin:10px 0}
+.vrow{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;padding:8px 0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.vth{position:relative;flex:none;width:128px;aspect-ratio:16/9;border-radius:8px;background:var(--accent-soft) center/cover;filter:grayscale(1)}
+.vth small{position:absolute;right:4px;bottom:4px;font-size:11px;line-height:1.3;padding:0 4px;border-radius:4px;background:rgba(0,0,0,.7);color:#fff}
+.vmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.vmeta b{font-weight:500;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vmeta small{color:var(--muted);font-size:12px}.vrow.on .vmeta b{color:var(--deep)}
 #np b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 #np svg{width:13px;height:13px;flex:none;display:block}#np .npx{flex:none;margin:-6px -10px -6px -3px;padding:8px 10px}
 #toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + var(--sab));z-index:50;max-width:min(88vw,440px);background:rgba(var(--panel-rgb),.96);color:var(--ink);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:10px 16px;border-radius:16px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(143,143,143,.25);word-break:break-word}
@@ -836,7 +841,7 @@ const def=()=>({v:4,loc:null,wx:{},
   offline:{style:'',words:1000,evRate:10,books:[]},
   offStyles:[],
   threads:[],feed:[],days:[],cal:{per:[]},
-  music:{songs:[],cur:null,with:null,mode:'all'},
+  music:{songs:[],cur:null,with:null,mode:'all'},vids:[],
   stickers:{groups:[{id:'g1',name:'默认',items:[]}]},
   lastTick:0,events:[],evWipe:{},memWipe:{},evGone:[],bkKey:false,lastSeen:0,
   tok:{n:0,i:0,o:0,by:{},since:Date.now()}
@@ -852,7 +857,7 @@ function mergeState(d){
   delete s.soc;delete s.qw;delete s.regex;delete s.memo;delete s.memoF;if(!Array.isArray(s.bill))s.bill=[];if(!Array.isArray(s.sleep))s.sleep=[];if(s.billV===1){s.billV=2;const B2={'穿':'穿搭','房租水电':'居住'};for(const b of s.bill)if(B2[b.c])b.c=B2[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>B2[x]||x))]}
   if(!s.billV){s.billV=2;const BM={'食品烟酒':'吃喝','衣着':'穿搭','居住':'居住','生活用品及服务':'日用','交通通信':'交通','教育文化娱乐':'娱乐','医疗保健':'医疗','护肤':'日用','订阅':'娱乐','其他用品及服务':'其他','工资性收入':'工资','经营净收入':'奖金','财产净收入':'其他','转移净收入':'其他'};for(const b of s.bill)if(BM[b.c])b.c=BM[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>BM[x]||x))]}if(s.look)delete s.look.memoList;
   
-  s.music=Object.assign(def().music,d.music&&typeof d.music==='object'?d.music:{});if(!Array.isArray(s.music.songs))s.music.songs=[];delete s.music.rec;
+  s.music=Object.assign(def().music,d.music&&typeof d.music==='object'?d.music:{});if(!Array.isArray(s.music.songs))s.music.songs=[];delete s.music.rec;if(!Array.isArray(s.vids))s.vids=[];
   s.masks.forEach(m=>{if(!m.name||m.name==='我')m.name='user'});
   s.tok=Object.assign(def().tok,d.tok||{});if(!s.tok.by||typeof s.tok.by!=='object')s.tok.by={};
   s.presets=[];delete s.activePreset;delete s.ov;s.presets.forEach(noMk);if(!s.masks.length)s.masks=def().masks;
@@ -971,6 +976,7 @@ const ICONS={
   image:SV('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>'),
   mic:SV('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
   phone:SV('<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5L16 14l4 1.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>'),
+  tube:SV('<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.2 9.2v5.6l4.6-2.8z"/>'),
   video:SV('<rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3z"/>'),
   hang:SV('<path d="M3.5 13.5c4.7-4.2 12.3-4.2 17 0l-1.8 2.6-3.3-1.2-.6-2.4a10 10 0 0 0-5.6 0l-.6 2.4-3.3 1.2z" fill="currentColor"/>'),
   speaker:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
@@ -985,7 +991,7 @@ const ICONS={
   cal:SV('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.7-2.6-3.3a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.3-2.6 3.3z" fill="currentColor" stroke="none"/>'),
 };
 const APPS=[
-  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'music',name:'音乐',v:'music'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'settings',name:'设置',v:'settings'}];
+  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'music',name:'音乐',v:'music'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'settings',name:'设置',v:'settings'},{id:'tube',name:'视频',v:'video'}];
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):0;
   return`<button class="ic-app" data-a="open" data-v="${a.v}" aria-label="${a.name}"><span class="ic-g">${ICONS[a.id]}${n?`<span class="badge">${n>99?'99+':n}</span>`:''}</span><span class="ic-n">${a.name}</span></button>`}
 
@@ -1241,7 +1247,7 @@ let painted;
 let wpTone='',wpToneOf='';
 function wpToneLoad(){const wp=S.look.wallpaper||'';if(wpToneOf===wp)return;wpToneOf=wp;wpTone='';if(!wp)return;const im=new Image();im.onload=()=>{if(wpToneOf!==wp)return;try{const W=24,H=52,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);
   const d=g.getImageData(0,0,W,7).data,n=d.length/4,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j];wpTone='rgb('+a.map((v,j)=>Math.round(v/n*.36+[28,28,30][j]*.4)).join(',')+')';paintCanvas()}catch(e){}};im.src=wp}
-const FLAT=new Set(['settings','chatPrefs','stickers','apiEdit','presets','presetEdit','itemEdit','data','charEdit','maskEdit','books','bookEdit','entryEdit','groupEdit','summaryEdit','music','cal']);
+const FLAT=new Set(['settings','chatPrefs','stickers','apiEdit','presets','presetEdit','itemEdit','data','charEdit','maskEdit','books','bookEdit','entryEdit','groupEdit','summaryEdit','music','video','cal']);
 function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&!r.classList.contains('wp')&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:appEl.querySelector('.bar.cav')?'#000':'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
@@ -1513,6 +1519,7 @@ function buildCtx(t,o={}){
   {const kn=chars.map(x=>{const o=S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id||y.name===c.name)&&knows(x,c)).map(c=>c.name).slice(0,8);return o.length?`${x.name}认识${o.join('、')}`:''}).filter(Boolean);
     if(kn.length)ctxs.push(`【认识的人】${kn.join('；')}。`)}
   {const song=songById(S.music.cur);if(song&&mOn()&&chars.some(c=>c.id===S.music.with))tail.push(`【一起听】《${song.title}》${song.artist||''}`)}
+  {const v=vState.id&&S.vids.find(y=>y.id===vState.id);if(v&&vState.playing&&chars.some(c=>c.id===S.music.with))tail.push(`【一起看】《${v.raw}》${v.ch||''}`)}
   if(mode==='call'){const video=o.kind==='video';
     rules.push(video
       ?`视频电话，${me.name}看得见你。第一行用（）写镜头里你此刻的样子，20到50字，每次不一样；下面写你说的话，一两句，一句一行。要挂就最后一行写 [挂断]。`
@@ -1553,7 +1560,7 @@ function buildCtx(t,o={}){
   if(!group&&mode==='online'&&S.look.cs==='new')rules.push('单独写一行 [状态:你现在在干什么]，几个字。');
   const pre=items.filter(i=>i.role!=='system'&&!inChat(i)).map(i=>({role:i.role,content:mac(i.content)}));
   const nameOf=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
-  const imgAll=hist.map((m,i)=>m.type==='img'&&m.img||m.type==='fwd'&&m.items?.some(x=>x.img)?i:-1).filter(i=>i>=0),imgIdx=new Set(imgAll.slice(Math.max(0,Math.floor(imgAll.length/3)-1)*3));
+  const imgAll=hist.map((m,i)=>(m.type==='img'||m.type==='sys')&&m.img||m.type==='fwd'&&m.items?.some(x=>x.img)?i:-1).filter(i=>i>=0),imgIdx=new Set(imgAll.slice(Math.max(0,Math.floor(imgAll.length/3)-1)*3));
   const rows=[];let run=null,runK=null,mem=0,dk0='';
   hist.forEach((m,i)=>{
     if(isQuiet(m))return;
@@ -1973,20 +1980,22 @@ function ytClean(t){const t0=String(t||'');t=t0;const m=t.match(/【([^】]+)】
 async function ytSearch(q){const r=await fetch(YTR+encodeURIComponent(q)).catch(()=>null);if(!r?.ok)throw new Error('音乐接口连不上，检查一下网络');const t=await r.text(),dur={},out=[],seen=new Set();
   for(const m of t.matchAll(/\s(\d{1,2}:\d{2}(?::\d{2})?)\s[^\]\n]*\]\(https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})/g))dur[m[2]]??=m[1];
   for(const m of t.matchAll(/^### \[(.+)\]\(https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})[^\n]*\n[\s\S]{0,300}?\[([^\]\n]+)\]\(https:\/\/www\.youtube\.com\/(?:channel\/|@)/gm)){const id=m[2];if(seen.has(id)||!dur[id]||/^(合辑|Mix)\s*[-–]/.test(m[1]))continue;seen.add(id);
-    out.push({title:ytClean(m[1]),artist:m[3].trim(),online:{src:'yt',id}})}
+    out.push({title:ytClean(m[1]),raw:m[1],artist:m[3].trim(),dur:dur[id],online:{src:'yt',id}})}
   return out.slice(0,20)}
-let ytP=null,ytReady=null,ytIv=0;
+let ytP=null,ytReady=null,ytIv=0;const vState={id:null,cur:null,res:[],q:'',busy:false,playing:false};
 const ytOn=()=>!!(mState.yt&&ytP?.getPlayerState);
 function ytApi(){return ytReady||(ytReady=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytReady=null;sc.remove();no(new Error('音乐接口连不上，检查一下网络'))};document.head.appendChild(sc)}))}
-function ytPlace(){const b=$('#ytb');if(!b)return;const sl=isOpen()&&cur()?.v==='music'&&mState.yt&&mState.loaded===S.music.cur?$('#mPP'):null;
+function ytPlace(){const b=$('#ytb');if(!b)return;
+  if(isOpen()&&cur()?.v==='video'&&vState.id&&!mState.yt){const sl=$('#vslot');if(sl){const r=sl.getBoundingClientRect(),c=$('#content')?.getBoundingClientRect()||r,t=Math.max(0,c.top-r.top),bt=Math.max(0,r.bottom-c.bottom);b.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:12px;clip-path:inset(${t}px 0 ${bt}px 0 round 12px)`;return}}
+  const sl=isOpen()&&cur()?.v==='music'&&mState.yt&&mState.loaded===S.music.cur?$('#mPP'):null;
   if(!sl){b.style.cssText='';return}
   const r=sl.getBoundingClientRect(),c=$('#content')?.getBoundingClientRect()||r,t=Math.max(0,c.top-r.top),bt=Math.max(0,r.bottom-c.bottom);
   b.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;opacity:.011;border-radius:50%;clip-path:inset(${t}px 0 ${bt}px 0 round 999px);pointer-events:${ytP?.getPlayerState?.()===1?'none':'auto'}`}
 async function ytLoad(id,auto){if(!$('#ytb')){const b=document.createElement('div');b.id='ytb';b.innerHTML='<div id="ytp"></div>';document.body.appendChild(b);setInterval(ytPlace,400);document.addEventListener('scroll',ytPlace,true);addEventListener('resize',ytPlace)}
   await ytApi();
-  if(!ytP){await new Promise(ok=>{ytP=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{playsinline:1,rel:0,autoplay:auto?1:0},events:{onReady:()=>{if(auto)ytP.playVideo();ok()},onStateChange:ytState,onError:()=>{if(!mState.yt)return;mState.playing=false;mUI();toast('这首放不出来，可能链接失效了')}}})});return}
+  if(!ytP){await new Promise(ok=>{ytP=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{playsinline:1,rel:0,autoplay:auto?1:0},events:{onReady:()=>{if(auto)ytP.playVideo();ok()},onStateChange:ytState,onError:()=>{if(!mState.yt&&!vState.id)return;mState.playing=false;mUI();toast('这首放不出来，可能链接失效了')}}})});return}
   auto?ytP.loadVideoById(id):ytP.cueVideoById(id)}
-function ytState(e){if(!mState.yt)return;const st=e.data;clearInterval(ytIv);if(st===1)ytIv=setInterval(mTick,500);mState.playing=st===1||st===3&&mState.playing;mUI();ytPlace();if(st===0)mNext(true)}
+function ytState(e){const st=e.data;if(vState.id&&!mState.yt){vState.playing=st===1||st===3&&vState.playing;ytPlace();return}if(!mState.yt)return;clearInterval(ytIv);if(st===1)ytIv=setInterval(mTick,500);mState.playing=st===1||st===3&&mState.playing;mUI();ytPlace();if(st===0)mNext(true)}
 const pl={t:()=>(ytOn()?ytP.getCurrentTime():audio.currentTime)||0,d:()=>(ytOn()?ytP.getDuration():audio.duration)||0,paused:()=>ytOn()?ytP.getPlayerState()!==1:audio.paused,
   play(){ytOn()?ytP.playVideo():audio.play().catch(()=>toast('放不出来'))},pause(){ytOn()?ytP.pauseVideo():audio.pause()},seek(x){ytOn()?ytP.seekTo(x,true):audio.currentTime=x}};
 async function mSearch(q,src='netease'){let d;try{d=await mApi({types:'search',source:src,name:q,count:20,pages:1})}catch(e){if(src!=='netease')throw e;return ytSearch(q)}
@@ -2032,7 +2041,7 @@ async function mLoad(id,auto=true){
   if(S.music.cur!==id)return;
   if(src){mState.yt=0;audio.src=src;if(auto)audio.play().catch(()=>{mState.playing=false;mUI()})}
   else{try{let v=s.online?.src==='yt'?s.online.id:s.yt;if(!v){const r=(await ytSearch((s.title+' '+(s.artist||'')).trim()))[0];if(!r)throw err||new Error('在线没搜到《'+s.title+'》');v=s.yt=r.online.id;save()}
-      if(S.music.cur!==id)return;if(!s.cover){s.cover=ytCov(v);save()}audio.removeAttribute('src');mState.yt=1;await ytLoad(v,auto)}
+      if(S.music.cur!==id)return;if(!s.cover){s.cover=ytCov(v);save()}audio.removeAttribute('src');mState.yt=1;vState.id=null;vState.playing=false;await ytLoad(v,auto)}
     catch(e){if(S.music.cur!==id)return;mState.yt=0;audio.removeAttribute('src');audio.load();mState.playing=false;mState.loaded=null;toast(e.message,4200);if(cur()?.v==='music')render(true);return}}
   if(S.music.cur!==id)return;if(mState.lyr)mLyric(s);if(changed&&auto)togetherNote(s);
   if(isOpen()&&cur()?.v==='music')render(true);else mUI()}
@@ -2054,6 +2063,11 @@ function playShared(title,artist,by){let s=S.music.songs.find(x=>x.title.toLower
   go({v:'music'});mLoad(s.id)}
 function togetherNote(s){const c=charById(S.music.with);if(!c||!visible(c))return;const t=dmFor(c.id);
   const txt=`正在一起听《${s.title}》${s.artist?' — '+s.artist:''}`;const last=t.msgs[t.msgs.length-1];if(last&&last.type==='sys'&&last.content===txt)return;sysMsg(t,txt);t.t=Date.now();save();onThreadUpdate(t)}
+async function vPlay(x){audio.pause();if(mState.yt){mState.yt=0;mState.playing=false;mState.loaded=null;mUI()}
+  const changed=vState.id!==x.id;vState.id=x.id;vState.cur=x;vState.playing=false;S.vids=[{id:x.id,raw:x.raw||x.title,ch:x.ch||x.artist||'',dur:x.dur||'',t:Date.now()},...S.vids.filter(y=>y.id!==x.id)].slice(0,30);save();render(true);
+  try{await ytLoad(x.id,true)}catch(e){toast(e.message,4200)}ytPlace();if(changed)watchNote(S.vids[0])}
+async function watchNote(x){const c=charById(S.music.with);if(!c||!visible(c))return;const t=dmFor(c.id);sysMsg(t,`正在一起看《${x.raw}》${x.ch?' — '+x.ch:''}`);const m=t.msgs[t.msgs.length-1];t.t=Date.now();save();onThreadUpdate(t);
+  try{const b=await(await fetch(ytCov(x.id))).blob();m.img=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});save()}catch(e){}}
 function musicView(v={}){mPing();
   const s=songById(S.music.cur),c=charById(S.music.with),me=mask(),L=[...S.music.songs].sort((a,b)=>(b.lastAt||b.t||0)-(a.lastAt||a.t||0)),F=favSongs(),tab=v.tab==='fav'?'fav':'play';
   const heart=x=>`<button class="mfav${x.fav?' on':''}" data-a="mFav" data-id="${x.id}" aria-label="${x.fav?'取消收藏':'收藏'}">${XI.like}</button>`;
@@ -2614,6 +2628,14 @@ itemEdit(v){
     <div class="btns"><button class="btn red" data-a="delItem">删除</button></div>`};
 },
 music(v){return musicView(v)},
+video(){const c=charById(S.music.with),me=mask();
+  const row=(y,a,i)=>`<button class="vrow${y.id===vState.id?' on':''}" data-a="${a}" data-i="${i}"><span class="vth" style="background-image:url(${ytCov(y.id)})">${y.dur?`<small>${esc(y.dur)}</small>`:''}</span><span class="vmeta"><b>${esc(y.raw||y.title)}</b><small>${esc(y.ch||y.artist||'')}</small></span></button>`;
+  return{title:'视频',sub:c?'和 '+dn(c)+' 一起看':'',body:`${vState.id&&!mState.yt?'<div class="vslot" id="vslot"></div>':''}
+  <div class="panel"><div class="inline" style="flex-wrap:nowrap"><input type="text" id="vQ" value="${esc(vState.q)}" enterkeyhint="search" aria-label="搜视频"><button class="btn" data-a="vFind">${vState.busy?'搜索中…':'搜索'}</button></div>
+    <div class="duo">${av(me,26)}${c?`<button data-a="vInvite" aria-label="换一起看的人">${av(c,26)}</button>`:`<button class="addw" data-a="vInvite" aria-label="邀请 TA 一起看">+</button>`}</div>
+    ${vState.res.length?vState.res.map((y,i)=>row(y,'vPick',i)).join('')+'<button class="tb" data-a="vClear" style="align-self:flex-start">收起结果</button>':''}</div>
+  ${S.vids.length?`<div class="panel"><h2>最近看的<span class="pill">${S.vids.length} 个</span></h2>${S.vids.map((y,i)=>row(y,'vHist',i)).join('')}</div>`:''}`,
+  after(){ytPlace()}}},
 weather(v){const L=S.loc;
   if(!L)return{title:'天气',body:`<div class="empty"><big>还没设城市</big><button class="btn" data-a="setCity">设置城市</button><button class="btn o" data-a="cityHere">用我现在的位置</button></div>`};
   const w=wxNow(L),hs=wxHours(L),others=S.chars.filter(c=>visible(c)&&c.loc&&wxKey(c.loc)!==wxKey(L));
@@ -2764,6 +2786,16 @@ mState.q=q;mState.busy=true;render(true);
   mSongMenu(el){const s=songById(el.dataset.id);if(!s)return;
     sheet(`<h3>${esc(s.title)}</h3><p class="hint" style="text-align:center">${esc(s.artist||'未知歌手')}</p><button class="opt" data-a="mPlay" data-id="${s.id}">播放</button><button class="opt" data-a="mFav" data-id="${s.id}">${s.fav?'取消收藏':'收藏'}</button><button class="opt" data-a="shareSong" data-id="${s.id}">分享给 TA</button><button class="opt red" data-a="mSongDel" data-id="${s.id}">${s.fav?'从最近和收藏里删掉':'删除'}</button>${CANCEL}`)},
   mSongDel(el){const id=el.dataset.id;S.music.songs=S.music.songs.filter(s=>s.id!==id);if(S.music.cur===id){S.music.cur=null;mState.loaded=null;audio.pause();if(ytOn())ytP.stopVideo();mState.yt=0;audio.removeAttribute('src');mState.playing=false}save();closeSheet();render(true)},
+  async vFind(){const q=($('#vQ')?.value||vState.q||'').trim();if(!q){toast('输入想看的');return}if(vState.busy)return;vState.q=q;vState.busy=true;render(true);
+    try{vState.res=await ytSearch(q);if(!vState.res.length)toast('没搜到')}catch(e){toast(e.message,4200)}finally{vState.busy=false;if(cur()?.v==='video')render(true)}},
+  vClear(){vState.res=[];render(true)},
+  vPick(el){const x=vState.res[+el.dataset.i];if(x)vPlay({id:x.online.id,raw:x.raw,ch:x.artist,dur:x.dur})},
+  vHist(el){const x=S.vids[+el.dataset.i];if(x)vPlay(x)},
+  vInvite(){const fr=S.chars.filter(visible);if(!fr.length){toast('还没有能一起看的人');return}
+    sheet(`<h3>和谁一起看？</h3>`+fr.map(c=>`<button class="opt l" data-a="vWith" data-id="${c.id}">${av(c,32)}<span>${esc(dn(c))}</span>${S.music.with===c.id?' ✓':''}</button>`).join('')+`<button class="opt" data-a="vWith" data-id="">一个人看</button>${CANCEL}`)},
+  vWith(el){const id=el.dataset.id||null;S.music.with=id;save();closeSheet();const c=charById(id),x=vState.id&&S.vids.find(y=>y.id===vState.id);
+    if(c){const t=dmFor(c.id);sysMsg(t,`你邀请 ${dn(c)} 一起看视频${x?'：《'+x.raw+'》':''}`);t.msgs[t.msgs.length-1].ai=`${mask(c).name}邀请你一起看视频${x?`，现在放的是《${x.raw}》${x.ch?'，'+x.ch+'发的':''}`:'，还没选'}`;t.t=Date.now();save();onThreadUpdate(t);if(x)watchNote(x)}
+    render(true)},
   mInvite(){const fr=S.chars.filter(visible);if(!fr.length){toast('还没有能一起听的人');return}
     sheet(`<h3>和谁一起听？</h3>`+fr.map(c=>`<button class="opt l" data-a="mWith" data-id="${c.id}">${av(c,32)}<span>${esc(dn(c))}</span>${S.music.with===c.id?' ✓':''}</button>`).join('')+`<button class="opt" data-a="mWith" data-id="">一个人听</button>${CANCEL}`)},
   mWith(el){const id=el.dataset.id||null;S.music.with=id;save();closeSheet();const c=charById(id);
@@ -3106,7 +3138,7 @@ mState.q=q;mState.busy=true;render(true);
   resetAll(el){if(lostDb){toast('存档库没连上，刷新再试');return}confirmTap(el,()=>{S=mergeState(null);gone=0;ready=seen=1;force=2;save();picGC();applyLook();toRoot();toast('清空了')})}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el)}});
-document.addEventListener('keydown',e=>{const id=e.target.id;if(id==='mQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();A.mFind();return}if(id==='callIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();A.callSend();return}
+document.addEventListener('keydown',e=>{const id=e.target.id;if(id==='mQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();A.mFind();return}if(id==='vQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();A.vFind();return}if(id==='callIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();A.callSend();return}
   if(id!=='msgIn'||e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229)return;e.preventDefault();A.send()});
 
 document.addEventListener('pointerup',()=>{const d=document,r=d.documentElement;if(d.fullscreenElement)return;try{(r.requestFullscreen||r.webkitRequestFullscreen)?.call(r)?.catch?.(()=>{})}catch(e){}setAppH()},{passive:true});
