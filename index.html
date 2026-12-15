@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.13';</script>
+<script>window.BYJ_VER='2026.12.15.14';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -302,7 +302,6 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .more{align-self:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:12px;color:var(--deep)}
 #np{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--bt) + 53px);z-index:45;display:flex;align-items:center;gap:7px;max-width:62vw;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(var(--panel-rgb),.8);color:var(--ink);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:12.5px;line-height:1.2}
 #ytb{position:fixed;z-index:6;left:-400px;top:0;width:200px;height:200px;border-radius:14px;overflow:hidden;background:#000}#ytb iframe{display:block;width:100%;height:100%;border:0}
-.ytslot{width:100%;aspect-ratio:16/9;border-radius:14px;background:#000}
 #np b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 #np svg{width:13px;height:13px;flex:none;display:block}#np .npx{flex:none;margin:-6px -10px -6px -3px;padding:8px 10px}
 #toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + var(--sab));z-index:50;max-width:min(88vw,440px);background:rgba(var(--panel-rgb),.96);color:var(--ink);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:10px 16px;border-radius:16px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(143,143,143,.25);word-break:break-word}
@@ -1968,7 +1967,7 @@ function mPing(){if(Date.now()<gdPing)return;gdPing=Date.now()+600e3;mGD({types:
 async function mApi(q){if(Date.now()>gdDown){try{return await mGD(q)}catch(e){gdDown=gdPing=Date.now()+600e3}}
   throw new Error('音乐接口连不上，检查一下网络')}
 const mOn=()=>mState.playing;
-const YTR='https://r.jina.ai/https://www.youtube.com/results?search_query=',ytCov=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const YTR='https://r.jina.ai/https://www.youtube.com/results?search_query=',ytCov=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 function ytClean(t){const t0=String(t||'');t=t0;const m=t.match(/【([^】]+)】/);if(m&&!/MV|官方|Official|歌词|歌詞|Lyric/i.test(m[1]))t=m[1];
   return t.replace(/\s*[(（\[［【][^)）\]］】]*(MV|M\/V|Official|官方|歌词|歌詞|Lyric|Audio|HD|4K|動態|动态|高音質|高音质|無損|无损|Music Video)[^)）\]］】]*[)）\]］】]/gi,'').replace(/\s*[-|｜]\s*(Official|官方|Music Video|MV|Lyric|歌词|歌詞)[\s\S]*$/i,'').trim()||t0}
 async function ytSearch(q){const r=await fetch(YTR+encodeURIComponent(q)).catch(()=>null);if(!r?.ok)throw new Error('音乐接口连不上，检查一下网络');const t=await r.text(),dur={},out=[],seen=new Set();
@@ -1979,15 +1978,15 @@ async function ytSearch(q){const r=await fetch(YTR+encodeURIComponent(q)).catch(
 let ytP=null,ytReady=null,ytIv=0;
 const ytOn=()=>!!(mState.yt&&ytP?.getPlayerState);
 function ytApi(){return ytReady||(ytReady=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytReady=null;sc.remove();no(new Error('音乐接口连不上，检查一下网络'))};document.head.appendChild(sc)}))}
-function ytPlace(){const b=$('#ytb');if(!b)return;const sl=isOpen()&&cur()?.v==='music'&&mState.yt?$('#ytslot'):null;
+function ytPlace(){const b=$('#ytb');if(!b)return;const sl=isOpen()&&cur()?.v==='music'&&mState.yt&&mState.loaded===S.music.cur?$('#mPP'):null;
   if(!sl){b.style.cssText='';return}
   const r=sl.getBoundingClientRect(),c=$('#content')?.getBoundingClientRect()||r,t=Math.max(0,c.top-r.top),bt=Math.max(0,r.bottom-c.bottom);
-  b.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:inset(${t}px 0 ${bt}px 0 round 14px)`}
+  b.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;opacity:.011;border-radius:50%;clip-path:inset(${t}px 0 ${bt}px 0 round 999px);pointer-events:${ytP?.getPlayerState?.()===1?'none':'auto'}`}
 async function ytLoad(id,auto){if(!$('#ytb')){const b=document.createElement('div');b.id='ytb';b.innerHTML='<div id="ytp"></div>';document.body.appendChild(b);setInterval(ytPlace,400);document.addEventListener('scroll',ytPlace,true);addEventListener('resize',ytPlace)}
   await ytApi();
   if(!ytP){await new Promise(ok=>{ytP=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{playsinline:1,rel:0,autoplay:auto?1:0},events:{onReady:()=>{if(auto)ytP.playVideo();ok()},onStateChange:ytState,onError:()=>{if(!mState.yt)return;mState.playing=false;mUI();toast('这首放不出来，可能链接失效了')}}})});return}
   auto?ytP.loadVideoById(id):ytP.cueVideoById(id)}
-function ytState(e){if(!mState.yt)return;const st=e.data;clearInterval(ytIv);if(st===1)ytIv=setInterval(mTick,500);mState.playing=st===1||st===3&&mState.playing;mUI();if(st===0)mNext(true)}
+function ytState(e){if(!mState.yt)return;const st=e.data;clearInterval(ytIv);if(st===1)ytIv=setInterval(mTick,500);mState.playing=st===1||st===3&&mState.playing;mUI();ytPlace();if(st===0)mNext(true)}
 const pl={t:()=>(ytOn()?ytP.getCurrentTime():audio.currentTime)||0,d:()=>(ytOn()?ytP.getDuration():audio.duration)||0,paused:()=>ytOn()?ytP.getPlayerState()!==1:audio.paused,
   play(){ytOn()?ytP.playVideo():audio.play().catch(()=>toast('放不出来'))},pause(){ytOn()?ytP.pauseVideo():audio.pause()},seek(x){ytOn()?ytP.seekTo(x,true):audio.currentTime=x}};
 async function mSearch(q,src='netease'){let d;try{d=await mApi({types:'search',source:src,name:q,count:20,pages:1})}catch(e){if(src!=='netease')throw e;return ytSearch(q)}
@@ -2072,7 +2071,7 @@ function musicView(v={}){mPing();
     <div class="inline" style="flex-wrap:nowrap"><input type="text" id="mQ" value="${esc(mState.q)}" enterkeyhint="search" aria-label="搜歌"><button class="btn" data-a="mFind">${mState.busy?'搜索中…':'搜索'}</button></div>
     ${mState.res.length?`<div class="mlist">${mState.res.map((x,i)=>`<button class="opt l" data-a="mPick" data-i="${i}"><span><b>${esc(x.title)}</b><small class="sec"> ${esc(x.artist)}</small></span><i>▶</i></button>`).join('')}</div><button class="tb" data-a="mClear" style="align-self:flex-start">收起结果</button>`:''}</div>
   <div class="player" style="${cov?`--cv:url(${esc(cov)})`:''}">
-    ${s&&mState.yt?'<div class="ytslot" id="ytslot"></div>':''}<div class="mtop"><button class="mcov" data-a="mLyr" aria-label="${mState.lyr?'收起歌词':'看歌词'}" style="${cov?`background-image:url(${esc(cov)})`:''}">${cov?'':'♪'}</button>
+    <div class="mtop"><button class="mcov" data-a="mLyr" aria-label="${mState.lyr?'收起歌词':'看歌词'}" style="${cov?`background-image:url(${esc(cov)})`:''}">${cov?'':'♪'}</button>
       <div class="mi"><b>${s?esc(s.title):'还没有在放歌'}</b><small>${s?esc(s.artist||'未知歌手'):''}</small><div class="duo">${av(me,26)}${c?`<button data-a="mInvite" aria-label="换一起听的人">${av(c,26)}</button>`:`<button class="addw" data-a="mInvite" aria-label="邀请 TA 一起听">+</button>`}</div></div>${s?heart(s):''}</div>
     ${mState.lyr?`<div class="lyr" id="lyr" data-a="mLyr" role="button" aria-label="收起歌词">${lrcHTML(s)}</div>`:''}
     <div class="prog"><span id="mCur">${fmt(p)}</span><input type="range" id="mRange" min="0" max="1000" value="${d?Math.round(p/d*1000):0}" aria-label="进度"><span id="mDur">${fmt(d)}</span></div>
