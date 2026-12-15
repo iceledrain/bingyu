@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.11';</script>
+<script>window.BYJ_VER='2026.12.15.12';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1960,15 +1960,13 @@ function shareSheet(m){const chars=S.chars.filter(visible);
 
 const audio=new Audio();audio.preload='metadata';
 const mState={playing:false,loaded:null,res:[],q:'',busy:false};
-const MAPI='https://music-api.gdstudio.xyz/api.php',MAPI2='https://api.i-meto.com/meting/api';let gdDown=0,gdPing=0;
+const MAPI='https://music-api.gdstudio.xyz/api.php';let gdDown=0,gdPing=0;
 async function mGD(q){const r=await fetch(MAPI+'?'+new URLSearchParams(q)),d=await r.json().catch(()=>null);if(!r.ok||!d)throw new Error(r.status);return d}
 function mPing(){if(Date.now()<gdPing)return;gdPing=Date.now()+600e3;mGD({types:'search',source:'netease',name:'a',count:1,pages:1}).then(()=>gdDown=0,()=>gdDown=Date.now()+600e3)}
 async function mApi(q){if(Date.now()>gdDown){try{return await mGD(q)}catch(e){gdDown=gdPing=Date.now()+600e3}}
-  if(q.types!=='search'||q.source!=='netease')throw new Error('音乐接口连不上，检查一下网络');
-  const r=await fetch(MAPI2+'?'+new URLSearchParams({server:'netease',type:'search',id:q.name})).catch(()=>null),d=r&&await r.json().catch(()=>null);if(!Array.isArray(d))throw new Error('音乐接口连不上，检查一下网络');
-  return d.slice(0,q.count||20).map(x=>({name:x.title,artist:[x.author],album:'',id:(String(x.url).match(/[?&]id=(\d+)/)||[])[1],pic_id:''})).filter(x=>x.id)}
+  throw new Error('音乐接口连不上，检查一下网络')}
 const mOn=()=>mState.playing||Date.now()-(mState.outAt||0)<300e3;
-function mOut(s,changed){const id=s.online?.src==='netease'&&s.online.id;window.open(id?'https://music.163.com/song?id='+id:'https://music.163.com/#/search/m/?type=1&s='+encodeURIComponent((s.title+' '+(s.artist||'')).trim()),'_blank');
+function mOut(s,changed){window.open('https://www.youtube.com/results?search_query='+encodeURIComponent((s.title+' '+(s.artist||'')).trim()),'_blank');
   audio.removeAttribute('src');mState.playing=false;mState.loaded=null;mState.outAt=Date.now();if(changed)togetherNote(s);if(isOpen()&&cur()?.v==='music')render(true);else mUI()}
 async function mSearch(q,src='netease'){const d=await mApi({types:'search',source:src,name:q,count:20,pages:1});
   return(Array.isArray(d)?d:[]).map(x=>({title:x.name,artist:[].concat(x.artist||[]).join(' / '),album:x.album||'',online:{src,id:String(x.url_id||x.id),pic:x.pic_id||''}}))}
@@ -2730,7 +2728,8 @@ const A={
   mFav(el){const x=songById(el.dataset.id);if(!x)return;x.fav=!x.fav;x.favAt=x.fav?Date.now():0;save();closeSheet();if(cur()?.v==='music')render(true);toast(x.fav?'收藏了':'取消收藏',1300)},
   mFavPlay(el){const F=favSongs();if(!F.length)return;S.music.list='fav';if(el.dataset.k==='shuffle')S.music.mode='shuffle';else if(S.music.mode==='shuffle')S.music.mode='all';save();mLoad((el.dataset.k==='shuffle'?F[Math.floor(Math.random()*F.length)]:F[0]).id)},
   mAll(){cur().all=1;render(true)},
-  async mFind(){const q=($('#mQ')?.value||mState.q||'').trim();if(!q){toast('输入歌名');return}if(mState.busy)return;mState.q=q;mState.busy=true;render(true);
+  async mFind(){const q=($('#mQ')?.value||mState.q||'').trim();if(!q){toast('输入歌名');return}if(mState.busy)return;
+    if(Date.now()<gdDown){mState.q=q;let s=S.music.songs.find(x=>!x.online&&x.title===q);if(!s){s={id:uid(),title:q,artist:'',by:'me',t:Date.now()};S.music.songs.push(s);save()}mLoad(s.id);return}mState.q=q;mState.busy=true;render(true);
     try{mState.res=await mSearch(q);if(!mState.res.length)toast('没搜到')}catch(e){toast(e.message,4200)}finally{mState.busy=false;if(cur()?.v==='music')render(true)}},
   mClear(){mState.res=[];render(true)},
   mPick(el){const x=mState.res[+el.dataset.i];if(!x)return;mState.queue=mState.res.slice();S.music.list='res';mLoad(mSong(x).id)},
