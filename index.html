@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.2';</script>
+<script>window.BYJ_VER='2026.12.15.3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2628,7 +2628,7 @@ settings(v){
     <div class="panel"><h2>壁纸</h2>${L.wallpaper?`<div class="wpv" style="background-image:url(${L.wallpaper})"></div>`:''}
       <div class="btns">${fileBtn(L.wallpaper?'换一张':'选一张','accept="image/*" data-img="wall"')}${L.wallpaper?'<button class="btn o" data-a="clrWall">去掉</button>':''}</div>
       </div>
-    <div class="panel"><h2>夜间</h2><div class="chips">${[['auto',S.loc?'跟'+esc(S.loc.name)+'时间':'跟时间'],['off','日间'],['on','夜间']].map(([k,n])=>`<button class="${(L.theme||'auto')===k?'on':''}" data-a="lookTheme" data-v="${k}">${n}</button>`).join('')}</div></div><div class="panel"><h2>聊天样子</h2><div class="chips">${[['old','原来'],['new','新的']].map(([k,n])=>`<button class="${(S.look.cs||'old')===k?'on':''}" data-a="lookCs" data-v="${k}">${n}</button>`).join('')}</div></div>`}}
+    <div class="panel"><h2>夜间</h2><div class="chips">${[['auto',S.loc?'跟'+esc(S.loc.name)+'时间':'跟时间'],['off','日间'],['on','夜间']].map(([k,n])=>`<button class="${(L.theme||'auto')===k?'on':''}" data-a="lookTheme" data-v="${k}">${n}</button>`).join('')}</div></div><div class="panel"><h2>主题</h2><div class="chips">${[['old','WeChat'],['new','Muse']].map(([k,n])=>`<button class="${(S.look.cs||'old')===k?'on':''}" data-a="lookCs" data-v="${k}">${n}</button>`).join('')}</div></div>`}}
   if(tab==='chat'){
     const card=p=>`<div class="row apic${p.id===S.api.active?' on':''}"><span class="pv">${esc((p.name||'?')[0])}</span><button class="meta" data-a="editApi" data-id="${p.id}"><b>${esc(p.name)}</b><small>${esc(p.model||'没填模型')}${hostOf(p.base)?' · '+esc(hostOf(p.base)):''}${p.key?'':' · 没填 Key'}</small></button><span class="side h">${p.id===S.api.active?'<span class="pill fill">默认</span>':`<button class="tb" data-a="useApiId" data-id="${p.id}">设为默认</button>`}${(n=>n?`<small class="pill">${n} 个角色在用</small>`:'')(S.chars.filter(c=>c.api===p.id).length)}</span></div>`;
     return{title:'设置',body:head+`
