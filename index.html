@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.15';</script>
+<script>window.BYJ_VER='2026.12.15.16';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -303,10 +303,16 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 #np{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--bt) + 53px);z-index:45;display:flex;align-items:center;gap:7px;max-width:62vw;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(var(--panel-rgb),.8);color:var(--ink);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:12.5px;line-height:1.2}
 #ytb{position:fixed;z-index:6;left:-400px;top:0;width:200px;height:200px;border-radius:14px;overflow:hidden;background:#000}#ytb iframe{display:block;width:100%;height:100%;border:0}
 .vslot{position:sticky;top:0;z-index:2;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;margin:10px 0}
-.vrow{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;padding:8px 0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.vsearch{display:flex;align-items:center;gap:8px;padding:6px 0}html .content.flat .vsearch input[type=text]{flex:1;min-width:0;border-bottom:0}.vsearch button{background:none;border:0;padding:6px;color:var(--deep);display:grid;place-items:center}.vsearch svg{width:22px;height:22px}
+.vinfo{display:flex;flex-direction:column;gap:3px;padding:2px 0 12px}.vinfo b{font-weight:600;font-size:16px;line-height:1.35}.vinfo small{color:var(--muted);font-size:12.5px}.vact{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.vact .duo{margin-top:0}
+.vlist{display:flex;flex-direction:column;padding:6px 0}
+.vcard{display:flex;flex-direction:column;gap:8px;width:100%;background:none;border:0;padding:8px 0 14px;text-align:left;color:inherit;font:inherit;cursor:pointer}.vcard .vth{width:100%}
+.vhs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -2px}.vhs::-webkit-scrollbar{display:none}.vhs .vcard{flex:none;width:150px;padding:0}.vhs .vmeta b{font-size:12.5px}
+.vme{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0}.vme b{font-weight:600;font-size:17px}
+.vdrow{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;padding:8px 0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .vth{position:relative;flex:none;width:128px;aspect-ratio:16/9;border-radius:8px;background:var(--accent-soft) center/cover;filter:grayscale(1)}
 .vth small{position:absolute;right:4px;bottom:4px;font-size:11px;line-height:1.3;padding:0 4px;border-radius:4px;background:rgba(0,0,0,.7);color:#fff}
-.vmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.vmeta b{font-weight:500;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vmeta small{color:var(--muted);font-size:12px}.vrow.on .vmeta b{color:var(--deep)}
+.vmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.vmeta b{font-weight:500;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vmeta small{color:var(--muted);font-size:12px}
 #np b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 #np svg{width:13px;height:13px;flex:none;display:block}#np .npx{flex:none;margin:-6px -10px -6px -3px;padding:8px 10px}
 #toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + var(--sab));z-index:50;max-width:min(88vw,440px);background:rgba(var(--panel-rgb),.96);color:var(--ink);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:10px 16px;border-radius:16px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(143,143,143,.25);word-break:break-word}
@@ -841,7 +847,7 @@ const def=()=>({v:4,loc:null,wx:{},
   offline:{style:'',words:1000,evRate:10,books:[]},
   offStyles:[],
   threads:[],feed:[],days:[],cal:{per:[]},
-  music:{songs:[],cur:null,with:null,mode:'all'},vids:[],
+  music:{songs:[],cur:null,with:null,mode:'all'},vids:[],vlike:[],
   stickers:{groups:[{id:'g1',name:'默认',items:[]}]},
   lastTick:0,events:[],evWipe:{},memWipe:{},evGone:[],bkKey:false,lastSeen:0,
   tok:{n:0,i:0,o:0,by:{},since:Date.now()}
@@ -857,7 +863,7 @@ function mergeState(d){
   delete s.soc;delete s.qw;delete s.regex;delete s.memo;delete s.memoF;if(!Array.isArray(s.bill))s.bill=[];if(!Array.isArray(s.sleep))s.sleep=[];if(s.billV===1){s.billV=2;const B2={'穿':'穿搭','房租水电':'居住'};for(const b of s.bill)if(B2[b.c])b.c=B2[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>B2[x]||x))]}
   if(!s.billV){s.billV=2;const BM={'食品烟酒':'吃喝','衣着':'穿搭','居住':'居住','生活用品及服务':'日用','交通通信':'交通','教育文化娱乐':'娱乐','医疗保健':'医疗','护肤':'日用','订阅':'娱乐','其他用品及服务':'其他','工资性收入':'工资','经营净收入':'奖金','财产净收入':'其他','转移净收入':'其他'};for(const b of s.bill)if(BM[b.c])b.c=BM[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>BM[x]||x))]}if(s.look)delete s.look.memoList;
   
-  s.music=Object.assign(def().music,d.music&&typeof d.music==='object'?d.music:{});if(!Array.isArray(s.music.songs))s.music.songs=[];delete s.music.rec;if(!Array.isArray(s.vids))s.vids=[];
+  s.music=Object.assign(def().music,d.music&&typeof d.music==='object'?d.music:{});if(!Array.isArray(s.music.songs))s.music.songs=[];delete s.music.rec;if(!Array.isArray(s.vids))s.vids=[];if(!Array.isArray(s.vlike))s.vlike=[];
   s.masks.forEach(m=>{if(!m.name||m.name==='我')m.name='user'});
   s.tok=Object.assign(def().tok,d.tok||{});if(!s.tok.by||typeof s.tok.by!=='object')s.tok.by={};
   s.presets=[];delete s.activePreset;delete s.ov;s.presets.forEach(noMk);if(!s.masks.length)s.masks=def().masks;
@@ -976,6 +982,8 @@ const ICONS={
   image:SV('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>'),
   mic:SV('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
   phone:SV('<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5L16 14l4 1.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>'),
+  home:SV('<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>'),
+  search:SV('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>'),
   tube:SV('<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.2 9.2v5.6l4.6-2.8z"/>'),
   video:SV('<rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3z"/>'),
   hang:SV('<path d="M3.5 13.5c4.7-4.2 12.3-4.2 17 0l-1.8 2.6-3.3-1.2-.6-2.4a10 10 0 0 0-5.6 0l-.6 2.4-3.3 1.2z" fill="currentColor"/>'),
@@ -991,7 +999,7 @@ const ICONS={
   cal:SV('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.7-2.6-3.3a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.3-2.6 3.3z" fill="currentColor" stroke="none"/>'),
 };
 const APPS=[
-  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'music',name:'音乐',v:'music'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'settings',name:'设置',v:'settings'},{id:'tube',name:'视频',v:'video'}];
+  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'tube',name:'视频',v:'video'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'settings',name:'设置',v:'settings'}];
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):0;
   return`<button class="ic-app" data-a="open" data-v="${a.v}" aria-label="${a.name}"><span class="ic-g">${ICONS[a.id]}${n?`<span class="badge">${n>99?'99+':n}</span>`:''}</span><span class="ic-n">${a.name}</span></button>`}
 
@@ -2063,7 +2071,7 @@ function playShared(title,artist,by){let s=S.music.songs.find(x=>x.title.toLower
   go({v:'music'});mLoad(s.id)}
 function togetherNote(s){const c=charById(S.music.with);if(!c||!visible(c))return;const t=dmFor(c.id);
   const txt=`正在一起听《${s.title}》${s.artist?' — '+s.artist:''}`;const last=t.msgs[t.msgs.length-1];if(last&&last.type==='sys'&&last.content===txt)return;sysMsg(t,txt);t.t=Date.now();save();onThreadUpdate(t)}
-async function vPlay(x){audio.pause();if(mState.yt){mState.yt=0;mState.playing=false;mState.loaded=null;mUI()}
+async function vPlay(x){const v=cur();if(v?.v==='video')v.tab='home';audio.pause();if(mState.yt){mState.yt=0;mState.playing=false;mState.loaded=null;mUI()}
   const changed=vState.id!==x.id;vState.id=x.id;vState.cur=x;vState.playing=false;S.vids=[{id:x.id,raw:x.raw||x.title,ch:x.ch||x.artist||'',dur:x.dur||'',t:Date.now()},...S.vids.filter(y=>y.id!==x.id)].slice(0,30);save();render(true);
   try{await ytLoad(x.id,true)}catch(e){toast(e.message,4200)}ytPlace();if(changed)watchNote(S.vids[0])}
 async function watchNote(x){const c=charById(S.music.with);if(!c||!visible(c))return;const t=dmFor(c.id);sysMsg(t,`正在一起看《${x.raw}》${x.ch?' — '+x.ch:''}`);const m=t.msgs[t.msgs.length-1];t.t=Date.now();save();onThreadUpdate(t);
@@ -2628,14 +2636,20 @@ itemEdit(v){
     <div class="btns"><button class="btn red" data-a="delItem">删除</button></div>`};
 },
 music(v){return musicView(v)},
-video(){const c=charById(S.music.with),me=mask();
-  const row=(y,a,i)=>{const id=y.id||y.online?.id;return`<button class="vrow${id===vState.id?' on':''}" data-a="${a}" data-i="${i}"><span class="vth" style="background-image:url(${ytCov(id)})">${y.dur?`<small>${esc(y.dur)}</small>`:''}</span><span class="vmeta"><b>${esc(y.raw||y.title)}</b><small>${esc(y.ch||y.artist||'')}</small></span></button>`};
-  return{title:'视频',sub:c?'和 '+dn(c)+' 一起看':'',body:`${vState.id&&!mState.yt?'<div class="vslot" id="vslot"></div>':''}
-  <div class="panel"><div class="inline" style="flex-wrap:nowrap"><input type="text" id="vQ" value="${esc(vState.q)}" enterkeyhint="search" aria-label="搜视频"><button class="btn" data-a="vFind">${vState.busy?'搜索中…':'搜索'}</button></div>
-    <div class="duo">${av(me,26)}${c?`<button data-a="vInvite" aria-label="换一起看的人">${av(c,26)}</button>`:`<button class="addw" data-a="vInvite" aria-label="邀请 TA 一起看">+</button>`}</div>
-    ${vState.res.length?vState.res.map((y,i)=>row(y,'vPick',i)).join('')+'<button class="tb" data-a="vClear" style="align-self:flex-start">收起结果</button>':''}</div>
-  ${S.vids.length?`<div class="panel"><h2>最近看的<span class="pill">${S.vids.length} 个</span></h2>${S.vids.map((y,i)=>row(y,'vHist',i)).join('')}</div>`:''}`,
-  after(){ytPlace()}}},
+video(v){const tab=v.tab==='me'?'me':'home',c=charById(S.music.with),me=mask(),x=vState.id&&!mState.yt?S.vids.find(y=>y.id===vState.id):null,idOf=y=>y.id||y.online?.id,liked=id=>S.vlike.some(y=>y.id===id);
+  const th=(id,d)=>`<span class="vth" style="background-image:url(${ytCov(id)})">${d?`<small>${esc(d)}</small>`:''}</span>`;
+  const card=(y,a,i)=>`<button class="vcard" data-a="${a}" data-i="${i}">${th(idOf(y),y.dur)}<span class="vmeta"><b>${esc(y.raw||y.title)}</b><small>${esc(y.ch||y.artist||'')}</small></span></button>`;
+  const row=(y,a,i)=>`<button class="vdrow" data-a="${a}" data-i="${i}">${th(idOf(y),y.dur)}<span class="vmeta"><b>${esc(y.raw||y.title)}</b><small>${esc(y.ch||y.artist||'')}</small></span></button>`;
+  const duo=`<div class="duo">${av(me,26)}${c?`<button data-a="vInvite" aria-label="换一起看的人">${av(c,26)}</button>`:`<button class="addw" data-a="vInvite" aria-label="邀请 TA 一起看">+</button>`}</div>`;
+  const foot=[['home',ICONS.home,'首页'],['me',ICONS.person,'我']].map(([k,ic,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-t="${k}">${ic}<span>${l}</span></button>`).join('');
+  const base={title:'视频',sub:c?'和 '+dn(c)+' 一起看':'',foot,footCls:'tabbar wx',after(){ytPlace()}};
+  if(tab==='me')return{...base,body:`<div class="vme">${av(me,56)}<b>${esc(me.name)}</b>${duo}</div>
+    ${S.vids.length?`<div class="panel"><h2>历史记录</h2><div class="vhs">${S.vids.map((y,i)=>card(y,'vHist',i)).join('')}</div></div>`:''}
+    ${S.vlike.length?`<div class="panel"><h2>喜欢的视频<span class="pill">${S.vlike.length} 个</span></h2>${S.vlike.map((y,i)=>row(y,'vLiked',i)).join('')}</div>`:''}`};
+  const R=vState.res.filter(y=>idOf(y)!==vState.id);
+  return{...base,body:`<div class="vsearch"><input type="text" id="vQ" value="${esc(vState.q)}" enterkeyhint="search" aria-label="搜索"><button data-a="vFind" aria-label="搜索">${vState.busy?'…':ICONS.search}</button></div>
+  ${x?`<div class="vslot" id="vslot"></div><div class="vinfo"><b>${esc(x.raw)}</b><small>${esc(x.ch||'')}${x.dur?' · '+esc(x.dur):''}</small><div class="vact"><button class="mfav${liked(x.id)?' on':''}" data-a="vLike" aria-label="${liked(x.id)?'取消喜欢':'喜欢'}">${XI.like}</button>${duo}</div></div>`:''}
+  ${R.length?`<div class="vlist">${R.map(y=>x?row(y,'vPick',vState.res.indexOf(y)):card(y,'vPick',vState.res.indexOf(y))).join('')}</div>`:!x&&S.vids.length?`<div class="vlist">${S.vids.map((y,i)=>card(y,'vHist',i)).join('')}</div>`:''}`}},
 weather(v){const L=S.loc;
   if(!L)return{title:'天气',body:`<div class="empty"><big>还没设城市</big><button class="btn" data-a="setCity">设置城市</button><button class="btn o" data-a="cityHere">用我现在的位置</button></div>`};
   const w=wxNow(L),hs=wxHours(L),others=S.chars.filter(c=>visible(c)&&c.loc&&wxKey(c.loc)!==wxKey(L));
@@ -2769,7 +2783,7 @@ const A={
     if(pushMine(t,{...pendShare})){pendShare=null;stack=[{v:'threads'}];go({v:'chat',id:t.id})}},
   shareOpen(el){const t=thread(cur().id),m=t?.msgs[+el.dataset.i];if(!m)return;const r=m.ref||{};
     if(r.post&&S.feed.some(x=>x.id===r.post)){go({v:'post',id:r.post});return}
-    if(m.kind==='song'){if(t.type==='dm'&&m.from!=='me'&&visible(charById(m.from)))S.music.with=m.from;if(r.song&&songById(r.song)){go({v:'music'});mLoad(r.song)}else playShared(m.title,m.sub,m.from==='me'?'me':m.from);return}
+    if(m.kind==='song'){if(t.type==='dm'&&m.from!=='me'&&visible(charById(m.from)))S.music.with=m.from;vState.q=(m.title+' '+(m.sub||'')).trim();vState.auto=1;go({v:'video'});A.vFind();return}
     sheet(`<h3>${esc(m.title)}</h3>${m.sub?`<p class="hint" style="text-align:center">${esc(m.sub)}</p>`:''}<div class="letter"><p>${esc(m.text||'（没有内容）')}</p></div>${CANCEL}`)},
   mToggle,mPrev,mNext:()=>mNext(),
   mPlay(el){if(el.dataset.l)S.music.list=el.dataset.l;mLoad(el.dataset.id)},
@@ -2787,10 +2801,11 @@ mState.q=q;mState.busy=true;render(true);
     sheet(`<h3>${esc(s.title)}</h3><p class="hint" style="text-align:center">${esc(s.artist||'未知歌手')}</p><button class="opt" data-a="mPlay" data-id="${s.id}">播放</button><button class="opt" data-a="mFav" data-id="${s.id}">${s.fav?'取消收藏':'收藏'}</button><button class="opt" data-a="shareSong" data-id="${s.id}">分享给 TA</button><button class="opt red" data-a="mSongDel" data-id="${s.id}">${s.fav?'从最近和收藏里删掉':'删除'}</button>${CANCEL}`)},
   mSongDel(el){const id=el.dataset.id;S.music.songs=S.music.songs.filter(s=>s.id!==id);if(S.music.cur===id){S.music.cur=null;mState.loaded=null;audio.pause();if(ytOn())ytP.stopVideo();mState.yt=0;audio.removeAttribute('src');mState.playing=false}save();closeSheet();render(true)},
   async vFind(){const q=($('#vQ')?.value||vState.q||'').trim();if(!q){toast('输入想看的');return}if(vState.busy)return;vState.q=q;vState.busy=true;render(true);
-    try{vState.res=await ytSearch(q);if(!vState.res.length)toast('没搜到')}catch(e){toast(e.message,4200)}finally{vState.busy=false;if(cur()?.v==='video')render(true)}},
-  vClear(){vState.res=[];render(true)},
+    try{vState.res=await ytSearch(q);if(!vState.res.length)toast('没搜到');else if(vState.auto){vState.auto=0;const y=vState.res[0];vPlay({id:y.online.id,raw:y.raw,ch:y.artist,dur:y.dur})}}catch(e){toast(e.message,4200)}finally{vState.busy=false;if(cur()?.v==='video')render(true)}},
   vPick(el){const x=vState.res[+el.dataset.i];if(x)vPlay({id:x.online.id,raw:x.raw,ch:x.artist,dur:x.dur})},
   vHist(el){const x=S.vids[+el.dataset.i];if(x)vPlay(x)},
+  vLiked(el){const x=S.vlike[+el.dataset.i];if(x)vPlay(x)},
+  vLike(){const x=S.vids.find(y=>y.id===vState.id);if(!x)return;const i=S.vlike.findIndex(y=>y.id===x.id);if(i>=0)S.vlike.splice(i,1);else S.vlike.unshift({...x,t:Date.now()});save();render(true)},
   vInvite(){const fr=S.chars.filter(visible);if(!fr.length){toast('还没有能一起看的人');return}
     sheet(`<h3>和谁一起看？</h3>`+fr.map(c=>`<button class="opt l" data-a="vWith" data-id="${c.id}">${av(c,32)}<span>${esc(dn(c))}</span>${S.music.with===c.id?' ✓':''}</button>`).join('')+`<button class="opt" data-a="vWith" data-id="">一个人看</button>${CANCEL}`)},
   vWith(el){const id=el.dataset.id||null;S.music.with=id;save();closeSheet();const c=charById(id),x=vState.id&&S.vids.find(y=>y.id===vState.id);
