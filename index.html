@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.4';</script>
+<script>window.BYJ_VER='2026.12.15.5';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1961,7 +1961,7 @@ function shareSheet(m){const chars=S.chars.filter(visible);
 const audio=new Audio();audio.preload='metadata';
 const mState={playing:false,loaded:null,res:[],q:'',busy:false};
 const MAPI='https://music-api.gdstudio.xyz/api.php';
-async function mApi(q){let r;try{r=await fetch(MAPI+'?'+new URLSearchParams(q))}catch(e){throw new Error('音乐接口连不上，检查一下网络')}const d=await r.json().catch(()=>null);if(!r.ok||!d)throw new Error('音乐接口出错了 '+r.status);return d}
+async function mApi(q,k=0){let r;try{r=await fetch(MAPI+'?'+new URLSearchParams(q))}catch(e){if(!k){await new Promise(f=>setTimeout(f,1500));return mApi(q,1)}throw new Error('音乐接口连不上，检查一下网络')}const d=await r.json().catch(()=>null);if(!r.ok||!d){if(!k&&r.status>=500){await new Promise(f=>setTimeout(f,1500));return mApi(q,1)}throw new Error('音乐接口出错了 '+r.status)}return d}
 async function mSearch(q,src='netease'){const d=await mApi({types:'search',source:src,name:q,count:20,pages:1});
   return(Array.isArray(d)?d:[]).map(x=>({title:x.name,artist:[].concat(x.artist||[]).join(' / '),album:x.album||'',online:{src,id:String(x.url_id||x.id),pic:x.pic_id||''}}))}
 async function mAlt(s,e){const k=x=>String(x||'').toLowerCase().replace(/[\s（(].*$/,'');try{const r=(await mSearch((s.title+' '+(s.artist||'')).trim(),'kuwo')).find(x=>k(x.title)===k(s.title));if(r)return await mOnline({online:r.online,cover:1})}catch(x){}throw e}
