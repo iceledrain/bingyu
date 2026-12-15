@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.8';</script>
+<script>window.BYJ_VER='2026.12.15.9';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1511,7 +1511,7 @@ function buildCtx(t,o={}){
   if(others.length)ctxs.push(mode==='offline'?`【只有两个人】在场的只有${cname}和${me.name}。${others.join('、')}在别处，只在话里提起，${me.name}写了他们来才出场。`:`【这是私聊】只有${cname}和${me.name}两个人，${others.join('、')}看不到这里，聊起他们就是背后说。`);
   {const kn=chars.map(x=>{const o=S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id||y.name===c.name)&&knows(x,c)).map(c=>c.name).slice(0,8);return o.length?`${x.name}认识${o.join('、')}`:''}).filter(Boolean);
     if(kn.length)ctxs.push(`【认识的人】${kn.join('；')}。`)}
-  {const song=songById(S.music.cur);if(song&&mState.playing&&chars.some(c=>c.id===S.music.with))tail.push(`【一起听】《${song.title}》${song.artist||''}`)}
+  {const song=songById(S.music.cur);if(song&&mOn()&&chars.some(c=>c.id===S.music.with))tail.push(`【一起听】《${song.title}》${song.artist||''}`)}
   if(mode==='call'){const video=o.kind==='video';
     rules.push(video
       ?`视频电话，${me.name}看得见你。第一行用（）写镜头里你此刻的样子，20到50字，每次不一样；下面写你说的话，一两句，一句一行。要挂就最后一行写 [挂断]。`
@@ -1960,8 +1960,16 @@ function shareSheet(m){const chars=S.chars.filter(visible);
 
 const audio=new Audio();audio.preload='metadata';
 const mState={playing:false,loaded:null,res:[],q:'',busy:false};
-const MAPI='https://music-api.gdstudio.xyz/api.php';
-async function mApi(q,k=0){let r;try{r=await fetch(MAPI+'?'+new URLSearchParams(q))}catch(e){if(!k){await new Promise(f=>setTimeout(f,1500));return mApi(q,1)}throw new Error('音乐接口连不上，检查一下网络')}const d=await r.json().catch(()=>null);if(!r.ok||!d){if(!k&&r.status>=500){await new Promise(f=>setTimeout(f,1500));return mApi(q,1)}throw new Error('音乐接口出错了 '+r.status)}return d}
+const MAPI='https://music-api.gdstudio.xyz/api.php',MAPI2='https://api.i-meto.com/meting/api';let gdDown=0,gdPing=0;
+async function mGD(q){const r=await fetch(MAPI+'?'+new URLSearchParams(q)),d=await r.json().catch(()=>null);if(!r.ok||!d)throw new Error(r.status);return d}
+function mPing(){if(Date.now()<gdPing)return;gdPing=Date.now()+600e3;mGD({types:'search',source:'netease',name:'a',count:1,pages:1}).then(()=>gdDown=0,()=>gdDown=Date.now()+600e3)}
+async function mApi(q){if(Date.now()>gdDown){try{return await mGD(q)}catch(e){gdDown=gdPing=Date.now()+600e3}}
+  if(q.types!=='search'||q.source!=='netease')throw new Error('音乐接口连不上，检查一下网络');
+  const r=await fetch(MAPI2+'?'+new URLSearchParams({server:'netease',type:'search',id:q.name})).catch(()=>null),d=r&&await r.json().catch(()=>null);if(!Array.isArray(d))throw new Error('音乐接口连不上，检查一下网络');
+  return d.slice(0,q.count||20).map(x=>({name:x.title,artist:[x.author],album:'',id:(String(x.url).match(/[?&]id=(\d+)/)||[])[1],pic_id:''})).filter(x=>x.id)}
+const mOn=()=>mState.playing||Date.now()-(mState.outAt||0)<300e3;
+function mOut(s,changed){const id=s.online?.src==='netease'&&s.online.id;window.open(id?'https://music.163.com/song?id='+id:'https://music.163.com/#/search/m/?type=1&s='+encodeURIComponent((s.title+' '+(s.artist||'')).trim()),'_blank');
+  audio.removeAttribute('src');mState.playing=false;mState.loaded=null;mState.outAt=Date.now();if(changed)togetherNote(s);if(isOpen()&&cur()?.v==='music')render(true);else mUI()}
 async function mSearch(q,src='netease'){const d=await mApi({types:'search',source:src,name:q,count:20,pages:1});
   return(Array.isArray(d)?d:[]).map(x=>({title:x.name,artist:[].concat(x.artist||[]).join(' / '),album:x.album||'',online:{src,id:String(x.url_id||x.id),pic:x.pic_id||''}}))}
 async function mAlt(s,e){const k=x=>String(x||'').toLowerCase().replace(/[\s（(].*$/,'');try{const r=(await mSearch((s.title+' '+(s.artist||'')).trim(),'kuwo')).find(x=>k(x.title)===k(s.title));if(r)return await mOnline({online:r.online,cover:1})}catch(x){}throw e}
@@ -1994,6 +2002,7 @@ audio.addEventListener('ended',()=>mNext(true));
 audio.addEventListener('error',()=>{if(hasAudio()){mState.playing=false;mUI();toast('这首放不出来，可能链接失效了')}});
 async function mLoad(id,auto=true){
   const s=songById(id);if(!s)return;const changed=S.music.cur!==id;S.music.cur=id;s.lastAt=Date.now();mState.loaded=id;save();audio.pause();
+  if(!s.src&&Date.now()<gdDown){mOut(s,changed);return}
   let src='';
   try{if(s.src)src=s.src;
     else{if(s.online&&s.online.src!=='netease')delete s.online;if(!s.online){const r=(await mSearch((s.title+' '+(s.artist||'')).trim()))[0];if(!r)throw new Error('在线没搜到《'+s.title+'》');s.online=r.online;if(!s.artist)s.artist=r.artist;save()}
@@ -2021,7 +2030,7 @@ function playShared(title,artist,by){let s=S.music.songs.find(x=>x.title.toLower
   go({v:'music'});mLoad(s.id)}
 function togetherNote(s){const c=charById(S.music.with);if(!c||!visible(c))return;const t=dmFor(c.id);
   const txt=`正在一起听《${s.title}》${s.artist?' — '+s.artist:''}`;const last=t.msgs[t.msgs.length-1];if(last&&last.type==='sys'&&last.content===txt)return;sysMsg(t,txt);t.t=Date.now();save();onThreadUpdate(t)}
-function musicView(v={}){
+function musicView(v={}){mPing();
   const s=songById(S.music.cur),c=charById(S.music.with),me=mask(),L=[...S.music.songs].sort((a,b)=>(b.lastAt||b.t||0)-(a.lastAt||a.t||0)),F=favSongs(),tab=v.tab==='fav'?'fav':'play';
   const heart=x=>`<button class="mfav${x.fav?' on':''}" data-a="mFav" data-id="${x.id}" aria-label="${x.fav?'取消收藏':'收藏'}">${XI.like}</button>`;
   const row=(x,l)=>`<div class="row song ${x.id===S.music.cur?'on':''}"><button class="scov" data-a="mPlay" data-id="${x.id}" data-l="${l}" aria-label="播放" style="${x.cover?`background-image:url(${esc(x.cover)})`:''}">${x.cover?'':'♪'}</button><button class="meta" data-a="mPlay" data-id="${x.id}" data-l="${l}"><b>${x.id===S.music.cur&&mState.playing?'♪ ':''}${esc(x.title)}</b><small>${esc(x.artist||'未知歌手')}${x.by&&x.by!=='me'?' · '+esc(dn(charById(x.by)))+'点的':''}</small></button>${heart(x)}<button class="tb" data-a="mSongMenu" data-id="${x.id}" aria-label="更多">···</button></div>`;
@@ -2116,7 +2125,7 @@ function endCall(how,why){const c0=call;if(!c0)return;call=null;clearInterval(ca
 async function genPeek(c,how){const me=mask(c),t=dmFor(c.id);
   const L=[];S.threads.filter(x=>!(x.type==='dm'&&x.chars[0]===c.id)&&x.msgs.some(m=>m.type!=='sys')).sort((a,b)=>b.t-a.t).slice(0,8).forEach(x=>L.push(`聊天「${threadTitle(x)}」：`+x.msgs.filter(m=>m.type!=='sys').slice(-15).map(m=>(m.from==='me'?'我':charById(m.from)?.name||'?')+'：'+(m.recalled&&m.was?'（撤回了）'+m.was:pv(m))).join(' / ')));
   const posts=S.feed.filter(p=>p.author==='me').slice(-6);if(posts.length)L.push('朋友圈：'+posts.map(postDesc).join(' / '));
-  {const f=favSongs().slice(0,10),n=songById(S.music.cur);if(f.length||n)L.push('音乐：'+(n?(mState.playing?'正在听 ':'上次听的是（现在没在放） ')+n.title+' - '+(n.artist||'')+'；':'')+(f.length?'收藏 '+f.map(x=>x.title+' - '+(x.artist||'')).join('、'):''))}
+  {const f=favSongs().slice(0,10),n=songById(S.music.cur);if(f.length||n)L.push('音乐：'+(n?(mOn()?'正在听 ':'上次听的是（现在没在放） ')+n.title+' - '+(n.artist||'')+'；':'')+(f.length?'收藏 '+f.map(x=>x.title+' - '+(x.artist||'')).join('、'):''))}
   const others=S.chars.filter(x=>x.id!==c.id&&visible(x));if(others.length)L.push('通讯录：'+others.map(x=>x.name+(x.remark&&x.remark!==x.name?`（备注「${x.remark}」）`:'')).join('、'));
   const ctx=buildCtx(t);
   const out=await callAI(ctx.system,[...ctx.msgs,{role:'user',content:`（${how==='open'?me.name+'把手机递给你，让你随便看':'你趁'+me.name+'不注意，偷偷拿起了TA的手机'}。TA手机里只有这些：\n${L.join('\n')}\n\n按你翻看的顺序写3到8步，每步一行：应用｜看到了什么｜心里想什么。最后一行写 [说] 你要对${me.name}说的话，几句用 / 分开。\n想动TA的手机就写，各占一行，写在 [说] 前面：\n${others.length?'[替发:名字:内容] 用TA的手机给通讯录里的人发一条消息\n[拉黑:名字]\n[删除:名字]\n':''}最后写 [心情:词]。）`}],{max:2048,cache:2});
