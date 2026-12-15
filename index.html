@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.12';</script>
+<script>window.BYJ_VER='2026.12.15.13';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -301,6 +301,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .more{align-self:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:12px;color:var(--deep)}
 #np{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--bt) + 53px);z-index:45;display:flex;align-items:center;gap:7px;max-width:62vw;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(var(--panel-rgb),.8);color:var(--ink);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:12.5px;line-height:1.2}
+#ytb{position:fixed;z-index:6;left:-400px;top:0;width:200px;height:200px;border-radius:14px;overflow:hidden;background:#000}#ytb iframe{display:block;width:100%;height:100%;border:0}
+.ytslot{width:100%;aspect-ratio:16/9;border-radius:14px;background:#000}
 #np b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 #np svg{width:13px;height:13px;flex:none;display:block}#np .npx{flex:none;margin:-6px -10px -6px -3px;padding:8px 10px}
 #toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + var(--sab));z-index:50;max-width:min(88vw,440px);background:rgba(var(--panel-rgb),.96);color:var(--ink);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:10px 16px;border-radius:16px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(143,143,143,.25);word-break:break-word}
@@ -1965,10 +1967,30 @@ async function mGD(q){const r=await fetch(MAPI+'?'+new URLSearchParams(q)),d=awa
 function mPing(){if(Date.now()<gdPing)return;gdPing=Date.now()+600e3;mGD({types:'search',source:'netease',name:'a',count:1,pages:1}).then(()=>gdDown=0,()=>gdDown=Date.now()+600e3)}
 async function mApi(q){if(Date.now()>gdDown){try{return await mGD(q)}catch(e){gdDown=gdPing=Date.now()+600e3}}
   throw new Error('音乐接口连不上，检查一下网络')}
-const mOn=()=>mState.playing||Date.now()-(mState.outAt||0)<300e3;
-function mOut(s,changed){window.open('https://www.youtube.com/results?search_query='+encodeURIComponent((s.title+' '+(s.artist||'')).trim()),'_blank');
-  audio.removeAttribute('src');mState.playing=false;mState.loaded=null;mState.outAt=Date.now();if(changed)togetherNote(s);if(isOpen()&&cur()?.v==='music')render(true);else mUI()}
-async function mSearch(q,src='netease'){const d=await mApi({types:'search',source:src,name:q,count:20,pages:1});
+const mOn=()=>mState.playing;
+const YTR='https://r.jina.ai/https://www.youtube.com/results?search_query=',ytCov=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+function ytClean(t){const t0=String(t||'');t=t0;const m=t.match(/【([^】]+)】/);if(m&&!/MV|官方|Official|歌词|歌詞|Lyric/i.test(m[1]))t=m[1];
+  return t.replace(/\s*[(（\[［【][^)）\]］】]*(MV|M\/V|Official|官方|歌词|歌詞|Lyric|Audio|HD|4K|動態|动态|高音質|高音质|無損|无损|Music Video)[^)）\]］】]*[)）\]］】]/gi,'').replace(/\s*[-|｜]\s*(Official|官方|Music Video|MV|Lyric|歌词|歌詞)[\s\S]*$/i,'').trim()||t0}
+async function ytSearch(q){const r=await fetch(YTR+encodeURIComponent(q)).catch(()=>null);if(!r?.ok)throw new Error('音乐接口连不上，检查一下网络');const t=await r.text(),dur={},out=[],seen=new Set();
+  for(const m of t.matchAll(/\s(\d{1,2}:\d{2}(?::\d{2})?)\s[^\]\n]*\]\(https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})/g))dur[m[2]]??=m[1];
+  for(const m of t.matchAll(/^### \[(.+)\]\(https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})[^\n]*\n[\s\S]{0,300}?\[([^\]\n]+)\]\(https:\/\/www\.youtube\.com\/(?:channel\/|@)/gm)){const id=m[2];if(seen.has(id)||!dur[id]||/^(合辑|Mix)\s*[-–]/.test(m[1]))continue;seen.add(id);
+    out.push({title:ytClean(m[1]),artist:m[3].trim(),online:{src:'yt',id}})}
+  return out.slice(0,20)}
+let ytP=null,ytReady=null,ytIv=0;
+const ytOn=()=>!!(mState.yt&&ytP?.getPlayerState);
+function ytApi(){return ytReady||(ytReady=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytReady=null;sc.remove();no(new Error('音乐接口连不上，检查一下网络'))};document.head.appendChild(sc)}))}
+function ytPlace(){const b=$('#ytb');if(!b)return;const sl=isOpen()&&cur()?.v==='music'&&mState.yt?$('#ytslot'):null;
+  if(!sl){b.style.cssText='';return}
+  const r=sl.getBoundingClientRect(),c=$('#content')?.getBoundingClientRect()||r,t=Math.max(0,c.top-r.top),bt=Math.max(0,r.bottom-c.bottom);
+  b.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:inset(${t}px 0 ${bt}px 0 round 14px)`}
+async function ytLoad(id,auto){if(!$('#ytb')){const b=document.createElement('div');b.id='ytb';b.innerHTML='<div id="ytp"></div>';document.body.appendChild(b);setInterval(ytPlace,400);document.addEventListener('scroll',ytPlace,true);addEventListener('resize',ytPlace)}
+  await ytApi();
+  if(!ytP){await new Promise(ok=>{ytP=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{playsinline:1,rel:0,autoplay:auto?1:0},events:{onReady:()=>{if(auto)ytP.playVideo();ok()},onStateChange:ytState,onError:()=>{if(!mState.yt)return;mState.playing=false;mUI();toast('这首放不出来，可能链接失效了')}}})});return}
+  auto?ytP.loadVideoById(id):ytP.cueVideoById(id)}
+function ytState(e){if(!mState.yt)return;const st=e.data;clearInterval(ytIv);if(st===1)ytIv=setInterval(mTick,500);mState.playing=st===1||st===3&&mState.playing;mUI();if(st===0)mNext(true)}
+const pl={t:()=>(ytOn()?ytP.getCurrentTime():audio.currentTime)||0,d:()=>(ytOn()?ytP.getDuration():audio.duration)||0,paused:()=>ytOn()?ytP.getPlayerState()!==1:audio.paused,
+  play(){ytOn()?ytP.playVideo():audio.play().catch(()=>toast('放不出来'))},pause(){ytOn()?ytP.pauseVideo():audio.pause()},seek(x){ytOn()?ytP.seekTo(x,true):audio.currentTime=x}};
+async function mSearch(q,src='netease'){let d;try{d=await mApi({types:'search',source:src,name:q,count:20,pages:1})}catch(e){if(src!=='netease')throw e;return ytSearch(q)}
   return(Array.isArray(d)?d:[]).map(x=>({title:x.name,artist:[].concat(x.artist||[]).join(' / '),album:x.album||'',online:{src,id:String(x.url_id||x.id),pic:x.pic_id||''}}))}
 async function mAlt(s,e){const k=x=>String(x||'').toLowerCase().replace(/[\s（(].*$/,'');try{const r=(await mSearch((s.title+' '+(s.artist||'')).trim(),'kuwo')).find(x=>k(x.title)===k(s.title));if(r)return await mOnline({online:r.online,cover:1})}catch(x){}throw e}
 async function mOnline(s){let d={};for(let k=0;k<3&&!d.url;k++){if(k)await new Promise(r=>setTimeout(r,700));d=await mApi({types:'url',source:s.online.src,id:s.online.id,br:320}).catch(e=>{if(k>1)throw e;return{}})}if(!d.url)throw new Error('这首拿不到音频，可能是版权原因');
@@ -1977,52 +1999,57 @@ async function mOnline(s){let d={};for(let k=0;k<3&&!d.url;k++){if(k)await new P
 const songById=id=>S.music.songs.find(s=>s.id===id);
 function lrcParse(t){const out=[];for(const l of String(t||'').split('\n')){const ts=[...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];if(!ts.length)continue;const x=l.replace(/\[[^\]]*\]/g,'').trim();for(const m of ts)out.push({t:+m[1]*60+ +m[2],x})}return out.sort((a,b)=>a.t-b.t)}
 const lrcJobs=new Set();
-async function mLyric(s){if(!s||s.lrc!==undefined||lrcJobs.has(s.id))return;if(!s.online?.id){if(s.src){s.lrc=[];save()}return}lrcJobs.add(s.id);
-  try{const d=await mApi({types:'lyric',source:s.online.src||'netease',id:s.online.id}),L=lrcParse(d.lyric),T=lrcParse(d.tlyric);
+async function mLrcLib(s){const D=pl.d(),cj=x=>/[\u4e00-\u9fff]/.test(x||'')?String(x).replace(/[A-Za-z][A-Za-z\s'.&-]*/g,' ').replace(/\s+/g,' ').trim():String(x||'').trim();
+  for(const q of[...new Set([(s.title+' '+(s.artist||'')).trim(),(cj(s.title)+' '+cj(s.artist)).trim(),cj(s.title)])].filter(Boolean)){const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q)),d=await r.json().catch(()=>[]);
+    const L=(Array.isArray(d)?d:[]).filter(x=>x.syncedLyrics).sort((a,b)=>D?Math.abs(a.duration-D)-Math.abs(b.duration-D):0);if(L.length)return{lyric:L[0].syncedLyrics,tlyric:''}}return{lyric:'',tlyric:''}}
+async function mLyric(s){if(!s||s.lrc!==undefined||lrcJobs.has(s.id))return;if(s.src){s.lrc=[];save();return}if(!s.online?.id&&!s.yt)return;lrcJobs.add(s.id);
+  try{const d=s.online?.id&&s.online.src!=='yt'&&Date.now()>gdDown?await mApi({types:'lyric',source:s.online.src||'netease',id:s.online.id}).catch(()=>mLrcLib(s)):await mLrcLib(s),L=lrcParse(d.lyric),T=lrcParse(d.tlyric);
     L.forEach(x=>{const y=T.find(z=>Math.abs(z.t-x.t)<.05);if(y&&y.x)x.tr=y.x});s.lrc=L.filter(x=>x.x).map(x=>({t:Math.round(x.t*100)/100,x:x.x,...(x.tr?{tr:x.tr}:{})}));save();if(cur()?.v==='music')render(true)}
   catch(e){lrcJobs.delete(s.id);toast(e.message,4200)}}
 function lrcHTML(s){if(!s)return'<p class="lyn">还没有在放歌</p>';if(s.lrc===undefined)return'<p class="lyn">歌词加载中…</p>';if(!s.lrc.length)return'<p class="lyn">这首没有歌词</p>';
   return s.lrc.map((x,i)=>`<p data-i="${i}">${esc(x.x)}${x.tr?`<small>${esc(x.tr)}</small>`:''}</p>`).join('')}
-function lrcTick(){const box=$('#lyr'),s=songById(S.music.cur);if(!box||!s?.lrc?.length)return;const p=audio.currentTime||0;let k=-1;for(let i=0;i<s.lrc.length;i++){if(s.lrc[i].t<=p+.25)k=i;else break}
+function lrcTick(){const box=$('#lyr'),s=songById(S.music.cur);if(!box||!s?.lrc?.length)return;const p=pl.t();let k=-1;for(let i=0;i<s.lrc.length;i++){if(s.lrc[i].t<=p+.25)k=i;else break}
   if(box.dataset.k===String(k))return;box.dataset.k=k;box.querySelector('p.on')?.classList.remove('on');const el=box.querySelector(`p[data-i="${k}"]`);if(el){el.classList.add('on');box.scrollTo({top:el.offsetTop-box.clientHeight/2+el.clientHeight/2,behavior:'smooth'})}}
 const hasAudio=()=>!!audio.getAttribute('src');
 function splitSong(line){line=String(line||'').replace(/^[「《"“\s]+|[」》"”\s]+$/g,'').trim();const m=line.split(/\s+[-—–]\s+|\s*[—–]\s*|\s*《|》\s*/).map(s=>s.trim()).filter(Boolean);return m.length>1?[m[0],m.slice(1).join(' ')]:[line,'']}
 function mUI(){npUI();const v=cur();if(isOpen()&&v?.v==='music'&&v.tab==='fav'){render(true);return}
   if(isOpen()&&v?.v==='music'){const pp=$('#mPP');if(pp){pp.innerHTML=mState.playing?ICONS.pause:ICONS.play;pp.setAttribute('aria-label',mState.playing?'暂停':'播放')}mTick()}}
-function mTick(){lrcTick();const r=$('#mRange');if(!r)return;const p=audio.currentTime||0,d=audio.duration||0;
+function mTick(){lrcTick();const r=$('#mRange');if(!r)return;const p=pl.t(),d=pl.d();
   if(document.activeElement!==r)r.value=d?Math.round(p/d*1000):0;$('#mCur').textContent=fmt(p);$('#mDur').textContent=fmt(d)}
 audio.addEventListener('timeupdate',mTick);
 function npUI(){const el=$('#np');if(!el)return;const s=songById(S.music.cur);el.hidden=!(mState.playing&&s);if(!el.hidden)el.innerHTML=`<span>♪</span><b>${esc(s.title)}</b><span class="npx">${ICONS.pause||'‖'}</span>`}
-{const el=$('#np');if(el)el.onclick=e=>{if(e.target.closest('.npx'))audio.pause();else if(cur()?.v!=='music')go({v:'music'})}}
+{const el=$('#np');if(el)el.onclick=e=>{if(e.target.closest('.npx'))pl.pause();else if(cur()?.v!=='music')go({v:'music'})}}
 audio.addEventListener('play',()=>{mState.playing=true;mUI();npUI()});
 audio.addEventListener('pause',()=>{mState.playing=false;mUI();npUI()});
 audio.addEventListener('ended',()=>mNext(true));
 audio.addEventListener('error',()=>{if(hasAudio()){mState.playing=false;mUI();toast('这首放不出来，可能链接失效了')}});
 async function mLoad(id,auto=true){
-  const s=songById(id);if(!s)return;const changed=S.music.cur!==id;S.music.cur=id;s.lastAt=Date.now();mState.loaded=id;save();audio.pause();
-  if(!s.src&&Date.now()<gdDown){mOut(s,changed);return}
-  let src='';
-  try{if(s.src)src=s.src;
-    else{if(s.online&&s.online.src!=='netease')delete s.online;if(!s.online){const r=(await mSearch((s.title+' '+(s.artist||'')).trim()))[0];if(!r)throw new Error('在线没搜到《'+s.title+'》');s.online=r.online;if(!s.artist)s.artist=r.artist;save()}
-      src=await mOnline(s).catch(e=>mAlt(s,e))}}
-  catch(e){if(S.music.cur!==id)return;audio.removeAttribute('src');audio.load();mState.playing=false;mState.loaded=null;toast(e.message,4200);if(cur()?.v==='music')render(true);return}
+  const s=songById(id);if(!s)return;const changed=S.music.cur!==id;S.music.cur=id;s.lastAt=Date.now();mState.loaded=id;save();audio.pause();if(ytOn())ytP.pauseVideo();
+  let src='',err=null;
+  if(s.src)src=s.src;
+  else if(s.online?.src!=='yt'&&Date.now()>gdDown){try{if(s.online&&s.online.src!=='netease')delete s.online;
+      if(!s.online){const d=await mApi({types:'search',source:'netease',name:(s.title+' '+(s.artist||'')).trim(),count:5,pages:1}),x=Array.isArray(d)&&d[0];if(!x)throw new Error('在线没搜到《'+s.title+'》');s.online={src:'netease',id:String(x.url_id||x.id),pic:x.pic_id||''};if(!s.artist)s.artist=[].concat(x.artist||[]).join(' / ');save()}
+      src=await mOnline(s).catch(e=>mAlt(s,e))}catch(e){err=e}}
   if(S.music.cur!==id)return;
-  audio.src=src;if(auto)audio.play().catch(()=>{mState.playing=false;mUI()});if(mState.lyr)mLyric(s);
-  if(changed&&auto)togetherNote(s);
+  if(src){mState.yt=0;audio.src=src;if(auto)audio.play().catch(()=>{mState.playing=false;mUI()})}
+  else{try{let v=s.online?.src==='yt'?s.online.id:s.yt;if(!v){const r=(await ytSearch((s.title+' '+(s.artist||'')).trim()))[0];if(!r)throw err||new Error('在线没搜到《'+s.title+'》');v=s.yt=r.online.id;save()}
+      if(S.music.cur!==id)return;if(!s.cover){s.cover=ytCov(v);save()}audio.removeAttribute('src');mState.yt=1;await ytLoad(v,auto)}
+    catch(e){if(S.music.cur!==id)return;mState.yt=0;audio.removeAttribute('src');audio.load();mState.playing=false;mState.loaded=null;toast(e.message,4200);if(cur()?.v==='music')render(true);return}}
+  if(S.music.cur!==id)return;if(mState.lyr)mLyric(s);if(changed&&auto)togetherNote(s);
   if(isOpen()&&cur()?.v==='music')render(true);else mUI()}
 function mToggle(){const s=songById(S.music.cur);
   if(!s){if(S.music.songs.length)mLoad(S.music.songs[0].id);else toast('先搜一首歌');return}
-  if(mState.loaded!==s.id||!hasAudio()){mLoad(s.id);return}
-  audio.paused?audio.play().catch(()=>toast('放不出来')):audio.pause()}
+  if(mState.loaded!==s.id||!(hasAudio()||ytOn())){mLoad(s.id);return}
+  pl.paused()?pl.play():pl.pause()}
 const mQueue=()=>{const F=favSongs(),c=songById(S.music.cur);return S.music.list==='fav'&&F.length&&(!c||c.fav)?F:S.music.songs};
 const favSongs=()=>S.music.songs.filter(x=>x.fav).sort((a,b)=>(b.favAt||0)-(a.favAt||0));
 const mSong=x=>{let s=S.music.songs.find(y=>y.online&&y.online.id===x.online.id&&y.online.src===x.online.src);if(!s){s={id:uid(),title:x.title,artist:x.artist,online:x.online,by:'me',t:Date.now()};S.music.songs.push(s);save()}return s};
 function mStep(d,auto){const R=S.music.list==='res'&&mState.queue?.length?mState.queue:null,L=R||mQueue();if(!L.length)return;const c=songById(S.music.cur),i=R?R.findIndex(x=>c?.online&&x.online.id===c.online.id&&x.online.src===c.online.src):L.findIndex(s=>s.id===S.music.cur);
-  if(auto===true&&S.music.mode==='one'){audio.currentTime=0;audio.play().catch(()=>{});return}
+  if(auto===true&&S.music.mode==='one'){pl.seek(0);pl.play();return}
   let j=(i+d+L.length)%L.length;if(d>0&&S.music.mode==='shuffle'&&L.length>1){do j=Math.floor(Math.random()*L.length);while(j===i)}
   mLoad((R?mSong(L[j]):L[j]).id)}
 const mNext=auto=>mStep(1,auto),mPrev=()=>mStep(-1);
-function mSeek(k){if(audio.duration)audio.currentTime=k*audio.duration;mTick()}
+function mSeek(k){const d=pl.d();if(d)pl.seek(k*d);mTick()}
 function playShared(title,artist,by){let s=S.music.songs.find(x=>x.title.toLowerCase()===String(title).toLowerCase()&&(!artist||!x.artist||x.artist===artist));
   if(!s){s={id:uid(),title,artist:artist||'',by:by||'me',t:Date.now()};S.music.songs.push(s);save()}
   go({v:'music'});mLoad(s.id)}
@@ -2038,21 +2065,21 @@ function musicView(v={}){mPing();
     `<div class="panel"><h2>我的收藏<span class="pill">${F.length} 首</span></h2>
     ${F.length?`<div class="btns"><button class="btn" data-a="mFavPlay">全部播放</button><button class="btn o" data-a="mFavPlay" data-k="shuffle">随机播放</button></div>${F.map(x=>row(x,'fav')).join('')}`
       :''}</div>`};
-  const p=audio.currentTime||0,d=audio.duration||0,cov=s?.cover||'';
+  const p=pl.t(),d=pl.d(),cov=s?.cover||'';
   const modeIc={all:['all','列表循环'],one:['one','单曲循环'],shuffle:['shuffle','随机']}[S.music.mode]||['all','列表循环'];
   return{title:'音乐',sub:c?'和 '+dn(c)+' 一起听':'',body:head+`
   <div class="panel">
     <div class="inline" style="flex-wrap:nowrap"><input type="text" id="mQ" value="${esc(mState.q)}" enterkeyhint="search" aria-label="搜歌"><button class="btn" data-a="mFind">${mState.busy?'搜索中…':'搜索'}</button></div>
     ${mState.res.length?`<div class="mlist">${mState.res.map((x,i)=>`<button class="opt l" data-a="mPick" data-i="${i}"><span><b>${esc(x.title)}</b><small class="sec"> ${esc(x.artist)}</small></span><i>▶</i></button>`).join('')}</div><button class="tb" data-a="mClear" style="align-self:flex-start">收起结果</button>`:''}</div>
   <div class="player" style="${cov?`--cv:url(${esc(cov)})`:''}">
-    <div class="mtop"><button class="mcov" data-a="mLyr" aria-label="${mState.lyr?'收起歌词':'看歌词'}" style="${cov?`background-image:url(${esc(cov)})`:''}">${cov?'':'♪'}</button>
+    ${s&&mState.yt?'<div class="ytslot" id="ytslot"></div>':''}<div class="mtop"><button class="mcov" data-a="mLyr" aria-label="${mState.lyr?'收起歌词':'看歌词'}" style="${cov?`background-image:url(${esc(cov)})`:''}">${cov?'':'♪'}</button>
       <div class="mi"><b>${s?esc(s.title):'还没有在放歌'}</b><small>${s?esc(s.artist||'未知歌手'):''}</small><div class="duo">${av(me,26)}${c?`<button data-a="mInvite" aria-label="换一起听的人">${av(c,26)}</button>`:`<button class="addw" data-a="mInvite" aria-label="邀请 TA 一起听">+</button>`}</div></div>${s?heart(s):''}</div>
     ${mState.lyr?`<div class="lyr" id="lyr" data-a="mLyr" role="button" aria-label="收起歌词">${lrcHTML(s)}</div>`:''}
     <div class="prog"><span id="mCur">${fmt(p)}</span><input type="range" id="mRange" min="0" max="1000" value="${d?Math.round(p/d*1000):0}" aria-label="进度"><span id="mDur">${fmt(d)}</span></div>
     <div class="ctrl"><button class="mini" data-a="mMode" aria-label="${modeIc[1]}" title="${modeIc[1]}">${ICONS[modeIc[0]]}</button><button data-a="mPrev" aria-label="上一首">${ICONS.prev}</button><button class="pp" id="mPP" data-a="mToggle" aria-label="${mState.playing?'暂停':'播放'}">${mState.playing?ICONS.pause:ICONS.play}</button><button data-a="mNext" aria-label="下一首">${ICONS.next}</button><button class="mini" data-a="${s?'shareSong':'mInvite'}" data-id="${s?.id||''}" aria-label="${s?'分享这首':'一起听'}" title="${s?'分享这首':'一起听'}">${s?ICONS.send:ICONS.contacts}</button></div>
   </div>
   <div class="panel"><h2>最近听的<span class="pill">${L.length} 首</span></h2>${L.slice(0,v.all?999:30).map(x=>row(x,'all')).join('')}${L.length>30&&!v.all?'<button class="tb" data-a="mAll" style="align-self:center">看全部</button>':''}</div>`,
-  after(){if(mState.lyr){if(s&&s.lrc===undefined)mLyric(s);const ly=$('#lyr');if(ly)delete ly.dataset.k;lrcTick()}}}}
+  after(){ytPlace();if(mState.lyr){if(s&&s.lrc===undefined)mLyric(s);const ly=$('#lyr');if(ly)delete ly.dataset.k;lrcTick()}}}}
 function gapText(ms){const m=ms/60e3;return m<60?Math.round(m)+'分钟':m<1440?Math.round(m/60)+'个小时':Math.round(m/1440)+'天'}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2729,7 +2756,7 @@ const A={
   mFavPlay(el){const F=favSongs();if(!F.length)return;S.music.list='fav';if(el.dataset.k==='shuffle')S.music.mode='shuffle';else if(S.music.mode==='shuffle')S.music.mode='all';save();mLoad((el.dataset.k==='shuffle'?F[Math.floor(Math.random()*F.length)]:F[0]).id)},
   mAll(){cur().all=1;render(true)},
   async mFind(){const q=($('#mQ')?.value||mState.q||'').trim();if(!q){toast('输入歌名');return}if(mState.busy)return;
-    if(Date.now()<gdDown){mState.q=q;let s=S.music.songs.find(x=>!x.online&&x.title===q);if(!s){s={id:uid(),title:q,artist:'',by:'me',t:Date.now()};S.music.songs.push(s);save()}mLoad(s.id);return}mState.q=q;mState.busy=true;render(true);
+mState.q=q;mState.busy=true;render(true);
     try{mState.res=await mSearch(q);if(!mState.res.length)toast('没搜到')}catch(e){toast(e.message,4200)}finally{mState.busy=false;if(cur()?.v==='music')render(true)}},
   mClear(){mState.res=[];render(true)},
   mPick(el){const x=mState.res[+el.dataset.i];if(!x)return;mState.queue=mState.res.slice();S.music.list='res';mLoad(mSong(x).id)},
@@ -2737,7 +2764,7 @@ const A={
   shareSong(el){const s=songById(el.dataset.id);if(s){closeSheet();shareSheet({type:'share',kind:'song',title:s.title,sub:s.artist||'',ref:{song:s.id}})}},
   mSongMenu(el){const s=songById(el.dataset.id);if(!s)return;
     sheet(`<h3>${esc(s.title)}</h3><p class="hint" style="text-align:center">${esc(s.artist||'未知歌手')}</p><button class="opt" data-a="mPlay" data-id="${s.id}">播放</button><button class="opt" data-a="mFav" data-id="${s.id}">${s.fav?'取消收藏':'收藏'}</button><button class="opt" data-a="shareSong" data-id="${s.id}">分享给 TA</button><button class="opt red" data-a="mSongDel" data-id="${s.id}">${s.fav?'从最近和收藏里删掉':'删除'}</button>${CANCEL}`)},
-  mSongDel(el){const id=el.dataset.id;S.music.songs=S.music.songs.filter(s=>s.id!==id);if(S.music.cur===id){S.music.cur=null;mState.loaded=null;audio.pause();audio.removeAttribute('src');mState.playing=false}save();closeSheet();render(true)},
+  mSongDel(el){const id=el.dataset.id;S.music.songs=S.music.songs.filter(s=>s.id!==id);if(S.music.cur===id){S.music.cur=null;mState.loaded=null;audio.pause();if(ytOn())ytP.stopVideo();mState.yt=0;audio.removeAttribute('src');mState.playing=false}save();closeSheet();render(true)},
   mInvite(){const fr=S.chars.filter(visible);if(!fr.length){toast('还没有能一起听的人');return}
     sheet(`<h3>和谁一起听？</h3>`+fr.map(c=>`<button class="opt l" data-a="mWith" data-id="${c.id}">${av(c,32)}<span>${esc(dn(c))}</span>${S.music.with===c.id?' ✓':''}</button>`).join('')+`<button class="opt" data-a="mWith" data-id="">一个人听</button>${CANCEL}`)},
   mWith(el){const id=el.dataset.id||null;S.music.with=id;save();closeSheet();const c=charById(id);
