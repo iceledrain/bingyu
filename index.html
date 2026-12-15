@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.7';</script>
+<script>window.BYJ_VER='2026.12.15.8';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -821,7 +821,7 @@ const BACK_ALL=[['陪着','{{user}}来找你，就放下手里的事陪着，聊
 const DEFAULT_ITEMS=()=>BACK_ITEMS();
 const inChat=i=>i.depth!=null&&i.depth!==''&&isFinite(+i.depth);
 const OFF_STYLE_GONE=['细腻，有画面感','清爽干净'];
-const CHAT_DEF=()=>({ctx:40,sumEvery:30,scan:8,web:true});
+const CHAT_DEF=()=>({ctx:40,sumEvery:30,scan:8,postDays:4});
 const API_BLANK=id=>({id,name:'接口',key:'',base:'',model:'',temp:1,topP:null,topK:null,maxTokens:32000,stream:true});
 const isOldExample=p=>p&&p.name==='Claude'&&!String(p.key||'').trim()&&/anthropic\.com/.test(p.base||'')&&/^claude-/.test(p.model||'');
 const def=()=>({v:4,loc:null,wx:{},
@@ -862,7 +862,7 @@ function mergeState(d){
   s.wx=s.wx&&typeof s.wx==='object'?s.wx:{};s.hol=s.hol&&typeof s.hol==='object'?s.hol:{};
   if(!Array.isArray(s.offStyles))s.offStyles=[];s.books=s.books.filter(b=>b.id!=='bk-yan'&&b.id!=='bk-live');delete s.liveV;s.chars.forEach(c=>{if(Array.isArray(c.books))c.books=c.books.filter(x=>x!=='bk-yan')});delete s.personaTpls;delete s.yanV;delete s.tplV;delete s.notes;delete s.caps;delete s.health;
   {const seen=new Set();(s.chars||[]).forEach(c=>{c.books=(c.books||[]).filter(id=>{const b=(s.books||[]).find(x=>x.id===id);if(!b||b.scope==='global'||seen.has(id))return false;seen.add(id);return true})})}
-  delete s.chat.thinkSrc;delete s.chat.deep;for(const k of['casual','love','chase','away','autoPost'])delete s.chat[k];delete s.chat.web;delete s.webV;s.chars.forEach(c=>{if(c.postT==null){const l=s.feed?.filter(p=>p.author===c.id).slice(-1)[0];c.postT=l?l.t+postGap():0}delete c.postDay;delete c.postWait});delete s.look.shell;delete s.look.night;delete s.look.hide;for(const k of['effort','think','inner','thinkName','thinkStyle','innerName','innerStyle','innerOpen','onMax','onLen','lean'])delete s.chat[k];s.chars.forEach(c=>{delete c.innerStyle;delete c.now});
+  delete s.chat.thinkSrc;delete s.chat.deep;for(const k of['casual','love','chase','away','autoPost'])delete s.chat[k];delete s.chat.web;delete s.webV;s.chars.forEach(c=>{delete c.postT;delete c.postDay;delete c.postWait});delete s.look.shell;delete s.look.night;delete s.look.hide;for(const k of['effort','think','inner','thinkName','thinkStyle','innerName','innerStyle','innerOpen','onMax','onLen','lean'])delete s.chat[k];s.chars.forEach(c=>{delete c.innerStyle;delete c.now});
   if(!d.coreV){s.coreV=1;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>!OLD_ITEM(i));for(const k of['ov','ord','gone','core'])delete p[k]})}for(const k of['presetV','catchV','thinkOnV'])delete s[k];
   if(!(s.backV>=2)){s.backV=2;s.presets.forEach(p=>{(p.items||=[]).forEach(i=>{const k=BACK_OLD.indexOf(i.content);if(k>=0)i.content=BACK_ALL[k][1]});BACK_ITEMS().forEach(i=>{if(!p.items.some(x=>x.content===i.content||x.name===i.name))p.items.push(i)})})}
   if(!(s.backV>=3)){s.backV=3;s.presets.forEach(p=>(p.items||[]).forEach(i=>{const k=[1,2].findIndex(n=>BACK_ALL[n][1]===i.content);if(k>=0)i.content=[BACK[0][1],RECALL][k]}))}
@@ -1916,7 +1916,7 @@ async function charReply(p,c,toWhat,toId,toName){
   if(!(p.likes||[]).includes(c.id)&&p.author!==c.id&&Math.random()<.8)(p.likes||=[]).push(c.id);
   logEvent(c.id,`${c.name}在${p.author==='me'?me.name:p.author===c.id?'自己':a.name}的朋友圈下${toId?'回复'+who:'评论'}：${line}`,p.id,rr.id);save();
 }
-const postGap=()=>(2+Math.random()*4)*864e5;
+const postWait=new Map();
 async function charPost(c){
   const me=mask(c),t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);
   const recent=t?t.msgs.slice(-12).map(m=>m.type==='sys'?`（${sysAI(m.content,me.name)}）`:(m.from==='me'?me.name:c.name)+'：'+pv(m)).join('\n'):'';
@@ -1928,7 +1928,7 @@ async function charPost(c){
   for(const l of String(txt).split('\n')){let rest=l;for(const m of l.matchAll(/\[(?:图片|照片|图)[:：]\s*([^\]]+)\]/g)){pics.push({desc:m[1].trim()});rest=rest.replace(m[0],'')}rest=rest.trim();if(rest)lines.push(rest)}
   const text=lines.join('\n').replace(/^["“「]|["”」]$/g,'').trim().slice(0,300);
   if(!text&&!pics.length)throw new Error('TA没想好发什么，再试一次');
-  const p={id:uid(),author:c.id,text,pics:pics.slice(0,9),t:Date.now(),likes:[],replies:[]};S.feed.push(p);c.postT=Date.now()+postGap();logEvent(c.id,`${c.name}发了朋友圈：「${postDesc(p)}」`,p.id);save();
+  const p={id:uid(),author:c.id,text,pics:pics.slice(0,9),t:Date.now(),likes:[],replies:[]};S.feed.push(p);logEvent(c.id,`${c.name}发了朋友圈：「${postDesc(p)}」`,p.id);save();
   buzzChar(p,c).catch(()=>{});
   return p}
 async function buzzChar(p,c){const ref=()=>{if(onFeed()||cur()?.id===p.id)render(true)};
@@ -2183,8 +2183,8 @@ function unblockDo(t,c){const r=rel(c),sent=r.frSent;r.youBlocked=false;for(cons
 function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(d.getFullYear());if(d.getMonth()===11)ensureHolidays(d.getFullYear()+1)}
   if(memDay!==dayKey()&&api()?.key){memDay=dayKey();S.chars.forEach(c=>{if(!visible(c))return;memRoll(c)})}
   for(const t of S.threads){if(t.pending&&now>=t.pending&&!busy.has(t.id)&&!call&&!blockedT(t)){const g=now-(t.msgs.filter(m=>m.from==='me').slice(-1)[0]?.t||now);const why=g>90e3?`（你刚才在忙，过了${gapText(g)}才看到消息。）`:'';t.pending=0;save();reply(t,why);return}}
-  if(api()?.key&&!document.hidden&&!postBusy){const c=S.chars.filter(visible).find(c=>{const t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);return now>(c.postT||0)&&statusOf(c)!=='sleep'&&now-(t?.msgs?.[0]?.t||now)>12*3600e3});
-    if(c&&Math.random()<1-Math.pow(1-1/120,mins)){postBusy=true;charPost(c).then(()=>{if(onFeed())render(true)}).catch(()=>{c.postT=Date.now()+3600e3}).finally(()=>postBusy=false)}}
+  if(api()?.key&&!document.hidden&&!postBusy){const gap=(+S.chat.postDays||4)*864e5,c=S.chars.filter(visible).find(c=>{const t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);let l=0;for(const p of S.feed)if(p.author===c.id&&p.t>l)l=p.t;return now-l>gap&&now>(postWait.get(c.id)||0)&&statusOf(c)!=='sleep'&&now-(t?.msgs?.[0]?.t||now)>12*3600e3});
+    if(c&&Math.random()<1-Math.pow(1-1/120,mins)){postBusy=true;charPost(c).then(()=>{if(onFeed())render(true)}).catch(()=>postWait.set(c.id,Date.now()+3600e3)).finally(()=>postBusy=false)}}
   if(api()?.key&&!busy.size&&!call&&!document.hidden&&!peekBusy){const t=S.threads.find(t=>{const c=charById(t.chars[0]);return t.type==='dm'&&(t.mode||'online')==='online'&&visible(c)&&now-(c.peekAt||0)>864e5&&now-t.t<2*864e5&&t.msgs.some(m=>m.from==='me')});
     if(t&&Math.random()<1-Math.pow(1-1/90,mins)){autoPeek(t,charById(t.chars[0]),'sneak');return}}
   if(api()?.key&&!document.hidden&&!paceBusy){const c=S.chars.find(c=>!c.rel?.youDeleted&&String(c.persona||'').trim()&&(c.pace?.k!==paceKey(c)||now-(c.pace.at||0)>7*864e5)&&S.threads.some(t=>t.type==='dm'&&t.chars[0]===c.id&&t.msgs.length));if(c)askPace(c)}
@@ -2659,7 +2659,9 @@ chatPrefs(){const C=S.chat,o=S.offline;
       <label class="f">文风<textarea id="o-style" data-s="off" data-k="style" style="min-height:70px">${esc(o.style||'')}</textarea></label>
       <div class="chips">${S.offStyles.map(x=>`<button class="${x.text===(o.style||'')?'on':''}" data-a="offStylePick" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button data-a="offStyleSave">＋ 存下来</button>${S.offStyles.some(x=>x.text===(o.style||''))?`<button data-a="offStyleDel">删掉</button>`:''}</div>
       <button class="tb" data-a="offStyleDef" style="align-self:flex-start">恢复默认</button>
-      <label class="f">随机事件<span class="inline"><input type="range" id="o-ev" min="0" max="100" step="5" data-s="off" data-k="evRate" value="${o.evRate??10}"><output>${o.evRate??10}</output></span></label></div>`}},
+      <label class="f">随机事件<span class="inline"><input type="range" id="o-ev" min="0" max="100" step="5" data-s="off" data-k="evRate" value="${o.evRate??10}"><output>${o.evRate??10}</output></span></label></div>
+    <div class="panel"><h2>朋友圈</h2>
+      <label class="f">几天一条<span class="inline"><input type="range" id="ch-post" min="1" max="30" step="1" data-s="chat" data-k="postDays" value="${C.postDays||4}"><output>${C.postDays||4}</output></span></label></div>`}},
 stickers(v){const G=S.stickers.groups,g=G.find(x=>x.id===v.gid)||G[0];v.gid=g?.id;
   return{title:'表情包',body:`
     <div class="panel"><h2>分组<span class="pill">${allStickers().length} 个表情</span></h2>
