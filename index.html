@@ -2699,6 +2699,7 @@ function purgeChar(id){S.chars=S.chars.filter(c=>c.id!==id);S.threads.forEach(t=
 function unsay(t,ms){if(t?.type!=='dm')return;const c=charById(t.chars[0]);if(!c?.said)return;
   const ks=ms?new Set(ms.filter(m=>m.from===c.id).map(m=>String(m.content||'').slice(0,60))):null,hit=x=>!ks||ks.has(x.s);
   c.said=c.said.filter(x=>!hit(x))}
+function forgetEv(t){const ids=new Set(t.chars),now=Date.now();S.events=(S.events||[]).filter(e=>!ids.has(e.who));const W=S.evWipe||={};t.chars.map(charById).filter(Boolean).forEach(c=>{c.evFrom=now;c.longMem='';c.memT=0;c.memAt=now;W[c.id]=now})}
 function forgetChat(t){if(!t)return;t.summary='';t.big='';t.todo='';t.wish='';t.keep='';t.sumUpTo=0;delete t.pending;t.unread=0;unsay(t)}
 function pickChar(title,act){if(!S.chars.length){toast('先在通讯录添加角色');return}
   sheet(`<h3>${title}</h3>`+S.chars.map(c=>`<button class="opt l" data-a="${act}" data-id="${c.id}">${av(c,32)}<span>${esc(dn(c))}</span></button>`).join('')+`${CANCEL}`)}
@@ -2833,12 +2834,11 @@ const A={
   async sumNow(el){const t=thread(cur().id);el.disabled=true;el.textContent='总结中…';try{await summarize(t,true);render(true);toast('总结好了')}catch(e){toast(e.message,5600)}finally{if(el.isConnected){el.disabled=false;el.textContent='总结'}}},
   evDel(el){const id=el.dataset.id;S.events=(S.events||[]).filter(e=>e.id!==id);(S.evGone||=[]).push(id);if(S.evGone.length>3000)S.evGone.splice(0,S.evGone.length-3000);save();render(true)},
   memDel(el){const c=charById(el.dataset.id);if(c){c.longMem='';c.memAt=Date.now();c.memT=0;(S.memWipe||={})[c.id]=Date.now()}save();render(true)},
-  evClr(el){confirmTap(el,()=>{const t=thread(cur().id);if(!t)return;const ids=new Set(t.chars);
-    const now=Date.now();S.events=(S.events||[]).filter(e=>!ids.has(e.who));const W=S.evWipe||={};t.chars.map(charById).filter(Boolean).forEach(c=>{c.evFrom=now;c.longMem='';c.memT=0;c.memAt=now;W[c.id]=now});save();render(true);toast('忘掉了')})},
+  evClr(el){confirmTap(el,()=>{const t=thread(cur().id);if(!t)return;forgetEv(t);save();render(true);toast('忘掉了')})},
   sumClear(el){confirmTap(el,()=>{const t=thread(cur().id);t.summary='';t.big='';t.todo='';t.wish='';t.keep='';t.sumUpTo=0;save();render()})},
   openGroupEdit(){closeSheet();go({v:'groupEdit',id:cur().id})},
   openCharFromChat(){const t=thread(cur().id);closeSheet();go({v:'charEdit',id:t.chars[0]})},
-  delThread(el){confirmTap(el,()=>{const id=cur().id,t=thread(id);forgetChat(t);if(t&&t.type==='dm'){const c=charById(t.chars[0]);if(c)delete c.mood}S.threads=S.threads.filter(t=>t.id!==id);save();closeSheet();back()})},
+  delThread(el){confirmTap(el,()=>{const id=cur().id,t=thread(id);forgetChat(t);if(t?.type==='dm')forgetEv(t);if(t&&t.type==='dm'){const c=charById(t.chars[0]);if(c)delete c.mood}S.threads=S.threads.filter(t=>t.id!==id);save();closeSheet();back()})},
   async myPost(){const tx=$('#postIn').value.trim(),pics=postDraft.pics.slice(0,9);if(!tx&&!pics.length){toast('写点什么，或者加张照片');return}
     const p={id:uid(),author:'me',text:tx,pics:pics.map(img=>({img})),t:Date.now(),likes:[],replies:[]};S.feed.push(p);postDraft.pics=[];postDraft.text='';
     logEvent(null,`${mask().name}发了朋友圈：「${postDesc(p)}」`,p.id);save();if(cur()?.v==='moNew')back();else render();
