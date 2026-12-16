@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.16.5';</script>
+<script>window.BYJ_VER='2026.12.16.6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -943,7 +943,7 @@ const ICONS={
   cal:SV('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.7-2.6-3.3a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.3-2.6 3.3z" fill="currentColor" stroke="none"/>'),
 };
 const APPS=[
-  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'preset',name:'预设',v:'presets'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'settings',name:'设置',v:'settings'}];
+  {id:'messages',name:'聊天',v:'threads'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'settings',name:'设置',v:'settings'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'}];
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):0;
   return`<button class="ic-app" data-a="open" data-v="${a.v}" aria-label="${a.name}"><span class="ic-g">${ICONS[a.id]}${n?`<span class="badge">${n>99?'99+':n}</span>`:''}</span><span class="ic-n">${a.name}</span></button>`}
 
