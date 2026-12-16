@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.16.13';</script>
+<script>window.BYJ_VER='2026.12.16.14';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -142,6 +142,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .msg.me .col{align-items:flex-end}
 .msg .col>.bub{align-self:flex-start}
 .msg.me .col>.bub{align-self:flex-end}
+.bub .zh{display:block;margin-top:8px;padding-top:8px;border-top:.5px solid color-mix(in srgb,currentColor 22%,transparent)}
 .bub{padding:6px 10px;line-height:1.45;border-radius:20px;background:var(--bub);border:1px solid rgba(255,255,255,.6);box-shadow:var(--lift);white-space:pre-wrap;word-break:break-word;text-align:left;font:inherit;color:inherit;border-top-left-radius:6px}
 .msg.me .bub{background:var(--bub-me);color:var(--accent-ink);border-color:rgba(255,255,255,.45);border-top-left-radius:20px;border-top-right-radius:6px;text-shadow:0 1px 2px rgba(93,93,93,.22)}
 .stk{border:0;background:none;padding:0}
@@ -1705,6 +1706,13 @@ function bubble(t,m,i){
   const inner2=inner;
   return`${th?`<div class="msg ai thr"><div class="col">${th}</div></div>`:''}<div class="msg ${mine?'me':'ai'}${selCls(i)}" data-mi="${i}">${mine?'':av(c||{name:'?'},40)}<div class="col">${grp&&!mine?`<span class="who">${esc(dn(c))}</span>`:''}${inner2}${!mine&&m.hs?`<button class="hs${m.ho?' open':''}" data-a="hsTap" data-i="${i}" aria-label="心声">♡<span>${esc(m.hs)}</span></button>`:''}${mine?(m.by?`<span class="qt">${esc(dn(charById(m.by)))} 用你的手机发的</span>`:''):''}</div>${mine?av(mask(t),40):''}</div>`;
 }
+const abroad=s=>{s=String(s||'');const L=(s.match(/\p{L}/gu)||[]).length,H=(s.match(/\p{Script=Han}/gu)||[]).length;return L>1&&(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(s)||H*2<L)};
+const zhBusy=new Set(),zhHTML=m=>m.zo&&(m.zh||zhBusy.has(m))?`<span class="zh">${m.zh?esc(m.zh):'…'}</span>`:'';
+function zhPaint(t,m){const i=t.msgs.indexOf(m),b=i<0||cur()?.id!==t.id?null:$(`#content [data-mi="${i}"] .bub`);if(!b)return;b.querySelector('.zh')?.remove();b.insertAdjacentHTML('beforeend',zhHTML(m))}
+async function zhTap(t,m){if(zhBusy.has(m))return;if(m.zh){m.zo=!m.zo;save();zhPaint(t,m);return}
+  m.zo=true;zhBusy.add(m);zhPaint(t,m);
+  try{const r=String(await callAI('把下面这句翻成中文，只写译文：',[{role:'user',content:m.content}],{max:512,side:true,temp:.2})).replace(/<think[\s\S]*?<\/think>/gi,'').replace(/^\s*译文[:：]\s*/,'').trim();if(r)m.zh=r}catch(e){}
+  zhBusy.delete(m);if(!m.zh){m.zo=false;toast(tr('没翻出来','Translation failed'))}save();zhPaint(t,m)}
 function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
   switch(m.type){
     case'img':return`<button class="pmsg${m.vid?' vmsg':''}" ${tap}><img ${picAttr(m.img)} alt="${m.vid?'视频':'照片'}">${m.vid?`<i class="vpl">${ICONS.play}</i><i class="vdu">${fmt(m.dur)}</i>`:''}</button>${m.content?`<button class="bub" ${tap}>${esc(m.content)}</button>`:''}`;
@@ -1717,7 +1725,7 @@ function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
     case'call':return`<details class="callcard"><summary>${m.kind==='video'?ICONS.video:ICONS.phone}<span>${m.kind==='video'?'视频':'语音'}通话 ${fmt(m.dur||0)}</span></summary><div>${esc(m.content||'（没说什么）')}</div></details>`;
     case'share':{const K={song:['music','首歌'],post:['plaza','条朋友圈']}[m.kind]||['music','个东西'];
       return`<button class="scard" data-a="shareOpen" data-i="${i}"><small>${ICONS[K[0]]}分享了一${K[1]}</small><b>${esc(m.title)}</b>${m.sub?`<span class="ss">${esc(m.sub)}</span>`:''}${m.text?`<p>${esc(m.text)}</p>`:''}</button>`}
-    default:return`<button class="bub" ${tap}>${esc(m.content)}</button>${m.q?`<span class="qt">↪ ${esc(m.q.who)}：${esc(m.q.text)}</span>`:''}`}}
+    default:return`<button class="bub" ${tap}>${esc(m.content)}${mine?'':zhHTML(m)}</button>${m.q?`<span class="qt">↪ ${esc(m.q.who)}：${esc(m.q.text)}</span>`:''}`}}
 function msgsHTML(t){
   let h='',last=0,run=0;const lim=(cur()?.id===t.id&&cur().more)||120,st=Math.max(0,t.msgs.length-lim),off=t.mode==='offline';
   const flush=()=>{if(run)h+=`<button class="stamp" data-a="meetGo">${tr(`见面 · ${run} 段`,`Met up · ${run}`)}</button>`;run=0};
@@ -2604,6 +2612,7 @@ const A={
     const lastTheirs=m.from!=='me'&&!isMark(m)&&!blockedT(t)&&t.msgs.slice(i+1).every(x=>x.from!=='me'&&!isMark(x));
     const plain=m.type!=='sticker'&&m.type!=='sys'&&m.type!=='fwd'&&m.type!=='file'&&!m.recalled;
     if(cur().sel){const L=cur().sel,k=L.indexOf(i);if(k<0)L.push(i);else L.splice(k,1);render(true);return}
+    if(el.classList&&m.from!=='me'&&(m.type||'text')==='text'&&!m.recalled&&abroad(m.content)){zhTap(t,m);return}
     if(S.look.cs==='new'&&plain&&m.img&&(m.type==='pic'||m.type==='img')&&el.classList?.contains('pmsg')){pvOpen(i);return}
     if(S.look.cs!=='new'){const o=(a,l,cls='')=>`<button class="opt ${cls}" data-a="${a}" data-i="${i}">${l}</button>`;
     sheet(`${plain&&m.img&&(m.type==='pic'||m.type==='img')?o('picView',m.vid?'播放':'看大图'):''}
@@ -2648,7 +2657,7 @@ const A={
   qUnq(){cur().quote=null;render(true)},
   mCopy(el){copy(thread(cur().id).msgs[+el.dataset.i].content,'复制好了');closeSheet()},
   mEdit(el){const m=thread(cur().id).msgs[+el.dataset.i];sheet(`<h3>编辑</h3><textarea id="editTa" class="tall" aria-label="编辑消息">${esc(m.content)}</textarea><button class="btn" data-a="mSave" data-i="${el.dataset.i}">保存</button>${CANCEL}`)},
-  mSave(el){const m=thread(cur().id).msgs[+el.dataset.i];m.content=$('#editTa').value;save();closeSheet();refreshChat()},
+  mSave(el){const m=thread(cur().id).msgs[+el.dataset.i];const v=$('#editTa').value;if(v!==m.content){delete m.zh;delete m.zo}m.content=v;save();closeSheet();refreshChat()},
   mDel(el){const t=thread(cur().id);unsay(t,t.msgs.splice(+el.dataset.i,1));save();closeSheet();refreshChat()},
   mDelAfter(el){confirmTap(el,()=>{const t=thread(cur().id);unsay(t,t.msgs.splice(+el.dataset.i));if((t.sumUpTo||0)>t.msgs.length)t.sumUpTo=t.msgs.length;save();closeSheet();refreshChat()})},
   mRegen(){const t=thread(cur().id);closeSheet();if(blockedT(t))return;if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}while(t.msgs.length){const L=t.msgs[t.msgs.length-1];if(L.from==='me'||isMark(L)||L.bk)break;t.msgs.pop()}save();reply(t)},
