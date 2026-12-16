@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.15.16';</script>
+<script>window.BYJ_VER='2026.12.16.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1947,8 +1947,12 @@ function ytPlace(){const b=$('#ytb');if(!b)return;
   b.style.cssText=''}
 async function ytLoad(id,auto){if(!$('#ytb')){const b=document.createElement('div');b.id='ytb';b.innerHTML='<div id="ytp"></div>';document.body.appendChild(b);setInterval(ytPlace,400);document.addEventListener('scroll',ytPlace,true);addEventListener('resize',ytPlace)}
   await ytApi();
-  if(!ytP){await new Promise(ok=>{ytP=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{playsinline:1,rel:0,autoplay:auto?1:0},events:{onReady:()=>{if(auto)ytP.playVideo();ok()},onStateChange:ytState,onError:()=>{if(vState.id)toast('这个放不出来')}}})});return}
+  if(!ytP){await new Promise(ok=>{ytP=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{playsinline:1,rel:0,autoplay:auto?1:0},events:{onReady:()=>{if(auto)ytP.playVideo();ok()},onStateChange:ytState,onError:e=>ytErr(e.data)}})});return}
   auto?ytP.loadVideoById(id):ytP.cueVideoById(id)}
+const ytBad=new Set();
+function ytErr(code){if(!vState.id)return;ytBad.add(vState.id);
+  if([101,150,153].includes(code)){const y=vState.res.find(y=>!ytBad.has(y.online.id));if(y){toast('这个不让外面放，换下一个');vPlay({id:y.online.id,raw:y.raw,ch:y.artist,dur:y.dur});return}}
+  toast('这个放不出来（'+code+'）',4200)}
 function ytState(e){if(!vState.id)return;const st=e.data;vState.playing=st===1||st===3&&vState.playing;ytPlace()}
 function splitSong(line){line=String(line||'').replace(/^[「《"“\s]+|[」》"”\s]+$/g,'').trim();const m=line.split(/\s+[-—–]\s+|\s*[—–]\s*|\s*《|》\s*/).map(s=>s.trim()).filter(Boolean);return m.length>1?[m[0],m.slice(1).join(' ')]:[line,'']}
 async function vPlay(x){const v=cur();if(v?.v==='video')v.tab='home';
