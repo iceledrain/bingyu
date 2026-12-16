@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.16.3';</script>
+<script>window.BYJ_VER='2026.12.16.4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -791,7 +791,7 @@ const def=()=>({v:4,loc:null,wx:{},
   chat:CHAT_DEF(),
   masks:[{id:'m1',name:'user',avatar:'',bday:'',persona:''}],activeMask:'m1',
   chars:[],books:[],
-  presets:[],loreV:1,coreV:1,
+  presets:[{id:'p1',name:'默认',items:DEFAULT_ITEMS()}],activePreset:'p1',loreV:1,coreV:1,
   offline:{style:'',words:1000,evRate:10,books:[]},
   offStyles:[],
   threads:[],feed:[],days:[],cal:{per:[]},
@@ -813,7 +813,7 @@ function mergeState(d){
   delete s.music;
   s.masks.forEach(m=>{if(!m.name||m.name==='我')m.name='user'});
   s.tok=Object.assign(def().tok,d.tok||{});if(!s.tok.by||typeof s.tok.by!=='object')s.tok.by={};
-  s.presets=[];delete s.activePreset;delete s.ov;s.presets.forEach(noMk);if(!s.masks.length)s.masks=def().masks;
+  if(!s.presets.length)s.presets=def().presets;delete s.ov;s.presets.forEach(noMk);if(!s.masks.length)s.masks=def().masks;
   if(!s.stickers||!Array.isArray(s.stickers.groups))s.stickers=def().stickers;
   s.media={tts:Object.assign(def().media.tts,d.media?.tts||{})};delete s.imgV;[...s.chars,...s.masks].forEach(x=>delete x.lookAuto);if(s.tok)delete s.tok.img;delete s.media.tts.group;
   s.cal=s.cal&&typeof s.cal==='object'?s.cal:{};if(!Array.isArray(s.cal.per))s.cal.per=[];delete s.cal.bills;
@@ -865,7 +865,7 @@ const dn=c=>c?(c.remark||c.name||''):'（已删除）';
 const boundMask=x=>{if(!x)return null;if(typeof x==='string')x=charById(x);else if(Array.isArray(x.chars)&&Array.isArray(x.msgs))x=x.type==='dm'?charById(x.chars[0]):null;
   return x&&x.mask?S.masks.find(m=>m.id===x.mask)||null:null};
 const mask=x=>boundMask(x)||S.masks.find(m=>m.id===S.activeMask)||S.masks[0];
-const preset=()=>({items:[]});
+const preset=()=>S.presets.find(p=>p.id===S.activePreset)||S.presets[0];
 const apiPin=k=>{if(!k)return'';const x=typeof k==='string'?(S.chars.find(c=>c.id===k)||S.threads.find(t=>t.id===k)):k;if(!x)return'';
   if(Array.isArray(x.chars))return x.api||(x.type!=='group'?S.chars.find(c=>c.id===x.chars[0])?.api||'':'');return x.api||''};
 const api=k=>{const id=apiPin(k);return(id&&S.api.profiles.find(p=>p.id===id))||S.api.profiles.find(p=>p.id===S.api.active)||S.api.profiles[0]};
@@ -943,7 +943,7 @@ const ICONS={
   cal:SV('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.7-2.6-3.3a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.3-2.6 3.3z" fill="currentColor" stroke="none"/>'),
 };
 const APPS=[
-  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'settings',name:'设置',v:'settings'}];
+  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'settings',name:'设置',v:'settings'}];
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):0;
   return`<button class="ic-app" data-a="open" data-v="${a.v}" aria-label="${a.name}"><span class="ic-g">${ICONS[a.id]}${n?`<span class="badge">${n>99?'99+':n}</span>`:''}</span><span class="ic-n">${a.name}</span></button>`}
 
