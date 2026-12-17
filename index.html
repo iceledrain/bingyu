@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.17.2';</script>
+<script>window.BYJ_VER='2026.12.17.3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2515,7 +2515,7 @@ settings(v){
     return{title:'设置',body:head+`
     <div class="panel">
       <label class="f">接口地址<input type="url" id="mt-base" data-s="mtts" data-k="base" value="${esc(T.base)}" autocomplete="off"></label>
-      <label class="f">Key<input type="password" id="mt-key" data-s="mtts" data-k="key" value="${esc(T.key)}" autocomplete="off"></label>
+      <label class="f">Key<input type="password" id="mt-key" data-s="mtts" data-k="key" value="${esc(T.key)}" autocomplete="off"><button class="tb" data-a="keyCopy" data-t="mt-key" style="align-self:flex-start;padding:4px 0">复制</button></label>
       <div class="grid2"><label class="f">模型<input type="text" id="mt-model" data-s="mtts" data-k="model" value="${esc(T.model)}" autocomplete="off"><button class="tb" data-a="fetchModels" data-t="tts" style="align-self:flex-start;padding:4px 0">拉取模型列表</button></label>
       <label class="f">音色<input type="text" id="mt-voice" data-s="mtts" data-k="voice" value="${esc(T.voice)}" autocomplete="off"><button class="tb" data-a="fetchVoices" style="align-self:flex-start;padding:4px 0">拉取音色</button></label></div>
       <button class="btn o" data-a="testTts" style="align-self:flex-start">测试连接</button></div>`}}
@@ -2550,7 +2550,7 @@ apiEdit(v){
   const p=apiById(v.id);if(!p)return{title:'不见了',body:''};const cl=provOf(p)==='claude',tv=cl?Math.min(p.temp??1,1):p.temp??1;
   return{title:p.name,sub:'接口',body:`<div class="panel"><h2>连接</h2>
     <label class="f">名字<input type="text" id="a-name" data-s="api" data-k="name" value="${esc(p.name)}"></label>
-    <label class="f">API Key<input type="password" id="a-key" data-s="api" data-k="key" value="${esc(p.key)}" autocomplete="off"></label>
+    <label class="f">API Key<input type="password" id="a-key" data-s="api" data-k="key" value="${esc(p.key)}" autocomplete="off"><button class="tb" data-a="keyCopy" data-t="a-key" style="align-self:flex-start;padding:4px 0">复制</button></label>
     <label class="f">接口地址<input type="url" id="a-base" data-s="api" data-k="base" value="${esc(p.base)}" autocomplete="off"></label></div>
   <div class="panel"><h2>模型<button class="tb" data-a="fetchModels">拉取列表</button></h2>
     <input type="text" id="a-model" data-s="api" data-k="model" value="${esc(p.model)}" autocomplete="off" aria-label="模型">
@@ -2656,6 +2656,7 @@ const A={
     t.msgs.splice(i,1);save();closeSheet();refreshChat()},
   mQuote(el){const t=thread(cur().id),m=t.msgs[+el.dataset.i];if(!m)return;cur().quote={who:m.from==='me'?mask(t).name:dn(charById(m.from)),text:pv(m).replace(/\s+/g,' ').slice(0,60)};closeSheet();render(true);$('#msgIn')?.focus()},
   qUnq(){cur().quote=null;render(true)},
+  keyCopy(el){const t=document.getElementById(el.dataset.t)?.value;if(t)copy(t,'复制好了')},
   mCopy(el){copy(thread(cur().id).msgs[+el.dataset.i].content,'复制好了');closeSheet()},
   mEdit(el){const m=thread(cur().id).msgs[+el.dataset.i];sheet(`<h3>编辑</h3><textarea id="editTa" class="tall" aria-label="编辑消息">${esc(m.content)}</textarea><button class="btn" data-a="mSave" data-i="${el.dataset.i}">保存</button>${CANCEL}`)},
   mSave(el){const m=thread(cur().id).msgs[+el.dataset.i];const v=$('#editTa').value;if(v!==m.content){delete m.zh;delete m.zo}m.content=v;save();closeSheet();refreshChat()},
