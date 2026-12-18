@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.18.4';</script>
+<script>window.BYJ_VER='2026.12.18.5';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2556,7 +2556,7 @@ apiEdit(v){
   return{title:p.name,sub:'接口',body:`<div class="panel"><h2>连接</h2>
     <label class="f">名字<input type="text" id="a-name" data-s="api" data-k="name" value="${esc(p.name)}"></label>
     <label class="f">API Key<input type="password" id="a-key" data-s="api" data-k="key" value="${esc(p.key)}" autocomplete="off"><button class="tb" data-a="keyCopy" data-t="a-key" style="align-self:flex-start;padding:4px 0">复制</button></label>
-    <label class="f">接口地址<input type="url" id="a-base" data-s="api" data-k="base" value="${esc(p.base)}" autocomplete="off"></label></div>
+    <label class="f">接口地址<input type="url" id="a-base" data-s="api" data-k="base" value="${esc(p.base)}" autocomplete="off"></label>${dsBal(p)}</div>
   <div class="panel"><h2>模型<button class="tb" data-a="fetchModels">拉取列表</button></h2>
     <input type="text" id="a-model" data-s="api" data-k="model" value="${esc(p.model)}" autocomplete="off" aria-label="模型">
     <label class="f">思考深度<select id="a-eff" data-s="api" data-k="effort">${[['','默认'],['low','低'],['medium','中'],['high','高'],['xhigh','超高'],['max','最高']].map(([k,l])=>`<option value="${k}" ${(p.effort||'')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
@@ -2573,6 +2573,11 @@ apiEdit(v){
 }
 };
 
+const DSB={};
+function dsBal(p){if(!/api\.deepseek\.com/.test(p.base||'')||!p.key)return'';const k=p.key,c=DSB[k],t=c?.v?'余额 '+c.v:'';
+  if(!c||Date.now()-c.at>30000){DSB[k]={at:Date.now(),v:c?.v};fetch('https://api.deepseek.com/user/balance',{headers:{Authorization:'Bearer '+k}}).then(r=>r.ok?r.json():null).then(j=>{const b=j?.balance_infos||[];if(!b.length)return;
+    DSB[k].v=(b.filter(x=>+x.total_balance>0).length?b.filter(x=>+x.total_balance>0):b.slice(0,1)).map(x=>(x.currency==='USD'?'$':'¥')+(+x.total_balance||0).toFixed(2)).join(' / ');const el=$('#dsBal');if(el)el.textContent='余额 '+DSB[k].v}).catch(()=>{})}
+  return`<div class="f" id="dsBal">${t}</div>`}
 function dropBlank(){const bad=S.chars.filter(c=>(!c.name||c.name==='新角色')&&!String(c.persona||'').trim()&&!c.avatar&&!c.remark&&!c.handle&&!stack.some(x=>x.id===c.id)&&!S.threads.some(t=>t.chars.includes(c.id)&&(t.type==='group'||t.msgs.length))).map(c=>c.id);
   if(!bad.length)return;S.chars=S.chars.filter(c=>!bad.includes(c.id));S.threads=S.threads.filter(t=>!(t.type==='dm'&&bad.includes(t.chars[0])));save()}
 function purgeChar(id){S.chars=S.chars.filter(c=>c.id!==id);S.threads.forEach(t=>t.chars=t.chars.filter(x=>x!==id));S.threads=S.threads.filter(t=>t.chars.length&&!(t.type==='group'&&t.chars.length<2&&!t.msgs.length));
