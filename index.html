@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.18.1';</script>
+<script>window.BYJ_VER='2026.12.18.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1204,7 +1204,7 @@ const FLAT=new Set(['settings','chatPrefs','stickers','apiEdit','presets','prese
 function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&!r.classList.contains('wp')&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:appEl.querySelector('.bar.cav')?'#000':'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
-const WEB_SAY='你能上网查东西。',WEB_OFF=new Set(),webOk=p=>!!p&&(/api\.anthropic\.com/.test(p.base||'')||/api\.minimaxi?\.(cn|com|io)\/anthropic/.test(p.base||''))&&!WEB_OFF.has(p.id);
+const WEB_SAY='你能上网查东西。',WEB_OFF=new Set(),webOk=p=>!!p&&(/api\.anthropic\.com/.test(p.base||'')||/api\.deepseek\.com/.test(p.base||'')&&/deepseek/i.test(p.model||'')||/api\.minimaxi?\.(cn|com|io)\/anthropic/.test(p.base||''))&&!WEB_OFF.has(p.id);
 const provOf=p=>/generativelanguage\.googleapis/.test(p.base||'')?'gemini':/anthropic\.com|\/anthropic(\/v1)?\/*$/.test(p.base||'')?'claude':'openai';
 function normalize(msgs){
   const m=[];for(const x of msgs){if(!x.content&&!(x.imgs&&x.imgs.length))continue;const role=x.role==='user'?'user':'assistant';const imgs=role==='user'?(x.imgs||[]):[];
@@ -1221,6 +1221,7 @@ const rzOf=d=>d.reasoning_content||(typeof d.reasoning==='string'?d.reasoning:''
 const antCur=m=>/claude-(opus|sonnet|haiku|fable|mythos)-(5|4-[78])/.test(m||'');
 const antHdr=(base,key,old)=>/anthropic\.com/.test(base)?{'x-api-key':key,'anthropic-version':old?'2023-06-01':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+key};
 const deNote=x=>String(x||'').replace(/\]?<\]?minimax\[?>\[?/gi,'').replace(/<\/?voice_?call[^>\n]{0,20}>/gi,'[语音通话]').replace(/<\/?video_?call[^>\n]{0,20}>/gi,'[视频通话]').replace(/【(语音通话|视频通话|查手机|拍一拍|拉黑|解除拉黑|挂断|拒接)】/g,'[$1]').replace(/(\[(?:语音通话|视频通话)\])\s*\1/g,'$1').replace(/<[!！]\s*-{1,2}[\s\S]*?-{1,2}\s*>/g,'').replace(/^[ \t]*<[!！]\s*-{1,2}[^\n]*$/gm,'').replace(/\n{3,}/g,'\n\n');
+const srBad=c=>!Array.isArray(c)||c.some(x=>/error/.test(x?.type||''));
 const isDS=p=>/deepseek/i.test((p?.base||'')+' '+(p?.model||''));
 const canSee=m=>!/deepseek/i.test(m||'')||/flash|vl|vision|ocr|janus/i.test(m);
 const isKimi=base=>/moonshot\.(cn|ai)|kimi\.(com|ai)/.test(base||'');
@@ -1275,6 +1276,7 @@ async function callAI0(system,messages,o={}){
       if(ckK)b.messages[0].content=sysBlocks(system,ccS,mark(b.messages,1).a);
       if(isMM(model))b.reasoning_effort=eff||mmEff(model);else if(eff)b.reasoning_effort=eff==='max'&&!/claude/i.test(model)&&!isDS(p)?'xhigh':eff;
       if(isDS(p)&&!o.thoughts)b.thinking={type:'disabled'};
+      if(!o.noWeb&&webOk(p)&&system.includes(WEB_SAY)){web=1;b.tools=[{type:'deepseek_web_search'}]}
       if(isGLM(base)){delete b.stream;delete b.stream_options;
         if(/^glm-5/i.test(model))b.reasoning_effort={low:'low',medium:'medium'}[eff]||(eff?'high':'low');else if(!o.thoughts)b.thinking={type:'disabled'};
         const H={Authorization:'Bearer '+key};
@@ -1291,7 +1293,7 @@ async function callAI0(system,messages,o={}){
     }else{
       const cur=antCur(model),fb=/api\.anthropic\.com/.test(base)&&/claude-(opus-5|fable-5|sonnet-5-5)/.test(model);
       const b={model,system,max_tokens:cur?Math.max(max,16000):max,...(p.stream?{stream:true}:{}),...(fb?{fallbacks:'default'}:{}),messages:m.map(x=>({role:x.role,content:x.imgs&&x.imgs.length?[...x.imgs.map(u=>({type:'image',source:{type:'base64',media_type:u.slice(5,u.indexOf(';')),data:u.split(',')[1]}})),{type:'text',text:x.content||'（图片）'}]:x.content}))};
-      if(!o.noWeb&&webOk(p)&&system.includes(WEB_SAY)){web=1;b.tools=[{type:'web_search_20250305',name:'web_search',max_uses:/api\.anthropic\.com/.test(base)?1:3}]}
+      if(!o.noWeb&&webOk(p)&&system.includes(WEB_SAY)){web=1;b.tools=[{type:'web_search_20250305',name:'web_search',max_uses:/api\.(anthropic|deepseek)\.com/.test(base)?1:3}]}
       const ad=cur||/claude-(opus|sonnet)-4-6/.test(model);
       if(eff&&(ad||/claude-opus-4-5/.test(model))){b.output_config={effort:(/claude-opus-4-5/.test(model)&&EFFS.indexOf(eff)>2)||(/claude-(opus|sonnet)-4-6/.test(model)&&eff==='xhigh')?'high':eff};if(/claude-(opus|sonnet)-4-[678]/.test(model))b.thinking={type:'adaptive'}}
       let km;if(ckK){km=mark(b.messages,0);b.system=sysBlocks(system,ccS,km.a)}
@@ -1337,21 +1339,21 @@ async function callAI0(system,messages,o={}){
     if(!out)throw new Error('回复是空的（'+(c.finishReason||'未知')+'），把接口里的最大长度调大试试')}
   else{let gap=0;for(const x of data.content||[]){if(x.type==='text'){if(gap&&out&&!/\n$/.test(out))out+='\n';gap=0;out+=x.text||''}else if(x.type==='server_tool_use'||x.type==='web_search_tool_result')gap=1}
     th=(data.content||[]).filter(b=>b.type==='thinking').map(b=>b.thinking||'').join('\n');if(!out&&data.stop_reason==='refusal')throw new Error('Claude 拒绝回答这条，换个说法试试');if(!out&&data.stop_reason==='pause_turn'){if(web&&!o.noWeb)return callAI(system,messages,{...o,noWeb:1});throw new Error('查到一半停了，再发一次')}}
-  const bad=new Set((data.content||[]).filter(x=>x.type==='web_search_tool_result'&&!Array.isArray(x.content)).map(x=>x.tool_use_id)),searched=p.provider==='claude'?[...new Set((data.content||[]).filter(x=>x.type==='server_tool_use'&&x.name==='web_search'&&!bad.has(x.id)).map(x=>String(x.input?.query||'').trim()).filter(Boolean))]:[];
+  const bad=new Set((data.content||[]).filter(x=>x.type==='web_search_tool_result'&&srBad(x.content)).map(x=>x.tool_use_id)),searched=[...new Set(p.provider==='claude'?(data.content||[]).filter(x=>x.type==='server_tool_use'&&x.name==='web_search'&&!bad.has(x.id)).map(x=>String(x.input?.query||'').trim()).filter(Boolean):p.provider==='openai'?(data.choices?.[0]?.message?.server_tool_calls||[]).flatMap(s=>s.calls||[]).filter(c=>c.action?.type==='search'&&c.status==='completed').flatMap(c=>c.action.queries||[]).map(q=>String(q).trim()).filter(Boolean):[])];
   const cut=p.provider==='openai'?data.choices?.[0]?.finish_reason==='length':p.provider==='gemini'?data.candidates?.[0]?.finishReason==='MAX_TOKENS':data.stop_reason==='max_tokens';
   out=deNote(out);
   return o.thoughts?{text:out.trim(),thoughts:th.trim(),cut,searched}:out.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/g,'').trim();
 }
 
-async function sseData(res,prov,kick){const rd=res.body.getReader(),dec=new TextDecoder();let buf='',txt='',th='',usage=null,parts=[],fin='',inU={},outT=0,mdl='',gap=0;const tu=[],bad=[];
-  const on=j=>{mdl=mdl||j.model||j.modelVersion||j.message?.model||'';if(j.error&&!j.type&&!j.choices&&!j.candidates)throw Object.assign(new Error('接口那边出错了：'+(typeof j.error==='string'?j.error:j.error.message||JSON.stringify(j.error).slice(0,160))),{api:1});if(prov==='openai'){const d=j.choices?.[0]?.delta||{};txt+=d.content||'';th+=rzOf(d);if(j.choices?.[0]?.finish_reason)fin=j.choices[0].finish_reason;if(j.usage)usage=j.usage}
+async function sseData(res,prov,kick){const rd=res.body.getReader(),dec=new TextDecoder();let buf='',txt='',th='',stc=null,usage=null,parts=[],fin='',inU={},outT=0,mdl='',gap=0;const tu=[],bad=[];
+  const on=j=>{mdl=mdl||j.model||j.modelVersion||j.message?.model||'';if(j.error&&!j.type&&!j.choices&&!j.candidates)throw Object.assign(new Error('接口那边出错了：'+(typeof j.error==='string'?j.error:j.error.message||JSON.stringify(j.error).slice(0,160))),{api:1});if(prov==='openai'){const d=j.choices?.[0]?.delta||{};if(d.server_tool_calls)stc=d.server_tool_calls;txt+=d.content||'';th+=rzOf(d);if(j.choices?.[0]?.finish_reason)fin=j.choices[0].finish_reason;if(j.usage)usage=j.usage}
     else if(prov==='gemini'){const c=j.candidates?.[0];if(c){parts.push(...(c.content?.parts||[]));if(c.finishReason)fin=c.finishReason}if(j.usageMetadata)usage=j.usageMetadata}
-    else{if(j.type==='content_block_start'){const c=j.content_block||{};if(c.type==='server_tool_use'){gap=1;tu.push({id:c.id,name:c.name,js:''})}else if(c.type==='web_search_tool_result'){gap=1;if(!Array.isArray(c.content))bad.push({type:c.type,tool_use_id:c.tool_use_id,content:c.content})}}
+    else{if(j.type==='content_block_start'){const c=j.content_block||{};if(c.type==='server_tool_use'){gap=1;tu.push({id:c.id,name:c.name,js:''})}else if(c.type==='web_search_tool_result'){gap=1;if(srBad(c.content))bad.push({type:c.type,tool_use_id:c.tool_use_id,content:c.content})}}
       if(j.type==='content_block_delta'&&j.delta?.type==='input_json_delta'&&tu.length)tu[tu.length-1].js+=j.delta.partial_json||'';
       if(j.type==='content_block_delta'&&j.delta?.type==='text_delta'){if(gap&&txt&&!/\n$/.test(txt))txt+='\n';gap=0;txt+=j.delta.text}if(j.type==='content_block_delta'&&j.delta?.type==='thinking_delta')th+=j.delta.thinking||'';if(j.type==='message_start')inU=j.message?.usage||{};if(j.type==='message_delta'){outT=j.usage?.output_tokens||0;for(const k in j.usage||{})if(k!=='output_tokens'&&j.usage[k]!=null)inU[k]=j.usage[k];if(j.delta?.stop_reason)fin=j.delta.stop_reason}if(j.type==='error'){const t=j.error?.type,st={overloaded_error:529,rate_limit_error:429,api_error:500,timeout_error:504}[t]||0;throw Object.assign(new Error(st===529?'那边人太多，忙不过来，再试一次':st===429?'发太快被限流了，等一会儿再发':'接口那边出错了：'+(j.error?.message||t||'')),{api:1,...(st?{status:st}:{})})}}};
   for(;;){const {done,value}=await rd.read();if(done)break;kick&&kick();buf+=dec.decode(value,{stream:true});let i;
     while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l.startsWith('data:'))continue;const d=l.slice(5).trim();if(!d||d==='[DONE]')continue;let j;try{j=JSON.parse(d)}catch(e){continue}on(j)}}
-  if(prov==='openai')return{choices:[{message:{content:txt,reasoning_content:th},finish_reason:fin}],usage:usage||{},model:mdl};
+  if(prov==='openai')return{choices:[{message:{content:txt,reasoning_content:th,...(stc?{server_tool_calls:stc}:{})},finish_reason:fin}],usage:usage||{},model:mdl};
   if(prov==='gemini')return{candidates:parts.length||fin?[{content:{parts},finishReason:fin}]:[],usageMetadata:usage||{},modelVersion:mdl};
   return{content:[...(th?[{type:'thinking',thinking:th}]:[]),{type:'text',text:txt},...tu.map(x=>{let input={};try{input=JSON.parse(x.js||'{}')}catch(e){}return{type:'server_tool_use',id:x.id,name:x.name,input}}),...bad],stop_reason:fin,usage:{...inU,output_tokens:outT},model:mdl}}
 
