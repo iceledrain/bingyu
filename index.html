@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.18.5';</script>
+<script>window.BYJ_VER='2026.12.18.6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1259,7 +1259,7 @@ async function keepWarm(){if(kaBusy||document.hidden)return;const now=Date.now()
       else KA.delete(k)}catch(x){}finally{kaBusy=0}return}}
 async function callAI0(system,messages,o={}){
   let p=api(o.who||whoOf(system));if(!p)throw new Error('先在「设置 · 聊天」里添加一个模型');p={...p,provider:provOf(p)};
-  const key=(p.key||'').trim(),model=(p.model||'').trim();const base=(p.base||'').trim().replace(/\/+$/,'');
+  const key=(p.key||'').trim(),base=(p.base||'').trim().replace(/\/+$/,''),model=(m=>/api\.deepseek\.com/.test(base)&&/^deepseek-(chat|reasoner)$/.test(m)?'deepseek-flash':m)((p.model||'').trim());
   if(!key)throw new Error('先在「设置 · 聊天」填 API Key');
   if(!model)throw new Error('先在「设置 · 聊天」填模型名');
   if(!base)throw new Error('先在「设置 · 聊天」填接口地址');
