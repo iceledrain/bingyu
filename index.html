@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.18.3';</script>
+<script>window.BYJ_VER='2026.12.18.4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1334,12 +1334,12 @@ async function callAI0(system,messages,o={}){
   let out='',th='';
   if(p.provider==='openai'){const mm=data.choices?.[0]?.message||{},fr=data.choices?.[0]?.finish_reason;out=mm.content||'';th=rzOf(mm);
     if(!out&&fr==='stop'&&/<\/think>|<reply>/i.test(th)){out=th;th=''}
-    if(!out&&(fr==='content_filter'||fr==='sensitive'))throw new Error('这条被接口那边的内容审核拦了，换个说法试试');if(!out&&fr==='network_error'){const er=new Error('接口那边写到一半断了，再试一次');er.status=503;throw er}if(!out&&(fr==='insufficient_system_resource'||fr==='aborted'))throw new Error('接口那边太忙，写到一半断了，再试一次')}
+    if(!out&&(fr==='content_filter'||fr==='sensitive'))throw new Error('这条被接口那边的内容审核拦了，换个说法试试');if(!out&&fr==='network_error'){const er=new Error('接口那边写到一半断了，再试一次');er.status=503;throw er}if(fr==='insufficient_system_resource'||fr==='aborted'||(!fr&&/api\.deepseek\.com/.test(p.base||''))){const er=new Error('接口那边太忙，写到一半断了，再试一次');er.status=503;throw er}}
   else if(p.provider==='gemini'){const c=data.candidates?.[0];if(!c)throw new Error('没有回复'+(data.promptFeedback?.blockReason?'（被拦截：'+data.promptFeedback.blockReason+'）':''));
     const parts=c.content?.parts||[];out=parts.filter(x=>!x.thought).map(x=>x.text||'').join('');th=parts.filter(x=>x.thought).map(x=>x.text||'').join('');
     if(!out)throw new Error('回复是空的（'+(c.finishReason||'未知')+'），把接口里的最大长度调大试试')}
   else{let gap=0;for(const x of data.content||[]){if(x.type==='text'){if(gap&&out&&!/\n$/.test(out))out+='\n';gap=0;out+=x.text||''}else if(x.type==='server_tool_use'||x.type==='web_search_tool_result')gap=1}
-    th=(data.content||[]).filter(b=>b.type==='thinking').map(b=>b.thinking||'').join('\n');if(!out&&data.stop_reason==='refusal')throw new Error('Claude 拒绝回答这条，换个说法试试');if(!out&&data.stop_reason==='pause_turn'){if(web&&!o.noWeb)return callAI(system,messages,{...o,noWeb:1});throw new Error('查到一半停了，再发一次')}}
+    th=(data.content||[]).filter(b=>b.type==='thinking').map(b=>b.thinking||'').join('\n');if(!data.stop_reason&&/api\.deepseek\.com/.test(p.base||'')){const er=new Error('接口那边写到一半断了，再试一次');er.status=503;throw er}if(!out&&data.stop_reason==='refusal')throw new Error('Claude 拒绝回答这条，换个说法试试');if(!out&&data.stop_reason==='pause_turn'){if(web&&!o.noWeb)return callAI(system,messages,{...o,noWeb:1});throw new Error('查到一半停了，再发一次')}}
   const bad=new Set((data.content||[]).filter(x=>x.type==='web_search_tool_result'&&srBad(x.content)).map(x=>x.tool_use_id)),searched=[...new Set(p.provider==='claude'?(data.content||[]).filter(x=>x.type==='server_tool_use'&&x.name==='web_search'&&!bad.has(x.id)).map(x=>String(x.input?.query||'').trim()).filter(Boolean):p.provider==='openai'?(data.choices?.[0]?.message?.server_tool_calls||[]).flatMap(s=>s.calls||[]).filter(c=>c.action?.type==='search'&&c.status==='completed').flatMap(c=>c.action.queries||[]).map(q=>String(q).trim()).filter(Boolean):[])];
   const cut=p.provider==='openai'?data.choices?.[0]?.finish_reason==='length':p.provider==='gemini'?data.candidates?.[0]?.finishReason==='MAX_TOKENS':data.stop_reason==='max_tokens';
   out=deNote(out);
