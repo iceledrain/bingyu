@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.18.18';</script>
+<script>window.BYJ_VER='2026.12.18.19';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1506,7 +1506,7 @@ function buildCtx(t,o={}){
   }else if(mode==='offline'){
     const own=String(off.style||'').trim().replace(/^(无|没有|空|none)$/i,'');
     const ost=mac(own);
-    rules.push(`旁白里${cname}用名字或第三人称，${me.name}用「你」。`,`${group?cname:'你'}和${me.name}现在面对面。`,`接下来做什么，${group?cname:'你'}自己拿主意。`);
+    rules.push(`旁白里${cname}用名字或第三人称，${me.name}用「你」。`,`${group?cname:'你'}和${me.name}现在面对面。`,`接下来做什么，${group?cname:'你'}自己拿主意。`,`不替${me.name}说话、做动作、做决定，${me.name}的部分留给${me.name}写。`);
     if(group)rules.push(`${cname}都在场，各说各的话，各做各的事。`);
     {      const ln=curNarr[curNarr.length-1];if(ln&&ln.from!=='me')tail.push(`【接着写】${me.name}这轮没写，接着往后写。`)}
     if(ost)rules.push('【文风】'+ost);
@@ -1521,7 +1521,7 @@ function buildCtx(t,o={}){
   }else{
     rules.push(group?`这是手机群聊，只写${cname}发的，谁有话谁开口。待不下去写 名字：[退群]；想拉人写 名字：[邀请:名字]${(o=>o.length?'（能拉：'+o.join('、')+'）':'')(S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id)).map(c=>c.name))}。`
       :`你在手机上跟${me.name}发消息，一行一个气泡。人设和世界书没写异地，就是同城。像真人发微信：想到什么说什么，一句话拆几条发也行，不用说完整，不用每句都接话，可以突然换话题、发表情包代替回答、已读不回过一会儿又冒出来。有自己正在做的事，聊天是穿插在生活里的，不是等着${me.name}说话。`);
-    rules.push('回复1-6句，每句1-10个字，单字单字母单标点符号均可发，还可发emoji/颜文字/表情包');
+    rules.push('回复1-6句，每句几个字到十几个字，长短自然不要太整齐，单字单标点也行，还可发emoji/颜文字/表情包');
     if(group)rules.push('群聊：每条前面写发的人的名字加冒号');
     if(!group&&chars[0]&&mode==='online'){const lg=leftGroups(chars[0]);if(lg.length)ctxs.push(`【退过的群】你退了${lg.map(g=>'「'+threadTitle(g)+'」').join('、')}，想回去就写 [回群]。`)}
     {const lastReal=[...t.msgs].reverse().find(m=>m.type!=='sys');if(lastReal?.type==='narr')tail.push(`【刚分开】刚见过面，现在回到手机上。带着那时的情绪，照聊天的样子发消息。`)}
@@ -1535,7 +1535,7 @@ function buildCtx(t,o={}){
   }
   if(!group&&mode!=='call')rules.push('开头先写一行 [念头:内容]：一句话写接下来怎么做');
   if(!group&&mode!=='call')rules.push('末尾另起一行写此刻的心情 [心情:词]');
-  if(!group&&mode==='online')rules.push('再另起一行写此刻没说出口的心里话 [心声:内容]，8字以内，句子、词语、单字、一个符号都行');
+  if(!group&&mode==='online')rules.push('再另起一行写此刻没说出口的心里话 [心声:内容]，句子、词语、单字、一个符号都行');
   if(!group&&mode==='online'&&S.look.cs==='new')rules.push('单独写一行 [状态:你现在在干什么]，几个字。');
   const pre=items.filter(i=>i.role!=='system'&&!inChat(i)).map(i=>({role:i.role,content:mac(i.content)}));
   const nameOf=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
