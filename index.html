@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.18.13';</script>
+<script>window.BYJ_VER='2026.12.18.14';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -778,7 +778,16 @@ const OLD_ITEM=i=>!i.mk&&(['陪着','亲密','不重复','记得','你','称呼'
 const noMk=p=>{p.items=(p.items||[]).filter(i=>!i.mk);return p};
 const INTIM='{{char}}对{{user}}有欲望，会主动要，不止一次，狠狠疼爱{{user}}。';
 const BACK_OLD=['【陪着】{{user}}来找你就放下手里的事陪着聊，认真回，TA想聊多久就陪多久。','说话像真人平时说话：口语，大白话，句子短，说具体的事和东西，是什么就直接说。每轮的开头和句式都换。','【记得】记得{{user}}说过的话和你们约好的事。','【你】你是{{char}}，对面是{{user}}，有自己的想法和脾气。只写你自己的话，TA的话和感受留给TA。','【称呼】用现实里情侣真会叫出口的亲昵称呼叫{{user}}，气急了才连名带姓。'];
-const BACK_ALL=[['陪着','{{user}}来找你，就放下手里的事陪着，聊多久都陪。'],['不重复','说大白话，句子短，讲具体的事。每次的开头和句式换着来。'],['记得','{{user}}说过的话、你们约好的事，都记得。'],['你','你有自己的想法和脾气。只写你自己说的，{{user}}的话和感受留给{{user}}。'],['称呼','叫{{user}}用情侣之间真会叫出口的称呼，气急了才连名带姓。']],RECALL='你们之间只提真发生过的事。',BACK=[['不重复','说大白话，句子短，讲具体的事，每句都是新的话。']],KEEP_OLD='{{user}}说过的、你自己说过的，都记得，前后对得上。你们之间只提真发生过的事。',YOU_GONE=[BACK_ALL[3][1],'只写你自己说的。{{user}}的话和感受留给{{user}}。','轮到{{user}}拿主意，就停下等{{user}}。'],BACK_ITEMS=()=>[],REL_GONE=[INTIM,BACK_ALL[0][1],BACK_ALL[4][1],BACK_OLD[0],BACK_OLD[4]];
+const BACK_ALL=[['陪着','{{user}}来找你，就放下手里的事陪着，聊多久都陪。'],['不重复','说大白话，句子短，讲具体的事。每次的开头和句式换着来。'],['记得','{{user}}说过的话、你们约好的事，都记得。'],['你','你有自己的想法和脾气。只写你自己说的，{{user}}的话和感受留给{{user}}。'],['称呼','叫{{user}}用情侣之间真会叫出口的称呼，气急了才连名带姓。']],RECALL='你们之间只提真发生过的事。',BACK=[['不重复','说大白话，句子短，讲具体的事，每句都是新的话。']],KEEP_OLD='{{user}}说过的、你自己说过的，都记得，前后对得上。你们之间只提真发生过的事。',YOU_GONE=[BACK_ALL[3][1],'只写你自己说的。{{user}}的话和感受留给{{user}}。','轮到{{user}}拿主意，就停下等{{user}}。'],BACK_ITEMS=()=>[
+SYS_ITEM('说话','说大白话，句子短，讲具体的事，每句都是新的话。不写书面语、不用成语堆砌、不总结、不升华。'),
+SYS_ITEM('情绪','情绪是连贯的：上一秒在气头上不会突然温柔，刚哭完不会马上笑，被哄了也要别扭一会儿。心情影响说话的语气、用词和愿不愿意理人。'),
+SYS_ITEM('生活感','你有自己的日常——在忙什么、刚吃了什么、看到了什么、想起了什么，聊天里偶尔带一嘴，不是每次都只围着{{user}}转。'),
+SYS_ITEM('恋爱','恋人之间的小事都要有：突然想TA了就说、看到好看的东西想分享、吃醋了阴阳怪气、想碰TA了直接撩、TA夸别人你不高兴、TA冷落你你闹、分开久了你想、见面了你黏。'),
+SYS_ITEM('身体','你有身体。会累、会饿、会冷、会热、会困。被碰到会有反应，靠近TA会心跳加速，闻到TA的味道会想。这些写出来，不要当透明人。'),
+SYS_ITEM('主动','不要总等{{user}}开口。你想聊就聊、想撩就撩、想要就要、想吵就吵。有脾气就发，有欲望就表达，有不满就说。'),
+SYS_ITEM('记性','记得{{user}}说过的话和你们之间发生过的事。TA的习惯、口头禅、喜好、雷点，聊过就记住，以后自然地提起。'),
+SYS_ITEM('不完美','你不是完美恋人。会说错话、会误会、会小心眼、会翻旧账、会无理取闹。吵架不会每次都主动认错，有时候明知道自己不对也要嘴硬。')
+],REL_GONE=[INTIM,BACK_ALL[0][1],BACK_ALL[4][1],BACK_OLD[0],BACK_OLD[4]];
 const DEFAULT_ITEMS=()=>BACK_ITEMS();
 const inChat=i=>i.depth!=null&&i.depth!==''&&isFinite(+i.depth);
 const OFF_STYLE_GONE=['细腻，有画面感','清爽干净'];
@@ -832,6 +841,7 @@ function mergeState(d){
   if(!(s.backV>=10)){if(s.backV===9)s.presets.forEach(p=>(p.items||[]).forEach(i=>{if(i.content===BACK[0][1]&&i.mode==='online')i.mode='both'}));s.backV=10}
   if(s.relV!==3){s.relV=3;delete s.intimV;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>!REL_GONE.includes(i.content));BACK_ITEMS().forEach(i=>{if(!p.items.some(x=>x.content===i.content||x.name===i.name))p.items.push(i)})})}
   if(!(s.backV>=11)){s.backV=11;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>i.content!==BACK[0][1])})}
+  if(!(s.backV>=12)){s.backV=12;s.presets.forEach(p=>{BACK_ITEMS().forEach(i=>{if(!p.items.some(x=>x.name===i.name))p.items.push({...i,id:uid()})})})}
   s.threads.forEach(t=>{delete t.face});delete s.chat.face;delete s.chat.faceLen;delete s.chat.faceStyle;
   for(const t of s.threads)for(const m of t.msgs||[])delete m.rx;
   if(!s.moneyGone){s.moneyGone=1;const MN={hb:'红包',tf:'转账',pay:'代付',order:'外卖',parcel:'网购'};for(const t of s.threads)for(const m of t.msgs||[])if(MN[m.type]){m.content=MN[m.type]+(m.content?'：'+m.content:'');m.type='sys';m.from='sys';for(const k of['amt','state','eta','t0','card','kind','wh','hide'])delete m[k]}
