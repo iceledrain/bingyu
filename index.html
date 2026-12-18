@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.18.2';</script>
+<script>window.BYJ_VER='2026.12.18.3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1308,6 +1308,7 @@ async function callAI0(system,messages,o={}){
     const er=new Error(e?.name==='AbortError'?'五分钟没回应，再试一次（会思考的模型写长文很慢）':'连不上：检查网络和接口地址，或中转站不允许网页访问');er.net=true;if(e?.name==='AbortError')er.timeout=true;throw er}
   const sse=!glm&&p.stream&&res.ok;if(!sse)clearTimeout(tmo);
   let data;try{data=glm||(sse?await sseData(res,p.provider,()=>{clearTimeout(tmo);tmo=setTimeout(()=>ctl.abort(),o.timeout||300000)}):await res.json().catch(()=>({})))}catch(e){if(e.api)throw e;if(sig.aborted){const er=new Error('五分钟没回应，再试一次（会思考的模型写长文很慢）');er.net=true;er.timeout=true;throw er}const er=new Error('流式读到一半断了，再试一次');er.net=true;throw er}finally{clearTimeout(tmo)}
+  if(res.ok&&data.error&&!data.choices?.length&&!data.content?.length&&!data.candidates){const er=new Error('接口那边出错了：'+(data.error.message||data.error.type||''));er.status=503;throw er}
   if(!res.ok){const msg=String(data.error?.message||data.message||JSON.stringify(data).slice(0,160));
     if(web&&(res.status===400||res.status===403)&&/web.?search|tool/i.test(msg)){WEB_OFF.add(p.id);return callAI(system,messages,o)}
     if(res.status===400&&!o._fix&&(/temperature|top_?p|top_?k|max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)||(eff&&/effort|thinking|reasoning/i.test(msg)))){const P=apiById(p.id),f={...(P?.fix?.model===model?P.fix:{}),model};let why='';
@@ -1346,7 +1347,7 @@ async function callAI0(system,messages,o={}){
 }
 
 async function sseData(res,prov,kick){const rd=res.body.getReader(),dec=new TextDecoder();let buf='',txt='',th='',stc=null,usage=null,parts=[],fin='',inU={},outT=0,mdl='',gap=0;const tu=[],bad=[];
-  const on=j=>{mdl=mdl||j.model||j.modelVersion||j.message?.model||'';if(j.error&&!j.type&&!j.choices&&!j.candidates)throw Object.assign(new Error('接口那边出错了：'+(typeof j.error==='string'?j.error:j.error.message||JSON.stringify(j.error).slice(0,160))),{api:1});if(prov==='openai'){const d=j.choices?.[0]?.delta||{};if(d.server_tool_calls)stc=d.server_tool_calls;txt+=d.content||'';th+=rzOf(d);if(j.choices?.[0]?.finish_reason)fin=j.choices[0].finish_reason;if(j.usage)usage=j.usage}
+  const on=j=>{mdl=mdl||j.model||j.modelVersion||j.message?.model||'';if(j.error&&!j.type&&!j.choices?.length&&!j.candidates)throw Object.assign(new Error('接口那边出错了：'+(typeof j.error==='string'?j.error:j.error.message||JSON.stringify(j.error).slice(0,160))),{api:1});if(prov==='openai'){const d=j.choices?.[0]?.delta||{};if(d.server_tool_calls)stc=d.server_tool_calls;txt+=d.content||'';th+=rzOf(d);if(j.choices?.[0]?.finish_reason)fin=j.choices[0].finish_reason;if(j.usage)usage=j.usage}
     else if(prov==='gemini'){const c=j.candidates?.[0];if(c){parts.push(...(c.content?.parts||[]));if(c.finishReason)fin=c.finishReason}if(j.usageMetadata)usage=j.usageMetadata}
     else{if(j.type==='content_block_start'){const c=j.content_block||{};if(c.type==='server_tool_use'){gap=1;tu.push({id:c.id,name:c.name,js:''})}else if(c.type==='web_search_tool_result'){gap=1;if(srBad(c.content))bad.push({type:c.type,tool_use_id:c.tool_use_id,content:c.content})}}
       if(j.type==='content_block_delta'&&j.delta?.type==='input_json_delta'&&tu.length)tu[tu.length-1].js+=j.delta.partial_json||'';
