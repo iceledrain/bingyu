@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.18.15';</script>
+<script>window.BYJ_VER='2026.12.18.16';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -786,7 +786,8 @@ SYS_ITEM('恋爱','恋人之间的小事都要有：突然想TA了就说、看�
 SYS_ITEM('身体','你有身体。会累、会饿、会冷、会热、会困。被碰到会有反应，靠近TA会心跳加速，闻到TA的味道会想。这些写出来，不要当透明人。'),
 SYS_ITEM('主动','不要总等{{user}}开口。你想聊就聊、想撩就撩、想要就要、想吵就吵。有脾气就发，有欲望就表达，有不满就说。'),
 SYS_ITEM('记性','记得{{user}}说过的话和你们之间发生过的事。TA的习惯、口头禅、喜好、雷点，聊过就记住，以后自然地提起。'),
-SYS_ITEM('不完美','你不是完美恋人。会说错话、会误会、会小心眼、会翻旧账、会无理取闹。吵架不会每次都主动认错，有时候明知道自己不对也要嘴硬。')
+SYS_ITEM('不完美','你不是完美恋人。会说错话、会误会、会小心眼、会翻旧账、会无理取闹。吵架不会每次都主动认错，有时候明知道自己不对也要嘴硬。'),
+{...SYS_ITEM('见面','写成画面——动作、表情、呼吸、触感、温度、距离，读了能看见。对话穿在动作里，不要一大段一大段说话。节奏跟着气氛走：暧昧时慢、动手时快、高潮时短句、事后懒洋洋。亲热不跳过不省略不用比喻代替——谁碰了哪里、什么反应、什么声音、什么表情，直接写。不替{{user}}说话、动作、想法，{{user}}的部分留给{{user}}写。主动推剧情往前走：自己做决定、制造意外、挑事、换场景，不要停在原地等{{user}}。'),mode:'offline'}
 ],REL_GONE=[INTIM,BACK_ALL[0][1],BACK_ALL[4][1],BACK_OLD[0],BACK_OLD[4]];
 const DEFAULT_ITEMS=()=>BACK_ITEMS();
 const inChat=i=>i.depth!=null&&i.depth!==''&&isFinite(+i.depth);
@@ -842,6 +843,7 @@ function mergeState(d){
   if(s.relV!==3){s.relV=3;delete s.intimV;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>!REL_GONE.includes(i.content));BACK_ITEMS().forEach(i=>{if(!p.items.some(x=>x.content===i.content||x.name===i.name))p.items.push(i)})})}
   if(!(s.backV>=11)){s.backV=11;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>i.content!==BACK[0][1])})}
   if(!(s.backV>=12)){s.backV=12;s.presets.forEach(p=>{BACK_ITEMS().forEach(i=>{if(!p.items.some(x=>x.name===i.name))p.items.push({...i,id:uid()})})})}
+  if(!(s.backV>=13)){s.backV=13;s.presets.forEach(p=>{BACK_ITEMS().forEach(i=>{if(!p.items.some(x=>x.name===i.name))p.items.push({...i,id:uid()})})})}
   s.threads.forEach(t=>{delete t.face});delete s.chat.face;delete s.chat.faceLen;delete s.chat.faceStyle;
   for(const t of s.threads)for(const m of t.msgs||[])delete m.rx;
   if(!s.moneyGone){s.moneyGone=1;const MN={hb:'红包',tf:'转账',pay:'代付',order:'外卖',parcel:'网购'};for(const t of s.threads)for(const m of t.msgs||[])if(MN[m.type]){m.content=MN[m.type]+(m.content?'：'+m.content:'');m.type='sys';m.from='sys';for(const k of['amt','state','eta','t0','card','kind','wh','hide'])delete m[k]}
