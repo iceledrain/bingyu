@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.19.7';</script>
+<script>window.BYJ_VER='2026.12.19.8';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1473,9 +1473,7 @@ function buildCtx(t,o={}){
     if(!group&&mode==='online'){const bl=billNote(me.name);if(bl)tail.push(bl);}
     linksOf(t).forEach(u=>{const x=LINK.get(u);if(x)tail.push(`【链接】${me.name}发的 ${u} 你点开看了：\n${x}`)});
     const d0=ds(locNow());if(myDays(me).some(x=>x.in===0&&chars.some(c=>c.id===x.who))&&t.msgs.some(m=>m.from==='me'&&ds(locDate(m.t))===d0&&/生日快乐|happy birthday/i.test(m.content||'')))tail.push(`【生日】${me.name}今天说过生日快乐了。`);
-    if(!group&&chars[0]){const c=chars[0],cname2=c.name,gone=saidGone(c,t);
-      rules.push(`${cname2}对${me.name}有真感情——吃醋、撒娇、黏人、怕失去，情绪影响说话和态度。想碰${me.name}、在${me.name}身上留痕迹、别人靠近就发疯。`);
-      rules.push(`都是成年人。${cname2}自己也想要${me.name}，想了就撩、就要，靠近了就做下去。身体的细节、感觉、声音都写。`);
+    if(!group&&chars[0]){const c=chars[0],gone=saidGone(c,t);
       if(gone.length)tail.push(`【已经说过的】这些话${c.name}之前对${me.name}说过了（记录已经不在）。这次讲新的事。\n`+gone.slice(-16).map(x=>'· '+x.s).join('\n'))}}
   const el=[...new Set(chars.flatMap(c=>elsewhere(c,t.id)))];const others=group?[]:[...new Set(S.threads.filter(x=>x.type==='group'&&chars[0]&&x.chars.includes(chars[0].id)).flatMap(x=>x.chars).filter(id=>id!==chars[0].id).map(id=>charById(id)?.name).filter(Boolean))];
   if(el.length)tail.push('【最近别处的事】'+(others.length?'（群里的事你都看见了，想提就提，这里只回这里的话）':'')+'\n'+el.join('\n'));
