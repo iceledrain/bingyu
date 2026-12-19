@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.19.17';</script>
+<script>window.BYJ_VER='2026.12.19.18';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -209,7 +209,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .voice .vtx{display:none;font-size:13.5px;opacity:.85;border-top:1px dashed currentColor;padding-top:4px;margin-top:2px}
 .voice.open .vtx{display:block}
 .hb{width:240px;max-width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;padding:11px 12px 0;background:var(--panel);color:var(--ink);text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.hb.got,.hb.back{opacity:.62}
+.hb.got,.hb.back{opacity:.62}html.cs2 .chat .hb{border-radius:20px;border-color:transparent;box-shadow:0 1px 3px rgba(0,0,0,.07)}html.cs2 .chat .hbi{border-radius:12px}html:root.wp.cs2 .chat .hb,html:root.wp.cs2 .chat .hb::after{border-radius:20px}
 .hbi{width:40px;height:40px;flex:none;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center}
 .hbi svg{width:22px;height:22px}
 .hbt{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -839,6 +839,7 @@ function mergeState(d){
   for(const t of s.threads)for(const m of t.msgs||[])delete m.rx;
   if(!s.moneyGone){s.moneyGone=1;const MN={hb:'红包',tf:'转账',pay:'代付',order:'外卖',parcel:'网购'};for(const t of s.threads)for(const m of t.msgs||[])if(MN[m.type]){m.content=MN[m.type]+(m.content?'：'+m.content:'');m.type='sys';m.from='sys';for(const k of['amt','state','eta','t0','card','kind','wh','hide'])delete m[k]}
     for(const k of['wallet','orders','wlog','shop','cards'])delete s[k]}
+  if(typeof s.wallet!=='number')s.wallet=520;if(!Array.isArray(s.wlog))s.wlog=[];
   if(!s.offV){s.offV=1;const L=s.threads.filter(t=>t.offline).sort((a,b)=>(b.t||0)-(a.t||0));if(L[0])s.offline={...s.offline,...L[0].offline,books:[...(L[0].offline.books||[])]};s.threads.forEach(t=>{delete t.offline})}
   if(!s.evV2){s.evV2=1;for(const o of [s.offline,...s.threads.map(t=>t.offline).filter(Boolean)])if(+o.evRate===30)o.evRate=10}
 for(const K of['evWipe','memWipe'])if(!s[K]||typeof s[K]!=='object')s[K]={};if(!Array.isArray(s.evGone))s.evGone=[];evWipeApply(s);
@@ -943,6 +944,9 @@ const ICONS={
   weather:SV('<path d="M7.5 19h9.2a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.7-1A4.1 4.1 0 0 0 7.5 19z"/><path d="M4.6 4.8l1 1M9.2 2.8v1.4M2.4 9.2h1.4"/>'),
   preset:SV('<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="1.8" fill="currentColor"/><circle cx="15" cy="12" r="1.8" fill="currentColor"/><circle cx="8" cy="18" r="1.8" fill="currentColor"/>'),
   sleep:SV('<path d="M12 4.8A2.4 2.4 0 0 1 16.23 6.18A2.4 2.4 0 0 1 18.85 9.78A2.4 2.4 0 0 1 18.85 14.22A2.4 2.4 0 0 1 16.23 17.82A2.4 2.4 0 0 1 12 19.2A2.4 2.4 0 0 1 7.77 17.82A2.4 2.4 0 0 1 5.15 14.22A2.4 2.4 0 0 1 5.15 9.78A2.4 2.4 0 0 1 7.77 6.18A2.4 2.4 0 0 1 12 4.8z"/><ellipse cx="12" cy="12.7" rx="3.5" ry="3.3" stroke-width="1.4"/><path d="M8.6 12C7.4 11.2 5.8 11.2 4.9 11.9c.9.7 2.5.8 3.7.4M15.4 12c1.2-.8 2.8-.8 3.7-.1-.9.7-2.5.8-3.7.4" stroke-width="1.3"/><path d="M10.1 12.3h1.1M12.8 12.3h1.1" stroke-width="1"/><path d="M11.1 14.1q.45.6.9 0q.45.6.9 0" stroke-width=".9"/>'),
+  wallet:SV('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h1.5"/>'),
+  gift:SV('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3.5-5-4-5-1.5S10 9 12 9zm0 0c1.5-3.5 5-4 5-1.5S14 9 12 9z"/>'),
+  yen:SV('<circle cx="12" cy="12" r="9"/><path d="M8.5 7l3.5 5 3.5-5M12 12v5.5M9 12.5h6M9 15h6"/>'),
   candy:SV('<path transform="rotate(-45 12 12)" d="M7.81 10.9H16.19A2.2 2.2 0 1 1 19.12 12A2.2 2.2 0 1 1 16.19 13.1H7.81A2.2 2.2 0 1 1 4.88 12A2.2 2.2 0 1 1 7.81 10.9Z"/>'),
   bill:SV('<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9.2 7.5l2.8 3.5 2.8-3.5M12 11v5.8M9.5 12h5M9.5 14.6h5"/>'),
   cal:SV('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.7-2.6-3.3a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.3-2.6 3.3z" fill="currentColor" stroke="none"/>'),
@@ -1130,6 +1134,7 @@ setAppH();
  addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});[60,300,1000].forEach(d=>setTimeout(refit,d));
  try{visualViewport.addEventListener('resize',refit);visualViewport.addEventListener('scroll',refit)}catch(e){}}
 const BONE='<svg viewBox="-1 -1 66 32" aria-hidden="true"><path d="M14 8H50A7 7 0 1 1 58 15A7 7 0 1 1 50 22H14A7 7 0 1 1 6 15A7 7 0 1 1 14 8Z" fill="#fff" stroke="#8a8a8a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="27" cy="14" r="1.6" fill="#555"/><circle cx="37" cy="14" r="1.6" fill="#555"/><path d="M29.5 17.2q1.25 1.3 2.5 0q1.25 1.3 2.5 0" stroke="#555" stroke-width="1.2" fill="none" stroke-linecap="round"/><ellipse cx="23" cy="17.5" rx="2.2" ry="1.2" fill="#e4e4e2"/><ellipse cx="41" cy="17.5" rx="2.2" ry="1.2" fill="#e4e4e2"/></svg>';
+const HBS={new:'还没收',got:'已收下',back:'已退回'},money=a=>'¥'+(+a||0).toFixed(2);
 const BILL_C={out:['吃喝','穿搭','居住','日用','交通','娱乐','医疗','其他'],in:['工资','奖金','其他']},billCs=k=>S.billC?.[k]||BILL_C[k];let billPend=null;;
 const yuan=n=>'¥'+(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
 function billForm(){return{id:$('#bId').value,k:$('#bSeg .on').dataset.k,amt:Math.round(+$('#bAmt').value*100)/100,c:$('#bCats .on')?.textContent||'',n:$('#bNote').value.trim(),d:$('#bDay').value||ds(locNow())}}
@@ -1205,7 +1210,7 @@ let painted;
 let wpTone='',wpToneOf='';
 function wpToneLoad(){const wp=S.look.wallpaper||'';if(wpToneOf===wp)return;wpToneOf=wp;wpTone='';if(!wp)return;const im=new Image();im.onload=()=>{if(wpToneOf!==wp)return;try{const W=24,H=52,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);
   const d=g.getImageData(0,0,W,7).data,n=d.length/4,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j];wpTone='rgb('+a.map((v,j)=>Math.round(v/n*.36+[28,28,30][j]*.4)).join(',')+')';paintCanvas()}catch(e){}};im.src=wp}
-const FLAT=new Set(['settings','chatPrefs','stickers','apiEdit','presets','presetEdit','itemEdit','data','charEdit','maskEdit','books','bookEdit','entryEdit','groupEdit','summaryEdit','cal']);
+const FLAT=new Set(['settings','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data','charEdit','maskEdit','books','bookEdit','entryEdit','groupEdit','summaryEdit','cal']);
 function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&!r.classList.contains('wp')&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:appEl.querySelector('.bar.cav')?'#000':'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
@@ -1380,7 +1385,7 @@ const charLore=(c,scan)=>{const f=x=>macOf(x,c),L=loreHit(booksFor([c]),String(s
 const sentText=x=>[x.system,...x.msgs.map(m=>(m.role==='assistant'?'他：':'我：')+(typeof m.content==='string'?m.content:''))].filter(Boolean).join('\n\n');
 function bodyText(m){switch(m.type){
   case'sticker':{const s=findSticker(m.content);return`[表情:${m.content}${s?.desc?'（'+s.desc+'）':''}]`}
-  case'loc':return`[定位:${m.content}${m.sub?' · '+m.sub:''}]`;case'candy':return`[给骨头:${m.amt}:${m.content||''}]`;
+  case'loc':return`[定位:${m.content}${m.sub?' · '+m.sub:''}]`;case'hb':return`[红包:${m.amt}:${m.content||''}]（${HBS[m.state]||'还没收'}）`;case'tf':return`[转账:${m.amt}:${m.content||''}]（${HBS[m.state]||'还没收'}）`;case'candy':return`[给骨头:${m.amt}:${m.content||''}]`;
   case'img':return(m.vid?`[视频 ${m.dur||1}秒，按顺序截了${1+(m.frames||[]).length}张图]`:'[照片]')+(m.content?' '+m.content:'');case'pic':return`[图片:${m.content}]`;case'voice':return`[语音:${m.content}]`;
   case'call':return`[${m.kind==='video'?'视频':'语音'}通话 ${fmt(m.dur||0)}]\n${m.content}`;
   case'share':return`[分享了一${m.kind==='song'?'首歌':'条朋友圈'}]《${m.title}》${m.sub?'（'+m.sub+'）':''}${m.text?'\n'+m.text:''}`;
@@ -1388,7 +1393,7 @@ function bodyText(m){switch(m.type){
   case'fwd':return`[转发了一段聊天记录]《${m.title}》\n${(m.items||[]).map(x=>`${x.n}：${x.x}`).join('\n')}`;
   case'file':return`[文件:${m.name}${m.text!=null?'':'，打不开'}]`;
   default:return(m.q?`[引用 ${m.q.who}：${m.q.text}] `:'')+m.content}}
-const pv=m=>m.recalled?'撤回了一条消息':m.vid?'[视频]':m.type==='share'?'[分享] '+m.title:({loc:'[位置] '+m.content,candy:'[骨头] '+m.amt,sticker:'[表情]',img:'[照片]',pic:'[图片] '+m.content,voice:'[语音] '+m.content,call:'['+(m.kind==='video'?'视频':'语音')+'通话]',narr:'[线下] '+m.content,fwd:'[聊天记录]',file:'[文件] '+m.name}[m.type]??m.content);
+const pv=m=>m.recalled?'撤回了一条消息':m.vid?'[视频]':m.type==='share'?'[分享] '+m.title:({loc:'[位置] '+m.content,candy:'[骨头] '+m.amt,hb:'[红包] '+(m.content||''),tf:'[转账] '+money(m.amt),sticker:'[表情]',img:'[照片]',pic:'[图片] '+m.content,voice:'[语音] '+m.content,call:'['+(m.kind==='video'?'视频':'语音')+'通话]',narr:'[线下] '+m.content,fwd:'[聊天记录]',file:'[文件] '+m.name}[m.type]??m.content);
 const sysAI=(x,me)=>{const u=!me||me==='user'?'用户':me;let s=String(x||'');for(const c of S.chars)if(c.remark&&c.name&&c.remark!==c.name)s=s.split(c.remark).join(c.name);return s.split(/(「[^」]*」)/).map((p,i)=>i%2?p:p.replace(/你/g,u)).join('')};
 function msgText(m,group,me){
   if(m.recalled)return`（${m.from==='me'?mask().name:charById(m.from)?.name||'TA'}撤回了一条消息，你没看清写的是什么）`;
@@ -1472,7 +1477,7 @@ function buildCtx(t,o={}){
     tail.push('【现在】'+nowText()+(ms.length>1?(g<60e3?'，上一条是刚刚发的':`，距上一条${gapText(g)}`):'')+(dd>0?(Date.now()-ms[j].t<4*3600e3?`\n刚过零点，日期变成${dayLabel(Date.now())}了。你们一直在聊没断过，接着刚才的话说。`:`\n上次聊是${dayWord(dd)}（${dayLabel(ms[j].t)}），已经是新的一天。记录里的「今天」「明天」是按那天说的；现在的今天是${dayLabel(Date.now())}。`):''));
     const wd=worldFor(chars);if(wd)tail.push(wd);
     if(!group){const pn=perNote(me.name);if(pn&&t.perAt!==ds(locNow())){tail.push(pn);perSaid=1}}
-    if(!group&&mode==='online'){const bl=billNote(me.name);if(bl)tail.push(bl);}
+    if(!group&&mode==='online'){const bl=billNote(me.name);if(bl)tail.push(bl);const pend=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(pend)tail.push(`${me.name}给你发了${pend.type==='hb'?'红包':'转账'} ¥${pend.amt}${pend.content?'：'+pend.content:''}，还没收。收就写 [收下]，不收写 [退回]。`)}
     linksOf(t).forEach(u=>{const x=LINK.get(u);if(x)tail.push(`【链接】${me.name}发的 ${u} 你点开看了：\n${x}`)});
     const d0=ds(locNow());if(myDays(me).some(x=>x.in===0&&chars.some(c=>c.id===x.who))&&t.msgs.some(m=>m.from==='me'&&ds(locDate(m.t))===d0&&/生日快乐|happy birthday/i.test(m.content||'')))tail.push(`【生日】${me.name}今天说过生日快乐了。`);
     if(!group&&chars[0]){const c=chars[0],gone=saidGone(c,t);
@@ -1511,7 +1516,7 @@ function buildCtx(t,o={}){
     {const lastReal=[...t.msgs].reverse().find(m=>m.type!=='sys');if(lastReal?.type==='narr')tail.push(`【刚分开】刚见过面，现在回到手机上。带着那时的情绪，照聊天的样子发消息。`)}
     const sp=['发图片 [图片:拍到了什么]','发语音 [语音:说的话]'];
     if(!group)sp.push('查TA手机 [查手机]',`拍一拍${me.name} [拍一拍]`);
-    if(!group)sp.push(`给${me.name}骨头 [给骨头:根数:想说的话]`);
+    if(!group)sp.push('发红包 [红包:金额:祝福语]','转账 [转账:金额:备注]');
     sp.push('发定位 [定位:地点]');
     const hs=n=>[...n].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),st=allStickers().map(s=>s.name).filter(Boolean).sort((x,y)=>hs(x)-hs(y)||(x<y?-1:1)).slice(0,300);if(st.length)sp.push('发表情包 [表情:表情名]（有：'+st.join('、')+'）');
     if(!group)sp.push('打语音电话 [语音通话]','打视频电话 [视频通话]');
@@ -1555,7 +1560,7 @@ function describeSticker(s){if(!s||s.desc!=null||!/^data:image\/(png|jpe?g|webp)
     .then(x=>{s.desc=String(x).trim().replace(/[。.]$/,'').slice(0,20);save()}).catch(()=>{}).finally(()=>STKP.delete(s.name));STKP.set(s.name,p)}
 function findSticker(name){name=String(name).replace(/[（(][^）)]*[）)]\s*$/,'').trim();name=(stkName(name)||name).toLowerCase();return allStickers().find(s=>s.name.toLowerCase()===name)}
 const voiceDur=s=>Math.max(1,Math.min(60,Math.round([...String(s)].length/4)));
-function splitStickers(line){const out=[];let rest=line;const re=/\[(sticker|表情|定位|位置|图片|照片|语音|分享歌曲|给骨头|给糖)[:：]\s*([^\]]+)\]/i;let m;
+function splitStickers(line){const out=[];let rest=line;const re=/\[(sticker|表情|定位|位置|图片|照片|语音|分享歌曲|给骨头|给糖|红包|转账)[:：]\s*([^\]]+)\]/i;let m;
   const cl=x=>{x=x.replace(/^[，,。、；;：:\s]+|[，,、；;：:\s]+$/g,'');return/^[。.]*$/.test(x)?'':x};let hit=0;
   while((m=rest.match(re))){hit=1;const before=cl(rest.slice(0,m.index));if(before)out.push({type:'text',content:before});
     const k=m[1].toLowerCase(),v=m[2].trim();
@@ -1564,6 +1569,7 @@ function splitStickers(line){const out=[];let rest=line;const re=/\[(sticker|表
     else if(k==='图片'||k==='照片')out.push({type:'pic',content:v});
     else if(k==='语音')out.push({type:'voice',content:v,dur:voiceDur(v)});
     else if(k==='分享歌曲'){}
+    else if(k==='红包'||k==='转账'){const p=v.split(/[:：]/),a=Math.round((parseFloat(String(p[0]).replace(/[^\d.]/g,''))||5.2)*100)/100;out.push({type:k==='红包'?'hb':'tf',amt:Math.min(Math.max(.01,a),200000),content:p.slice(1).join('：').trim().slice(0,40)||(k==='红包'?'恭喜发财':''),state:'new'})}
     else if(k==='给骨头'||k==='给糖'){const p=v.split(/[:：]/),a=Math.round(parseFloat(String(p[0]).replace(/[^\d.]/g,''))||0);if(a>0)out.push({type:'candy',amt:Math.min(a,999),content:p.slice(1).join('：').trim().slice(0,40)})}
     rest=rest.slice(m.index+m[0].length)}
   rest=hit?cl(rest):rest.trim();if(rest)out.push({type:'text',content:rest});return out}
@@ -1616,7 +1622,7 @@ function extractExtras(out,chat=true,keep=false,ask=false){
   const mood=[],acts=[];let stat='';
   out=out.replace(/[\[【]\s*状态\s*[:：]\s*([^\]】\n]*)[\]】]/g,(_,x)=>{x=noTail(x.trim()).slice(0,20);if(x)stat=x;return''}).replace(/[\[【]\s*贴表情\s*[:：][^\]】\n]*[\]】]/g,'');
   out=out.replace(/<tide>([\s\S]*?)<\/tide>|\[心情[:：]\s*([^\]\n]*)\]/gi,(_,a,b)=>{mood.push((a??b).trim());return''});
-  out=out.replace(/\[已读不回\]/g,'[沉默]').replace(/\[(拉黑|解除拉黑|删除好友|沉默|语音通话|视频通话|拒接|挂断|查手机|回群)\]/g,(_,x)=>{acts.push(x);return''});
+  out=out.replace(/\[已读不回\]/g,'[沉默]').replace(/\[(拉黑|解除拉黑|删除好友|沉默|语音通话|视频通话|拒接|挂断|查手机|回群|收下|退回)\]/g,(_,x)=>{acts.push(x);return''});
   let pat=0;out=out.replace(/[\[【]\s*拍(?:一拍|了拍)[^\]】\n]{0,16}[\]】]/g,(_,o,w)=>{if(!pat){pat=w.slice(0,o).replace(/\[[^\]\n]*\]/g,'').trim()?2:1;acts.push('拍一拍')}return''});
   return{text:out.trim(),mood,acts,hs,stat,fr,pat,think:nt||thinkCut(tks.filter(x=>x.split('\n').length<3).pop()||tks[tks.length-1]||'')};
 }
@@ -1734,6 +1740,8 @@ function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
       :`<button class="tphoto" ${tap}>${esc(m.content)}</button>`;
     case'fwd':return`<button class="scard fcard" data-a="fwdOpen" data-i="${i}"><b>${esc(m.title)}</b>${(m.items||[]).slice(0,3).map(x=>`<span>${esc(fwdWho(x))}：${esc(x.p)}</span>`).join('')}<small>${tr('聊天记录','Chat History')}</small></button>`;
     case'file':return`<button class="scard fcard flc" data-a="fileOpen" data-i="${i}"><span class="fln"><b>${esc(m.name)}</b><span>${fsz(m.size)}</span></span>${ICONS.file}</button>`;
+    case'hb':case'tf':{const hb=m.type==='hb',st=m.state||'new',mine=m.from==='me';
+      return`<button class="hb ${hb?'':'tf'} ${st}" data-a="money" data-i="${i}"><span class="hbi">${hb?ICONS.gift:ICONS.yen}</span><span class="hbt"><b>${hb?esc(m.content||'恭喜发财'):'¥'+(+m.amt).toFixed(2)}</b><small>${st==='got'?(mine?tr('对方已收下','Accepted'):tr('已收下','Received')):st==='back'?tr('已退回','Returned'):mine?tr('等TA收','Pending'):(hb?tr('点开领取','Tap to open'):tr('点开收款','Tap to accept'))}${!hb&&m.content?' · '+esc(m.content):''}</small></span><span class="hbf">${hb?tr('红包','Red Packet'):tr('转账','Transfer')}</span></button>`}
     case'candy':return`<button class="locc cdy" ${tap}>${BONE}<b>${m.amt} ${tr('根','bones')}</b>${m.content?`<small>${esc(m.content)}</small>`:''}</button>`;
     case'loc':return`<button class="locc" ${tap}><b>${esc(m.content)}</b>${m.sub?`<small>${esc(m.sub)}</small>`:''}<span class="lmap">${ICONS.pin}</span></button>`;
     case'voice':return`<button class="bub voice${m.open?' open':''}" data-a="voice" data-i="${i}"><span class="vrow">${ICONS.wave}<b>${m.dur||voiceDur(m.content)}″</b></span><span class="vtx">${esc(m.content)}</span></button>`;
@@ -1814,6 +1822,7 @@ async function reply(t,extra,stamps,free){
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
     if(sc.off||blockedT(t))return;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
     applyMood(ctx,ex);applyActs(ctx,ex);
+    if(t.type==='dm'&&ctx.chars[0])for(const a of ex.acts){if(a!=='收下'&&a!=='退回')continue;const m=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(!m)break;m.state=a==='收下'?'got':'back';if(a==='退回')S.wallet=Math.round(((+S.wallet||0)+m.amt)*100)/100;sysMsg(t,`${dn(ctx.chars[0])}${a==='收下'?'收下了':'退回了'}你的${m.type==='hb'?'红包':'转账'}`)}
     if(!ctx.group&&ctx.mode==='online'&&ctx.chars[0]){const c=ctx.chars[0];if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}}save();
     const callAct=ex.acts.find(a=>a==='语音通话'||a==='视频通话');
     if(!ex.text&&!ex.acts.some(a=>a!=='沉默')){if(extra||stamps)return;throw new Error(r.cut?'光顾着想了，还没说话长度就用完了：把接口里的最大长度调大，或把思考深度调低':'回复是空的，再试一次')}
@@ -2288,6 +2297,7 @@ threads(v){dropBlank();
   const nav={foot:bar,footCls:'tabbar wx'},go_=(a,ic,l,ex='',side='')=>`<button class="wxr" data-a="${a}" ${ex}><span class="wxi">${ICONS[ic]}</span><b>${l}</b>${side?`<em>${side}</em>`:''}<i class="chev">›</i></button>`;
   if(tab==='find'){const P=VIEWS.plaza(v);return{...P,...nav}}
   if(tab==='me'){const m=mask(),gx=S.look.wallpaper?'<i class="wxgap"></i>':'</div><div class="wxg">';return{title:'',cls:'wx wxm',...nav,body:`<div class="wxg"><div class="wxme">${av(m,64)}<b>${esc(m.name)}</b></div>${gx}
+    ${go_('walletOpen','wallet','钱包','',money(S.wallet))}${gx}
     ${go_('open','person','面具','data-v="masks"')}${go_('open','smile','表情包','data-v="stickers"')}${go_('open','weather','天气','data-v="weather"',S.loc?esc(S.loc.name):'没设城市')}${gx}
     ${go_('chatSet','settings','聊天设置')}</div>`}}
   if(tab==='people')return{title:'通讯录',cls:'wx wxl',...nav,right:`<button class="tb" data-a="newChar" aria-label="添加">${ICONS.plus}</button>`,
@@ -2398,6 +2408,14 @@ cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=p
     <div class="cal-s"><span>${perText(I,M,td)}</span><button data-a="perSet">周期 ${I.cyc} · 经期 ${I.len} 天</button></div></div>
   <div class="panel"><h2>${sd.getMonth()+1}月${sd.getDate()}日 周${WK[sd.getDay()]}${tag?`<span class="pill">${tag}</span>`:''}</h2>
     ${pb?`<div class="cal-b">${pb}</div>`:''}</div>`}},
+wallet(v){const nm=id=>dn(charById(id)),K={hb:'红包',tf:'转账'},L=[];
+  for(const t of S.threads)for(const m of t.msgs){if(m.wh||!K[m.type]||!(m.amt>0))continue;const who=m.from==='me'?nm(t.chars[0]):nm(m.from),tx=m.content&&m.type!=='hb'?' · '+m.content:'';
+    if(m.from==='me'){L.push({id:m.id,t:m.t,n:K[m.type]+' · '+who+tx,a:-m.amt});if(m.state==='back')L.push({id:m.id,t:m.t+1,n:K[m.type]+'退回 · '+who,a:m.amt})}
+    else if(m.state==='got')L.push({id:m.id,t:m.t,n:K[m.type]+' · '+who+tx,a:m.amt})}
+  for(const x of S.wlog)if(!x.wh)L.push({id:x.id,t:x.t,n:x.n,a:x.a});
+  L.sort((a,b)=>b.t-a.t);L.length=Math.min(L.length,80);
+  return{title:'钱包',body:`<div class="wbal"><small>余额</small><b>${money(S.wallet)}</b><button class="btn" data-a="topUp" style="margin-top:8px">充值</button></div>
+    ${L.length?`<div class="panel"><h2>记录<button class="tb red" data-a="walletClr">清空</button></h2>${L.map(x=>`<div class="wrow"><span><b>${esc(x.n)}</b><small>${ago(x.t)}</small></span><em>${x.a<0?'-':'+'}${money(Math.abs(x.a))}</em><button class="tb" data-a="walletDel" data-id="${x.id}" aria-label="删除">×</button></div>`).join('')}</div>`:''}`}},
 sleep(v){const on=S.sleep.find(x=>!x.e),L=S.sleep.filter(x=>x.e).sort((a,b)=>b.e-a.e),last=L[0],td=ds(locNow()),f=n=>+n.toFixed(2),n=on?slN(on):last?slN(last):0;v.n=on?n:-1;
   const G='#62666b',Wt='#fdfdfd',st=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const k=i%2?r*.5:r,a=-Math.PI/2+i*Math.PI/5;d+=(i?'L':'M')+f(x+k*Math.cos(a))+' '+f(y+k*Math.sin(a))}return`<path d="${d}Z"/>`},zz=(x,y,k)=>`<path d="M${x} ${y}h${k}l-${k} ${k}h${k}"/>`,B=166,gr=`M-4 ${B}H362`;
   const m=Math.min(on?n+1:n,24),k=Math.min(n,24),w=f(Math.min(34,210/(.62*Math.max(m-1,0)+1))),sp=m>1?Math.min(36,(210-w)/(m-1)):0,X=i=>f(142+i*sp),ly=f(B+1-.769*w),zx=f(Math.min(142+(k-1)*sp+w/2-12,334)),Z=zz(zx,f(ly+.077*w-10),5)+zz(f(zx+11),f(ly+.077*w-26),7),jx=f(142+k*sp+w/2);
@@ -2764,7 +2782,7 @@ const A={
   plus(){if(S.look.cs==='new'){plusLib();return}A.plusMore(1)},
   async libPick(el){const v=cur(),u=LIB[+el.dataset.k];if(!u||v?.v!=='chat')return;const P=v.pics||=[],k=P.indexOf(LIBR.get(u)||u);if(k>=0)P.splice(k,1);else if(P.length<9){let x=u;if(u.length>9e5&&!LIBR.has(u)){try{const b=await(await fetch(u)).blob();x=await new Promise(ok=>readImg(new File([b],'p.jpg',{type:b.type}),1600,ok,'image/jpeg',()=>ok(u)))}catch(e){}LIBR.set(u,x)}x=LIBR.get(u)||x;if(cur()!==v||P.length>=9||P.includes(x))return;P.push(x)}else return;el.classList.toggle('on',k<0);render(true)},
   plusMore(all){const t=thread(cur().id),dm=t.type==='dm',nw=S.look.cs==='new';const it=(a,ic,l)=>`<button class="pi" data-a="${a}"><span class="ic">${ICONS[ic]}</span>${l}</button>`,fi=(ic,l,ex)=>`<label class="pi"><span class="ic">${ICONS[ic]}</span>${l}<input type="file" ${ex} class="vh" aria-label="${l}"></label>`;
-    const L=[fi('image',tr('相册','Photos'),`accept="${nw?'image/*,video/*" multiple':'image/*"'} data-img="chatimg"`),fi('camera',tr('拍照','Camera'),'accept="image/*" capture="environment" data-img="chatimg"'),it('pPic','tphoto',tr('文字图片','Text Photo')),all===1?it('stickerPicker','smile',tr('表情包','Stickers')):'',it('pVoice','mic',tr('语音','Voice')),dm?it('pCallPick','phone',tr('通话','Call')):'',it('meetGo','contacts',tr('见面','Meet Up')),it('pLoc','pin',tr('位置','Location')),dm?it('pCandy','candy',tr('骨头','Bone')):'',fi('file',tr('文件','File'),'data-file="chatfile"')].filter(Boolean),n=L.length,k=n%4===0?4:n%3===0?3:n%5===0?5:4;
+    const L=[fi('image',tr('相册','Photos'),`accept="${nw?'image/*,video/*" multiple':'image/*"'} data-img="chatimg"`),fi('camera',tr('拍照','Camera'),'accept="image/*" capture="environment" data-img="chatimg"'),it('pPic','tphoto',tr('文字图片','Text Photo')),all===1?it('stickerPicker','smile',tr('表情包','Stickers')):'',it('pVoice','mic',tr('语音','Voice')),dm?it('pCallPick','phone',tr('通话','Call')):'',it('meetGo','contacts',tr('见面','Meet Up')),it('pLoc','pin',tr('位置','Location')),dm?`<button class="pi" data-a="pMoney" data-k="hb"><span class="ic">${ICONS.gift}</span>${tr('红包','Red Packet')}</button><button class="pi" data-a="pMoney" data-k="tf"><span class="ic">${ICONS.yen}</span>${tr('转账','Transfer')}</button>`:'',fi('file',tr('文件','File'),'data-file="chatfile"')].filter(Boolean),n=L.length,k=n%4===0?4:n%3===0?3:n%5===0?5:4;
     sheet(`<div class="pgrid" style="grid-template-columns:repeat(${k},minmax(0,1fr))">${L.join('')}</div><button class="opt" data-a="closeSheet">${tr('关闭','Close')}</button>`)},
   fileOpen(el){if(cur().sel)return A.msg(el);const m=thread(cur().id)?.msgs[+el.dataset.i];if(!m)return;
     sheet(`<h3>${esc(m.name)}</h3><p class="hint" style="text-align:center">${fsz(m.size)}</p>${m.text?`<div class="ftx">${esc(m.text)}</div>`:''}${m.fid?`<button class="opt" data-a="fileSave" data-i="${el.dataset.i}">${tr('保存','Save')}</button>`:''}<button class="opt" data-a="closeSheet">${tr('关闭','Close')}</button>`)},
@@ -2777,8 +2795,20 @@ const A={
       try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=zh`);if(r.ok){const d=await r.json();nm=[d.city||d.principalSubdivision,d.locality&&d.locality!==d.city?d.locality:''].filter(Boolean).join(' ')}}catch(e){}
       const i=$('#locIn');if(i)i.value=nm||`${la.toFixed(4)}, ${lo.toFixed(4)}`;el.disabled=false;el.textContent='定位当前位置'},
       ()=>{toast('没定位到，手动写一下吧');el.disabled=false;el.textContent='定位当前位置'},{timeout:12000,maximumAge:300000})},
-  pCandy(el){const cid=el.dataset.c||thread(cur().id)?.chars[0];sheet(`<h3>${tr('给骨头','Give Bone')}</h3><label class="f">${tr('几根','How many')}<input type="number" id="cdN" min="1" step="1" inputmode="numeric"></label><label class="f">${tr('想说的话','Message')}<input type="text" id="cdX"></label><button class="btn" data-a="pCandyGo" data-c="${cid}">${tr('给','Give')}</button>${CANCEL}`);setTimeout(()=>$('#cdN')?.focus(),50)},
-  pCandyGo(el){const n=Math.round(+$('#cdN').value||0),c=charById(el.dataset.c);if(!(n>0)){toast(tr('填个根数','How many?'));return}if(!c)return;const t=cur()?.v==='chat'?thread(cur().id):dmFor(c.id);closeSheet();pushMine(t,{type:'candy',amt:Math.min(n,999),content:$('#cdX')?.value.trim().slice(0,40)||''})},
+  pMoney(el){const hb=el.dataset.k==='hb';sheet(`<h3>${hb?tr('发红包','Red Packet'):tr('转账','Transfer')}</h3><p class="hint" style="text-align:center">${tr('钱包','Wallet')} ${money(S.wallet)}</p><label class="f">${tr('金额','Amount')}<input type="number" id="mnAmt" min="0.01" step="0.01" inputmode="decimal"></label><label class="f">${hb?tr('祝福语','Message'):tr('备注','Note')}<input type="text" id="mnNote"></label><button class="btn" data-a="pMoneyGo" data-k="${hb?'hb':'tf'}">${hb?tr('塞进红包','Send'):tr('转过去','Send')}</button>${CANCEL}`);setTimeout(()=>$('#mnAmt')?.focus(),50)},
+  pMoneyGo(el){const hb=el.dataset.k==='hb',a=Math.round((+$('#mnAmt').value||0)*100)/100;if(!(a>0)){toast(tr('填个金额','Enter an amount'));return}if(a>(+S.wallet||0)){toast(tr('钱包余额不够','Not enough in wallet'));return}
+    const t=thread(cur().id),note=$('#mnNote')?.value.trim().slice(0,40)||(hb?'恭喜发财':'');closeSheet();if(pushMine(t,{type:hb?'hb':'tf',amt:a,content:note,state:'new'})){S.wallet=Math.round((S.wallet-a)*100)/100;save()}},
+  money(el){const t=thread(cur().id),m=t?.msgs[+el.dataset.i];if(!m)return;const hb=m.type==='hb';
+    if(m.from==='me'){toast(m.state==='got'?tr('TA已经收下了','Accepted'):m.state==='back'?tr('TA退回来了','Returned'):tr('等TA收','Pending'));return}
+    if(m.state!=='new'){toast(m.state==='got'?tr('已经收过了','Already received'):tr('已经退回了','Returned'));return}
+    sheet(`<h3>${esc(dn(charById(m.from)))}${hb?'的红包':'给你转账'}</h3><div class="money-big">¥${(+m.amt).toFixed(2)}</div><p class="hint" style="text-align:center">${esc(m.content||'')}</p><button class="btn" data-a="moneyGet" data-i="${el.dataset.i}">${hb?'领取':'收款'}</button>${hb?'':`<button class="opt" data-a="moneyBack" data-i="${el.dataset.i}">退还</button>`}${CANCEL}`)},
+  moneyGet(el){const t=thread(cur().id),m=t.msgs[+el.dataset.i],c=charById(m.from);if(m.state!=='new')return;m.state='got';S.wallet=Math.round(((+S.wallet||0)+m.amt)*100)/100;sysMsg(t,`你${m.type==='hb'?'领取':'收下'}了${dn(c)}的${m.type==='hb'?'红包':'转账'} ${money(m.amt)}`);save();closeSheet();render(true)},
+  moneyBack(el){const t=thread(cur().id),m=t.msgs[+el.dataset.i],c=charById(m.from);if(m.state!=='new')return;m.state='back';sysMsg(t,`你退还了${dn(c)}的转账`);save();closeSheet();render(true)},
+  walletOpen(){go({v:'wallet'})},
+  topUp(){sheet(`<h3>充值</h3><div class="chips" style="justify-content:center">${[100,520,1314,5200].map(n=>`<button data-a="topUpGo" data-v="${n}">${n}</button>`).join('')}</div><label class="f">金额<input type="number" id="topIn" step="0.01" min="0" inputmode="decimal"></label><button class="btn" data-a="topUpGo">充值</button>${CANCEL}`)},
+  topUpGo(el){const a=Math.round((+(el?.dataset?.v||$('#topIn')?.value)||0)*100)/100;if(!(a>0)){toast('填个金额');return}S.wallet=Math.round(((+S.wallet||0)+a)*100)/100;S.wlog.push({id:uid(),t:Date.now(),n:'充值',a});save();closeSheet();render(true)},
+  walletDel(el){const id=el.dataset.id;for(const x of [...S.threads.flatMap(t=>t.msgs),...S.wlog])if(x.id===id)x.wh=1;save();render(true)},
+  walletClr(el){confirmTap(el,()=>{for(const x of [...S.threads.flatMap(t=>t.msgs),...S.wlog])if(x.amt>0||x.a)x.wh=1;save();render(true)})},
   pLocGo(){const v=$('#locIn').value.trim(),sub=$('#locSub').value.trim();if(!v){toast('写一下在哪');return}closeSheet();pushMine(thread(cur().id),{type:'loc',content:v.slice(0,40),sub:sub.slice(0,60)})},
   pPic(){sheet(`<h3>文字图片</h3><textarea id="picTa" aria-label="照片内容"></textarea><button class="btn" data-a="pPicGo">发出去</button>`)},
   pPicGo(el){const v=$('#picTa').value.trim();if(!v){toast('描述一下画面');return}const t=thread(cur().id);closeSheet();pushMine(t,{type:'pic',content:v})},
