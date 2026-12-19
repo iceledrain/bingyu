@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.18.22';</script>
+<script>window.BYJ_VER='2026.12.19.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1244,7 +1244,7 @@ const antHdr=(base,key,old)=>/anthropic\.com/.test(base)?{'x-api-key':key,'anthr
 const deNote=x=>String(x||'').replace(/\]?<\]?minimax\[?>\[?/gi,'').replace(/<\/?voice_?call[^>\n]{0,20}>/gi,'[语音通话]').replace(/<\/?video_?call[^>\n]{0,20}>/gi,'[视频通话]').replace(/【(语音通话|视频通话|查手机|拍一拍|拉黑|解除拉黑|挂断|拒接)】/g,'[$1]').replace(/(\[(?:语音通话|视频通话)\])\s*\1/g,'$1').replace(/<[!！]\s*-{1,2}[\s\S]*?-{1,2}\s*>/g,'').replace(/^[ \t]*<[!！]\s*-{1,2}[^\n]*$/gm,'').replace(/\n{3,}/g,'\n\n');
 const srBad=c=>!Array.isArray(c)||c.some(x=>/error/.test(x?.type||''));
 const isDS=p=>/deepseek/i.test((p?.base||'')+' '+(p?.model||''));
-const canSee=m=>!/deepseek/i.test(m||'')||/flash|vl|vision|ocr|janus/i.test(m);
+const canSee=m=>/^glm-/i.test(m||'')?/^glm-(\d[\d.]*v|5\.3-flash|5\.4)/i.test(m):!/deepseek/i.test(m||'')||/flash|vl|vision|ocr|janus/i.test(m);
 const isKimi=base=>/moonshot\.(cn|ai)|kimi\.(com|ai)/.test(base||'');
 const isGLM=base=>/bigmodel\.cn/.test(base||'');
 function addTok(tag,i,o,c=0,w=0){if(!i&&!o)return;const T=S.tok||(S.tok=def().tok);T.n++;T.i+=i;T.o+=o;T.c=(T.c||0)+c;T.w=(T.w||0)+w;
@@ -1298,8 +1298,10 @@ async function callAI0(system,messages,o={}){
       if(isMM(model))b.reasoning_effort=eff||mmEff(model);else if(eff)b.reasoning_effort=eff==='max'&&!/claude/i.test(model)&&!isDS(p)?'xhigh':eff;
       if(isDS(p)&&!o.thoughts)b.thinking={type:'disabled'};
       if(!o.noWeb&&webOk(p)&&system.includes(WEB_SAY)){web=1;b.tools=[{type:'deepseek_web_search'}]}
-      if(isGLM(base)){delete b.stream;delete b.stream_options;
-        if(/^glm-5/i.test(model))b.reasoning_effort={low:'low',medium:'medium'}[eff]||(eff?'high':'low');else if(!o.thoughts)b.thinking={type:'disabled'};
+      if(isGLM(base)){delete b.stream;delete b.stream_options;delete b.top_k;delete b.reasoning_effort;['temperature','top_p'].forEach(k=>{if(b[k]!=null)b[k]=Math.min(Math.max(b[k],.01),1)});
+        const gv=+(model.match(/^glm-(\d+(?:\.\d+)?)/i)||[])[1]||0;
+        if(gv>=5.2){if(!fx.noEff)b.reasoning_effort=eff?{low:'low',xhigh:'max',max:'max'}[eff]||'high':o.thoughts||gv>=5.3?'low':'none'}else if(!o.thoughts)b.thinking={type:'disabled'};
+        if(gv>=5.3||b.reasoning_effort&&b.reasoning_effort!=='none'||o.thoughts)b.max_tokens=Math.min(Math.max(b.max_tokens,16384),+fx.cap||Infinity);
         const H={Authorization:'Bearer '+key};
         res=await fetch(base+'/async/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...H},body:JSON.stringify(b),signal:sig});
         if(res.ok){glm=await res.json().catch(()=>({}));const id=glm.id;
