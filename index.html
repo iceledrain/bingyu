@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.19.2';</script>
+<script>window.BYJ_VER='2026.12.19.3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -728,7 +728,7 @@ const CANCEL='<button class="opt" data-a="closeSheet">取消</button>';
 function sheet(html){$('#lp')?.remove();$('#sheetIn').className='sheet-in';$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;fillPics()}
 function closeSheet(){$('#sheet').hidden=true;$('#lp')?.remove()}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-const NOASK=new Set(['delMemo','delMemoF','delPost','delEntry','delItem','delBook','delPreset','delMask','delApi','delGroup','stkSelDel','offStyleDel']);
+const NOASK=new Set(['delMemo','delMemoF','delPost','delEntry','delItem','delBook','delPreset','delMask','delApi','delGroup','stkSelDel','offStyleDel','imgDel']);
 const EN=()=>S.look.cs==='new',tr=(zh,en)=>EN()&&cur()?.v==='chat'?en:zh;
 function enStamp(t){const d=locDate(t),n=locDate(Date.now()),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
   return(k===0?'':k===1?'Yesterday ':k<7?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' ':['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()+', ')+hm(t)}
@@ -797,7 +797,7 @@ const CHAT_DEF=()=>({ctx:40,sumEvery:30,scan:8,postDays:4});
 const API_BLANK=id=>({id,name:'接口',key:'',base:'',model:'',temp:1,topP:null,topK:null,maxTokens:32000,stream:true});
 const isOldExample=p=>p&&p.name==='Claude'&&!String(p.key||'').trim()&&/anthropic\.com/.test(p.base||'')&&/^claude-/.test(p.model||'');
 const def=()=>({v:4,loc:null,wx:{},
-  media:{tts:{base:'',key:'',model:'',voice:''},img:{base:'',key:'',model:''}},
+  media:{tts:{base:'',key:'',model:'',voice:''},imgs:[],imgA:''},
   api:{active:'a1',profiles:[API_BLANK('a1')]},
   look:{fs:15,wallpaper:'',photo:''},
   chat:CHAT_DEF(),
@@ -827,7 +827,7 @@ function mergeState(d){
   s.tok=Object.assign(def().tok,d.tok||{});if(!s.tok.by||typeof s.tok.by!=='object')s.tok.by={};
   if(!s.presets.length)s.presets=def().presets;delete s.ov;s.presets.forEach(noMk);if(!s.masks.length)s.masks=def().masks;
   if(!s.stickers||!Array.isArray(s.stickers.groups))s.stickers=def().stickers;
-  s.media={tts:Object.assign(def().media.tts,d.media?.tts||{}),img:Object.assign(def().media.img,d.media?.img||{})};delete s.imgV;[...s.chars,...s.masks].forEach(x=>delete x.lookAuto);if(s.tok)delete s.tok.img;delete s.media.tts.group;
+  s.media={tts:Object.assign(def().media.tts,d.media?.tts||{}),imgs:Array.isArray(d.media?.imgs)?d.media.imgs:[],imgA:d.media?.imgA||''};{const o=d.media?.img;if(o&&(o.base||o.key)&&!s.media.imgs.length){const id=uid();s.media.imgs.push({id,name:'生图',base:o.base||'',key:o.key||'',model:o.model||''});s.media.imgA=id}}delete s.imgV;[...s.chars,...s.masks].forEach(x=>delete x.lookAuto);if(s.tok)delete s.tok.img;delete s.media.tts.group;
   s.cal=s.cal&&typeof s.cal==='object'?s.cal:{};if(!Array.isArray(s.cal.per))s.cal.per=[];delete s.cal.bills;
   if(!s.cal.oV){s.cal.oV=1;const t=ds(new Date());s.cal.per.forEach(p=>{if(p.s<=t&&p.e>t)p.o=1})}
   s.wx=s.wx&&typeof s.wx==='object'?s.wx:{};s.hol=s.hol&&typeof s.hol==='object'?s.hol:{};
@@ -2240,12 +2240,12 @@ async function fileText(f){const n=f.name||'';if(/\.(docx|html?)$/i.test(n))retu
 async function sendFile(f){const t=thread(cur()?.id);if(!t||cur().v!=='chat')return;let x=null;try{x=await fileText(f)}catch(e){}
   const fid=f.size<=4e8?uid():'';if(fid)try{await DB.set('file:'+fid,new Blob([await f.arrayBuffer()],{type:f.type||'application/octet-stream'}))}catch(e){}
   const nm=f.name||'文件';pushMine(t,{type:'file',name:nm,size:f.size,mime:f.type||'',...(fid?{fid}:{}),...(x!=null?{text:String(x)}:{}),content:nm})}
-const imgOn=()=>{const I=S.media.img;return!!(I&&(I.base||'').trim()&&(I.key||'').trim())};
-async function imgGen(prompt){const I=S.media.img;if(!imgOn())throw new Error('先填生图接口地址和 Key');let b=I.base.trim().replace(/\/+$/,'').replace(/\/images\/generations$/,'');if(!/\/v\d+$/.test(b))b+='/v1';
+const imgP=()=>S.media.imgs.find(x=>x.id===S.media.imgA)||S.media.imgs[0],imgOk=I=>!!(I&&(I.base||'').trim()&&(I.key||'').trim()),imgOn=()=>S.media.imgs.some(imgOk);
+async function imgGen(prompt,I=imgP()){if(!imgOk(I))throw new Error('先填生图接口地址和 Key');let b=I.base.trim().replace(/\/+$/,'').replace(/\/images\/generations$/,'');if(!/\/v\d+$/.test(b))b+='/v1';
   let r;try{r=await fetch(b+'/images/generations',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+I.key.trim()},body:JSON.stringify({model:(I.model||'').trim()||'dall-e-3',prompt,n:1,size:'1024x1024'})})}catch(e){throw new Error('生图接口连不上：检查地址，或者这个地址不允许网页直接访问（跨域）')}
   const d=await r.json().catch(()=>null);if(!r.ok)throw new Error('生图失败：'+(d?.error?.message||d?.message||'HTTP '+r.status));const x=d?.data?.[0]||{};
   if(x.b64_json)return(await fetch('data:image/png;base64,'+x.b64_json)).blob();if(x.url){try{const f=await fetch(x.url);if(f.ok)return await f.blob()}catch(e){}return x.url}throw new Error('生图失败：没拿到图')}
-async function genPic(t,m){if(!imgOn()||m.img)return;try{const g=await imgGen(m.content);if(typeof g==='string')m.img=g;else{const id=uid();await DB.set('img:'+id,g);m.img='idb:'+id}save();refreshChat(true)}catch(e){toast(e.message,5600)}}
+async function genPic(t,m){if(!imgOn()||m.img)return;const a=imgP(),L=[a,...S.media.imgs.filter(x=>x!==a)].filter(imgOk);let err;for(const I of L){try{const g=await imgGen(m.content,I);if(typeof g==='string')m.img=g;else{const id=uid();await DB.set('img:'+id,g);m.img='idb:'+id}save();refreshChat(true);return}catch(e){err=e}}toast(err.message,5600)}
 async function vidSave(id,f){try{if(f.size>4e8)return;await DB.set('vid:'+id,new Blob([await f.arrayBuffer()],{type:f.type||'video/mp4'}))}catch(e){}}
 function picSheet(ref,desc,extra=''){viewRef=ref;sheet(`<img ${picAttr(ref)} alt="" style="width:100%;max-height:56vh;object-fit:contain;border-radius:12px;display:block">${desc?`<p class="hint" style="text-align:center">${esc(desc)}</p>`:''}<button class="opt" data-a="picSave">保存</button>${extra}${CANCEL}`)}
 async function savePic(u){let b=null;const id=picId(u);try{b=id?await DB.blob('img:'+id):await(await fetch(u)).blob()}catch(e){}
@@ -2539,13 +2539,16 @@ data(v){
 settings(v){
   const tab=['chat','tts','img','look','data'].includes(v.tab)?v.tab:'chat';v.tab=tab;
   const head=tabs([['chat','聊天'],['tts','语音'],['img','生图'],['look','外观'],['data','数据']],tab);
-  if(tab==='img'){const I=S.media.img;
+  if(tab==='img'){const I=imgP();
     return{title:'设置',body:head+`
-    <div class="panel">
+    ${S.media.imgs.length?`<div class="panel"><div class="chips">${S.media.imgs.map(x=>`<button class="${x===I?'on':''}" data-a="imgUse" data-id="${x.id}">${esc(x.name||'未命名')}</button>`).join('')}</div></div>`:''}
+    ${I?`<div class="panel">
+      <label class="f">名字<input type="text" id="mi-name" data-s="mimg" data-k="name" value="${esc(I.name||'')}" autocomplete="off"></label>
       <label class="f">接口地址<input type="url" id="mi-base" data-s="mimg" data-k="base" value="${esc(I.base)}" autocomplete="off"></label>
       <label class="f">Key<input type="password" id="mi-key" data-s="mimg" data-k="key" value="${esc(I.key)}" autocomplete="off"><button class="tb" data-a="keyCopy" data-t="mi-key" style="align-self:flex-start;padding:4px 0">复制</button></label>
       <label class="f">模型<input type="text" id="mi-model" data-s="mimg" data-k="model" value="${esc(I.model)}" autocomplete="off"><button class="tb" data-a="fetchModels" data-t="img" style="align-self:flex-start;padding:4px 0">拉取模型列表</button></label>
-      <button class="btn o" data-a="testImg" style="align-self:flex-start">测试连接</button></div>`}}
+      <div class="btns"><button class="btn o" data-a="testImg">测试连接</button><button class="btn red" data-a="imgDel">删除</button></div></div>`:''}
+    <div class="panel"><button class="btn o" data-a="imgNew" style="align-self:flex-start">＋ 新接口</button></div>`}}
   if(tab==='look'){const L=S.look;
     return{title:'设置',body:head+`
     <div class="panel"><h2>壁纸</h2>${L.wallpaper?`<div class="wpv" style="background-image:url(${L.wallpaper})"></div>`:''}
@@ -2843,12 +2846,12 @@ const A={
   dupApi(){sheet(`<h3>存为新预设</h3><input type="text" id="apiNm" value="${esc(apiById(cur().id).name)} 副本" aria-label="预设名"><button class="btn" data-a="dupApiGo">保存</button>`)},
   dupApiGo(){const p=apiById(cur().id);const n={...p,id:uid(),name:$('#apiNm').value.trim()||p.name+' 副本'};closeSheet();S.api.profiles.push(n);save();stack[stack.length-1]={v:'apiEdit',id:n.id};render();toast('存好了')},
   async fetchModels(el){const tg=el.dataset.t||'api';const lbl=el.textContent;
-    const p=tg==='tts'?{model:S.media.tts.model}:tg==='img'?S.media.img:apiById(el.dataset.id||cur().id);el.disabled=true;el.textContent='拉取中…';
+    const p=tg==='tts'?{model:S.media.tts.model}:tg==='img'?imgP():apiById(el.dataset.id||cur().id);el.disabled=true;el.textContent='拉取中…';
     try{const L=tg==='tts'?MM_TTS.slice():await listModels({...p,base:p.base||'https://api.openai.com/v1'});
       if(!L.length)throw new Error('列表是空的');sheet(`<h3>选一个模型</h3><input type="text" id="mdQ" aria-label="搜索模型"><div class="mlist" id="mdL">${L.map(x=>`<button class="opt" data-a="pickModel" data-t="${tg}"${el.dataset.id?` data-id="${esc(el.dataset.id)}"`:''} data-m="${esc(x)}">${esc(x)}${p.model===x?' ✓':''}</button>`).join('')}</div>`);
       $('#mdQ').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#mdL .opt').forEach(b=>b.hidden=!b.dataset.m.toLowerCase().includes(q))})}
     catch(e){toast(e.message,5600)}finally{if(el.isConnected){el.disabled=false;el.textContent=lbl}}},
-  pickModel(el){const tg=el.dataset.t||'api';if(tg==='tts')S.media.tts.model=el.dataset.m;else if(tg==='img')S.media.img.model=el.dataset.m;else apiById(el.dataset.id||cur().id).model=el.dataset.m;save();closeSheet();render(true);if(el.dataset.id)toast('换成 '+el.dataset.m)},
+  pickModel(el){const tg=el.dataset.t||'api';if(tg==='tts')S.media.tts.model=el.dataset.m;else if(tg==='img')imgP().model=el.dataset.m;else apiById(el.dataset.id||cur().id).model=el.dataset.m;save();closeSheet();render(true);if(el.dataset.id)toast('换成 '+el.dataset.m)},
   async fetchVoices(el){const cc=el.dataset.c?charById(el.dataset.c):null,T=cc?{voice:cc.voice?.vid||''}:S.media.tts,lbl=el.textContent;el.disabled=true;el.textContent='拉取中…';
     try{const L=await listVoices();if(!L.length)throw new Error('没拉到音色，照服务商文档手填');
       sheet(`<h3>选一个音色</h3><input type="text" id="mdQ" aria-label="搜索音色"><div class="mlist" id="mdL">${L.map(([v,n])=>`<button class="opt" data-a="pickVoice" data-c="${cc?.id||''}" data-m="${esc(v)}">${esc(n&&n!==v?n+' · '+v:v)}${T.voice===v?' ✓':''}</button>`).join('')}</div>`);
@@ -2856,6 +2859,9 @@ const A={
     catch(e){toast(e.message,5600)}finally{if(el.isConnected){el.disabled=false;el.textContent=lbl}}},
   async tryVoice(el){const c=charById(cur().id);el.disabled=true;try{const b=await ttsAudio((TRY_LINE.find(([re])=>re.test(langOf(c)))||[])[1]||'喂，听得到吗，是我',c);try{vAudio&&vAudio.pause()}catch(e){}vAudio=new Audio(URL.createObjectURL(b));vAudio.play()}catch(e){toast(e.message,5600)}finally{if(el.isConnected)el.disabled=false}},
   pickVoice(el){const c=el.dataset.c&&charById(el.dataset.c);if(c)(c.voice||(c.voice={})).vid=el.dataset.m;else S.media.tts.voice=el.dataset.m;save();closeSheet();render(true)},
+  imgUse(el){S.media.imgA=el.dataset.id;save();render(true)},
+  imgNew(){const id=uid();S.media.imgs.push({id,name:'生图'+(S.media.imgs.length+1),base:'',key:'',model:''});S.media.imgA=id;save();render(true)},
+  imgDel(){const I=imgP();S.media.imgs=S.media.imgs.filter(x=>x!==I);S.media.imgA=S.media.imgs[0]?.id||'';save();render(true)},
   async testImg(el){const l=el.textContent;el.disabled=true;el.textContent='画画中…';try{await imgGen('一只白色的小羊，简笔画');toast('通了')}catch(e){toast(e.message,5600)}finally{if(el.isConnected){el.disabled=false;el.textContent=l}}},
   async testTts(el){const line='你好呀，今天的雨很安静，我在想你。';
     el.disabled=true;el.textContent='连接中…';
@@ -2987,7 +2993,7 @@ function scopeObj(s){const v=cur()||{};
   switch(s){case'root':return S;case'chat':return S.chat;case'char':return charById(v.id);case'cvoice':{const c=charById(v.id);return c&&(c.voice||(c.voice={}))}case'mask':return maskById(v.id);case'loc':return S.loc;
     case'book':return S.books.find(x=>x.id===v.id);case'entry':return S.books.find(x=>x.id===v.id)?.entries.find(x=>x.id===v.eid);
     case'preset':return presetById(v.id);case'item':return presetById(v.id)?.items.find(x=>x.id===v.iid);
-    case'mtts':return S.media.tts;case'mimg':return S.media.img;
+    case'mtts':return S.media.tts;case'mimg':return imgP();
     case'api':return apiById(v.id);case'thread':return thread(v.id);case'off':return S.offline}}
 function bind(e){const el=e.target;if(!el.dataset||!el.dataset.k)return;const o=scopeObj(el.dataset.s);if(!o)return;
   const val=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number')?(el.value===''&&el.dataset.null?null:+el.value):el.value;
@@ -2997,7 +3003,7 @@ document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IM
   if(b&&b.nextElementSibling?.classList.contains('pcap')){b.nextElementSibling.remove();b.outerHTML=`<button class="tphoto" data-a="msg" data-i="${esc(b.dataset.i)}">${esc(el.alt)}</button>`}
   else if(f){f.classList.add('tp');f.innerHTML=`<span>${esc(el.alt)}</span>`}},true);
 document.addEventListener('change',async e=>{const el=e.target;bind(e);
-  if(el.id==='e-pos'||el.id==='a-eff'){render(true);return}
+  if(el.id==='e-pos'||el.id==='a-eff'||el.id==='mi-name'){render(true);return}
   if(el.dataset.a2==='bookOn'){const b=S.books.find(x=>x.id===el.dataset.id);if(b){if(el.checked)delete b.off;else b.off=true;save();render(true)}return}
   if(el.dataset.a2==='member'){const t=thread(cur().id);const x=charById(el.dataset.id);if(el.checked){if(!t.chars.includes(el.dataset.id)){t.chars.push(el.dataset.id);t.left=(t.left||[]).filter(i=>i!==el.dataset.id);sysMsg(t,`你邀请 ${dn(x)} 加入了群聊`)}}else{if(t.chars.length<=1){el.checked=true;toast('群里至少要有 1 个角色');return}t.chars=t.chars.filter(i=>i!==el.dataset.id);sysMsg(t,`你把 ${dn(x)} 移出了群聊`)}save()}
   if(el.dataset.a2==='bookOwner'){const id=cur().id,b=S.books.find(x=>x.id===id);S.chars.forEach(c=>{c.books=(c.books||[]).filter(x=>x!==id)});const c=charById(el.value);if(c)(c.books||=[]).push(id);if(b)b.scope=c?'local':'global';save();return}
