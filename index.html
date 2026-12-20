@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.8';</script>
+<script>window.BYJ_VER='2026.12.20.9';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -110,7 +110,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .filebtn{position:relative;overflow:hidden;display:inline-block}
 .filebtn input{position:absolute;inset:0;opacity:0;font-size:0}
-.hlt{font-size:34px;font-weight:300;padding:8px 0 14px;display:flex;flex-direction:column;gap:4px}.hlt small{font-size:13px;color:var(--muted);font-weight:400}.hlb{display:flex;align-items:flex-end;gap:2px;height:120px}.hlb i{flex:1;background:currentColor;opacity:.55;border-radius:2px 2px 0 0}.hll.eq span{flex:1;text-align:center}.hll{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding-top:6px}
+.hlt{font-size:34px;font-weight:300;padding:8px 0 14px;display:flex;flex-direction:column;gap:4px}.hlt small{font-size:13px;color:var(--muted);font-weight:400}.hlb{display:flex;align-items:flex-end;gap:2px;height:120px}.hlb i{flex:1;background:currentColor;opacity:.55;border-radius:2px 2px 0 0}.pgh{display:flex;flex-direction:column;gap:3px;padding:16px 0 6px}.pgh b{font-size:14px}.pgh small{font-size:12px;color:var(--muted);line-height:1.5}.row.ing{padding-left:12px}.tb.ion{color:var(--muted);min-width:28px}.tb.ion.on{color:var(--deep)}
+.hll.eq span{flex:1;text-align:center}.hll{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding-top:6px}
 .rxw{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;align-items:inherit}.rxc{white-space:normal;display:block;max-width:100%;overflow:auto}.rxf{width:100%;min-width:280px;max-width:100%;height:120px;border:0;display:block;background:transparent;color-scheme:normal}.rxo{white-space:pre-wrap;word-break:break-all;min-height:24px;padding:6px 0}#rxp .seg{flex-wrap:wrap}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:11px;color:var(--muted);font-size:13.5px}
@@ -1550,9 +1551,9 @@ function buildCtx(t,o={}){
   const msgs=[...pre,...rows,...(o.lines||[])];
   {const end=msgs.length,la=msgs.map(x=>x.role).lastIndexOf('assistant')+1;
     [...items.filter(inChat),...LH.filter(e=>e.pos==='depth').map(e=>({dep:1,role:e.role,depth:e.role==='assistant'?1e9:+e.depth||0,content:(e.role==='user'||e.role==='assistant'?'':'【世界书】\n')+loreTx(e)}))].map(i=>({i,d:Math.max(0,Math.floor(+i.depth))})).sort((a,b)=>b.d-a.d)
-      .forEach(({i,d},k)=>msgs.splice(Math.max(pre.length,la,end-d)+k,0,{role:i.role==='assistant'?'assistant':'user',content:mac(i.content),...(i.dep?{dep:1}:{})}))}
+      .forEach(({i,d},k)=>msgs.splice(Math.max(pre.length,la,end-d)+k,0,{role:i.role==='assistant'?'assistant':'user',content:mac(i.content),dep:1}))}
   {const L=chars.filter(langOf);if(L.length)rules.push(`语言：${L.map(c=>`${c.name}开口只说${langOf(c)}`).join('，')}，方括号里的标签名照写`)}
-  if(tail.length){let k=msgs.length;while(k>0&&msgs[k-1].role==='user'&&!msgs[k-1].bg&&k>pre.length)k--;const last=msgs.slice(k).some(x=>!x.dep);
+  if(tail.length){let k=msgs.length;while(k>0&&(msgs[k-1].dep||msgs[k-1].role==='user'&&!msgs[k-1].bg)&&k>pre.length)k--;const last=msgs.slice(k).some(x=>!x.dep);
     msgs.splice(k,0,{role:'user',content:`（此刻的情况，系统告诉你的）\n`+tail.join('\n\n')+(last?`\n\n（下面是${me.name}${mode==='online'?group?'刚发的；前面的已经接过了，群里接着往下聊':'刚发的，主要回这几条；前面的已经回过了':'发的'}）`:'')})}
   if(mode==='offline'){const w=num(off.words)||1000,note=`（${Math.round(w*.8)}到${Math.round(w*1.2)}字）`,last=msgs[msgs.length-1];
     if(last&&last.role==='user')last.content+='\n\n'+note;else msgs.push({role:'user',content:note})}
@@ -2348,10 +2349,11 @@ function rxPrev(){const o=$('#rx-out'),v=cur();if(!o||!v)return;const r=S.regex.
   else{const c=rxCx(t,m);o.textContent=rxOne(r,s,c)}}
 function toPreset(d,fallback){
   const dep=x=>Math.max(0,Math.floor(+x)||0);
-  if(Array.isArray(d.items))return{id:uid(),name:d.name||fallback||'导入的预设',items:d.items.filter(x=>!x.mk).map(x=>({id:uid(),name:String(x.name||'提示词'),role:['system','user','assistant'].includes(x.role)?x.role:'system',mode:['both','online','offline'].includes(x.mode)?x.mode:'both',on:x.on!==false,content:String(x.content||''),...(inChat(x)?{depth:dep(x.depth)}:{})}))};
-  if(Array.isArray(d.blocks)){let after=false;const md=['online','offline'].includes(d.mode)?d.mode:'both',items=[];
-    for(const x of d.blocks){if(x.type==='marker'){if(x.key==='context')after=true;continue}const j=x.injection||{},abs=j.position&&j.position!=='relative';
-      items.push({id:uid(),name:String(x.name||'提示词'),role:['system','user','assistant'].includes(x.role)?x.role:'system',mode:md,on:x.enabled!==false,content:String(x.content||''),...(abs?{depth:dep(j.depth)}:after?{depth:0}:{})})}
+  if(Array.isArray(d.items))return{id:uid(),name:d.name||fallback||'导入的预设',items:d.items.filter(x=>!x.mk).map(x=>({id:uid(),name:String(x.name||'提示词'),role:['system','user','assistant'].includes(x.role)?x.role:'system',mode:['both','online','offline'].includes(x.mode)?x.mode:'both',on:x.on!==false,content:String(x.content||''),...(inChat(x)?{depth:dep(x.depth)}:{}),...(x.note?{note:String(x.note)}:{}),...(x.grp?{grp:String(x.grp),...(x.gnote?{gnote:String(x.gnote)}:{})}:{})}))};
+  if(d.entries&&typeof d.entries==='object'){const E=(Array.isArray(d.entries)?d.entries:Object.values(d.entries)).filter(e=>e&&e.content).sort((a,b)=>(a.displayIndex??a.order??0)-(b.displayIndex??b.order??0));if(E.length)return{id:uid(),name:String(d.originalData?.name||d.name||fallback||'导入的预设'),items:E.map(e=>({id:uid(),name:String(e.comment||e.title||e.name||'提示词'),role:['system','user','assistant'][+e.role]||(['system','user','assistant'].includes(e.role)?e.role:'system'),mode:'both',on:!e.disable&&e.enabled!==false,content:String(e.content),...(e.position==4||e.pos==='depth'?{depth:dep(e.depth)}:{})}))}}
+  if(Array.isArray(d.blocks)){let after=false,grp=null;const md=['online','offline'].includes(d.mode)?d.mode:'both',items=[];
+    for(const x of d.blocks){if(x.type==='marker'){if(x.key==='context')after=true;continue}if(x.type==='group'){grp={n:String(x.name||'').trim(),on:x.enabled!==false,note:String(x.note||'').trim()};continue}if(x.type==='groupEnd'){grp=null;continue}if(x.type&&x.type!=='custom'&&!x.content)continue;const j=x.injection||{},abs=j.position&&j.position!=='relative';
+      items.push({id:uid(),name:String(x.name||'提示词').trim(),role:['system','user','assistant'].includes(x.role)?x.role:'system',mode:md,on:x.enabled!==false&&(!grp||grp.on),content:String(x.content||''),...(x.note?{note:String(x.note).trim()}:{}),...(grp?{grp:grp.n,...(grp.note?{gnote:grp.note}:{})}:{}),...(abs?{depth:dep(j.depth)}:after?{depth:0}:{})})}
     if(!items.length)throw new Error('这个预设没有提示词内容');return{id:uid(),name:d.name||fallback||'导入的预设',items}}
   const prompts=d.prompts||[];if(!prompts.length)throw new Error('这个预设里没找到提示词');
   const ord=(d.prompt_order||[]).map(o=>o.order).filter(o=>o&&o.length).pop();
@@ -2602,13 +2604,13 @@ presetEdit(v){
   const p=presetById(v.id);if(!p)return{title:'不见了',body:''};
   return{title:p.name,sub:'预设',right:`<button class="tb" data-a="newItem">加提示词</button>`,body:`
   <div class="panel"><label class="f">名字<input type="text" id="p-name" data-s="preset" data-k="name" value="${esc(p.name)}"></label></div>`+
-  p.items.map((it,i)=>{const mv=`<span class="side h"><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="1" ${i<p.items.length-1?'':'disabled'} aria-label="下移">↓</button></span>`;return`<div class="row"${it.on?'':' style="opacity:.45"'}><button class="meta" data-a="editItem" data-id="${it.id}"><b>${esc(it.name)}</b><small>${it.on?'':'关着 · '}${esc(ROLE[it.role]||it.role)} · ${esc(MODE[it.mode]||it.mode)}${inChat(it)?' · 记录里 深度'+it.depth:''} · ${esc((it.content||'').replace(/\n/g,' '))}</small></button>${mv}</div>`}).join('')+
+  p.items.map((it,i)=>{const mv=`<span class="side h"><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="1" ${i<p.items.length-1?'':'disabled'} aria-label="下移">↓</button></span>`;const gh=it.grp&&it.grp!==p.items[i-1]?.grp?`<div class="pgh"><b>${esc(it.grp)}</b>${it.gnote?`<small>${esc(it.gnote)}</small>`:''}</div>`:'';return gh+`<div class="row${it.grp?' ing':''}"><button class="meta" data-a="editItem" data-id="${it.id}"${it.on?'':' style="opacity:.45"'}><b>${esc(it.name)}</b><small>${it.note?esc(it.note)+' · ':''}${esc(ROLE[it.role]||it.role)} · ${esc(MODE[it.mode]||it.mode)}${inChat(it)?' · 记录里 深度'+it.depth:''} · ${esc((it.content||'').replace(/\n/g,' '))}</small></button><button class="tb ion${it.on?' on':''}" data-a="itemTog" data-id="${it.id}">${it.on?'开':'关'}</button>${mv}</div>`}).join('')+
   `<div class="btns">${p.id===S.activePreset?'<span class="pill fill">使用中</span>':'<button class="btn" data-a="usePreset">使用</button>'}<button class="btn o" data-a="exportPreset">复制</button><button class="btn o" data-a="dlPreset">下载</button>${S.presets.length>1?'<button class="btn red" data-a="delPreset">删除</button>':''}</div>`};
 },
 itemEdit(v){
   const p=presetById(v.id),it=p?.items.find(x=>x.id===v.iid);if(!it)return{title:'不见了',body:''};
   return{title:it.name||'',sub:p.name,body:`<div class="panel">
-    <label class="f">名字<input type="text" id="i-name" data-s="item" data-k="name" value="${esc(it.name)}"></label>
+    <label class="f">名字<input type="text" id="i-name" data-s="item" data-k="name" value="${esc(it.name)}"></label>${it.note?`<p class="hint">${esc(it.note)}</p>`:''}
     <div class="grid2"><label class="f">发送身份<select id="i-role" data-s="item" data-k="role">${Object.entries(ROLE).map(([k,l])=>`<option value="${k}" ${it.role===k?'selected':''}>${l}</option>`).join('')}</select></label>
     <label class="f">用在<select id="i-mode" data-s="item" data-k="mode">${Object.entries(MODE).map(([k,l])=>`<option value="${k}" ${it.mode===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
     <div class="f">位置<div class="seg">${[['','开头'],['chat','聊天记录里']].map(([k,l])=>`<button class="${(inChat(it)?'chat':'')===k?'on':''}" data-a="itemPos" data-v="${k}">${l}</button>`).join('')}</div></div>
@@ -3060,7 +3062,7 @@ const A={
   rxMenu(){const G=[...new Set(S.regex.map(r=>r.cat).filter(Boolean))];sheet(`<h3>正则</h3><button class="opt" data-a="rxNew">新建</button><button class="opt" data-a="rxImpSheet">导入</button>${G.map(g=>`<button class="opt red" data-a="rxDelG" data-g="${esc(g)}">删除「${esc(g)}」${S.regex.filter(r=>r.cat===g).length} 条</button>`).join('')}${S.regex.length?`<button class="opt red" data-a="rxDelAll">全部删除</button>`:''}${CANCEL}`)},
   rxDelG(el){confirmTap(el,()=>{S.regex=S.regex.filter(r=>r.cat!==el.dataset.g);save();closeSheet();render(true)})},
   rxDelAll(el){confirmTap(el,()=>{S.regex=[];save();closeSheet();render(true)})},
-  rxImpSheet(){fileSheet('导入正则','.json,application/json','impRx','')},
+  rxImpSheet(){fileSheet('导入正则','*/*','impRx','')},
   impRxGo(){try{const d=JSON.parse($('#impRxTa').value),n=rxImport(Array.isArray(d)?d:d.regexRules||d.regex||d,$('#impRxTa').dataset.name);if(!n)throw new Error('没找到正则');save();closeSheet();render(true);toast('导入了 '+n+' 条')}catch(e){toast(e.message||'不是有效的 JSON')}},
   rxNew(){closeSheet();const r=rxNorm({pattern:' ',name:''});r.find='';S.regex.push(r);save();go({v:'rxEdit',id:r.id})},
   rxEdit(el){go({v:'rxEdit',id:el.dataset.id})},
@@ -3072,13 +3074,14 @@ const A={
   presetMenu(){sheet(`<h3>预设</h3><button class="opt" data-a="newPreset">新建</button><button class="opt" data-a="defPreset">默认预设</button><button class="opt" data-a="importPresetSheet">导入</button>${CANCEL}`)},
   defPreset(){const p={id:uid(),name:'默认',items:DEFAULT_ITEMS()};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   newPreset(){const src=preset();const p={id:uid(),name:src.name+' 副本',items:src.items.map(i=>({...i,id:uid()}))};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
-  importPresetSheet(){fileSheet('导入预设','.json,application/json','impPreset','')},
+  importPresetSheet(){fileSheet('导入预设','*/*','impPreset','')},
   impPresetGo(){try{const d=JSON.parse($('#impPresetTa').value),p=toPreset(d,$('#impPresetTa').dataset.name),n=p.items.length,r=rxImport(d.regexRules,p.name);noMk(p);S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id});toast('导入了 '+n+' 条提示词'+(r?'、'+r+' 条正则':''))}catch(e){toast(e.message||'不是有效的 JSON')}},
   editPreset(el){go({v:'presetEdit',id:el.dataset.id})},
   usePreset(){S.activePreset=cur().id;save();render(true);toast('当前预设：'+preset().name)},
   delPreset(el){confirmTap(el,()=>{const id=cur().id;S.presets=S.presets.filter(p=>p.id!==id);if(S.activePreset===id)S.activePreset=S.presets[0].id;save();back()})},
   exportPreset(){copy(JSON.stringify(presetById(cur().id)),'复制好了')},
   newItem(){const p=presetById(cur().id);const it={id:uid(),name:'',role:'system',mode:'both',on:true,content:''};p.items.push(it);save();go({v:'itemEdit',id:p.id,iid:it.id})},
+  itemTog(el){const it=presetById(cur().id)?.items.find(x=>x.id===el.dataset.id);if(!it)return;it.on=!it.on;save();const y=$('#content')?.scrollTop;render(true);if(y!=null)$('#content').scrollTop=y},
   itemOnSet(el){const v=cur(),it=presetById(v.id)?.items.find(x=>x.id===v.iid);if(!it)return;it.on=el.dataset.v==='1';save();render(true)},
   editItem(el){go({v:'itemEdit',id:cur().id,iid:el.dataset.id})},
   moveItem(el){const p=presetById(cur().id),i=p.items.findIndex(x=>x.id===el.dataset.id),j=i+(+el.dataset.d);if(j<0||j>=p.items.length)return;[p.items[i],p.items[j]]=[p.items[j],p.items[i]];save();render(true)},
