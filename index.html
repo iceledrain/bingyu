@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.5';</script>
+<script>window.BYJ_VER='2026.12.20.6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -769,6 +769,9 @@ const flush=()=>{clearTimeout(saveT);if(!ready||!seen)return 0;const f=force;for
 const stale=()=>{gone=1;ready=0;clearTimeout(saveT);if(document.hidden||$('#old'))return;const b=document.createElement('button');b.id='old';b.textContent='这页旧了，点一下刷新';
   b.style.cssText='position:fixed;inset:0;z-index:999;border:0;background:rgba(var(--panel-rgb),.97);color:var(--ink);font:inherit;font-size:16px';b.onclick=()=>location.reload();document.body.appendChild(b)};
 const fresh=async()=>{if(gone){location.reload();return 0}if(!DB.db||!ready)return 1;await DB.q;const r=await DB.get('rev');await DB.q;if(r==null||+r<=DB.rev)return 1;gone=1;ready=0;location.reload();return 0};
+let scrT=0;function scrTick(){const now=Date.now();if(scrT&&ready&&S){const dt=Math.min(90,(now-scrT)/1000),d=new Date(now),e=(S.scr||={})[ds(d)]||={h:Array(24).fill(0),a:{}},ap=stack[0]?.v?(APPS.find(x=>x.v===stack[0].v)?.id||stack[0].v):'home';
+  e.h[d.getHours()]=Math.round(e.h[d.getHours()]+dt);e.a[ap]=Math.round((e.a[ap]||0)+dt);save()}scrT=document.hidden?0:now}
+setInterval(scrTick,30000);document.addEventListener('visibilitychange',scrTick);addEventListener('pagehide',()=>{scrTick();scrT=0});
 function save(){clearTimeout(saveT);if(ready)saveT=setTimeout(flush,1200)}
 try{navigator.storage?.persisted?.().then(p=>{if(!p)navigator.storage.persist?.().catch(()=>{})}).catch(()=>{})}catch(e){}
 addEventListener('pagehide',flush);addEventListener('pageshow',e=>{if(e.persisted)fresh()});addEventListener('focus',()=>fresh());
@@ -810,7 +813,7 @@ function mergeState(d){
   s.api=d.api&&Array.isArray(d.api.profiles)&&d.api.profiles.length?d.api:def().api;
   s.offline=Object.assign(def().offline,d.offline||{});
   for(const k of ['chars','books','presets','masks','threads','feed','events','days'])if(!Array.isArray(s[k]))s[k]=def()[k];
-  delete s.soc;delete s.qw;if(!Array.isArray(s.regex))s.regex=[];for(const r of s.regex)if('ai' in r||'me' in r){const m=/^\/([\s\S]+)\/([a-z]*)$/.exec(r.find||'');if(m){r.find=m[1];r.flags=m[2]}r.flags??='g';r.role=r.ai&&r.me?'both':r.me?'me':'ai';r.disp=!!r.ai;r.send=!!r.me||!!r.ai;delete r.ai;delete r.me}delete s.memo;delete s.memoF;if(!Array.isArray(s.bill))s.bill=[];if(!Array.isArray(s.sleep))s.sleep=[];(s.chars||[]).forEach(c=>delete c.toy);if(s.billV===1){s.billV=2;const B2={'穿':'穿搭','房租水电':'居住'};for(const b of s.bill)if(B2[b.c])b.c=B2[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>B2[x]||x))]}
+  delete s.soc;delete s.qw;if(!s.scr||typeof s.scr!=='object'||Array.isArray(s.scr))s.scr={};if(!Array.isArray(s.regex))s.regex=[];for(const r of s.regex)if('ai' in r||'me' in r){const m=/^\/([\s\S]+)\/([a-z]*)$/.exec(r.find||'');if(m){r.find=m[1];r.flags=m[2]}r.flags??='g';r.role=r.ai&&r.me?'both':r.me?'me':'ai';r.disp=!!r.ai;r.send=!!r.me||!!r.ai;delete r.ai;delete r.me}delete s.memo;delete s.memoF;if(!Array.isArray(s.bill))s.bill=[];if(!Array.isArray(s.sleep))s.sleep=[];(s.chars||[]).forEach(c=>delete c.toy);if(s.billV===1){s.billV=2;const B2={'穿':'穿搭','房租水电':'居住'};for(const b of s.bill)if(B2[b.c])b.c=B2[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>B2[x]||x))]}
   if(!s.billV){s.billV=2;const BM={'食品烟酒':'吃喝','衣着':'穿搭','居住':'居住','生活用品及服务':'日用','交通通信':'交通','教育文化娱乐':'娱乐','医疗保健':'医疗','护肤':'日用','订阅':'娱乐','其他用品及服务':'其他','工资性收入':'工资','经营净收入':'奖金','财产净收入':'其他','转移净收入':'其他'};for(const b of s.bill)if(BM[b.c])b.c=BM[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>BM[x]||x))]}if(s.look)delete s.look.memoList;
   
   delete s.music;
