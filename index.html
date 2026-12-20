@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.33';</script>
+<script>window.BYJ_VER='2026.12.20.34';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -730,7 +730,7 @@ const CANCEL='<button class="opt" data-a="closeSheet">取消</button>';
 function sheet(html){$('#lp')?.remove();$('#sheetIn').className='sheet-in';$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;fillPics()}
 function closeSheet(){$('#sheet').hidden=true;$('#lp')?.remove()}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-const NOASK=new Set(['delMemo','delMemoF','delPost','delEntry','delItem','delBook','delPreset','delMask','delApi','delGroup','stkSelDel','offStyleDel','imgDel']);
+const NOASK=new Set(['delMemo','delMemoF','delPost','delEntry','delItem','delBook','delPreset','delMask','delApi','delGroup','stkSelDel','imgDel']);
 const EN=()=>S.look.cs==='new',tr=(zh,en)=>EN()&&cur()?.v==='chat'?en:zh;
 function enStamp(t){const d=locDate(t),n=locDate(Date.now()),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
   return(k===0?'':k===1?'Yesterday ':k<7?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' ':['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()+', ')+hm(t)}
@@ -784,7 +784,6 @@ const BACK_ALL=[['陪着','{{user}}来找你，就放下手里的事陪着，聊
 ],REL_GONE=[INTIM,BACK_ALL[0][1],BACK_ALL[4][1],BACK_OLD[0],BACK_OLD[4]];
 const DEFAULT_ITEMS=()=>BACK_ITEMS();
 const inChat=i=>i.depth!=null&&i.depth!==''&&isFinite(+i.depth);
-const OFF_STYLE_GONE=['细腻，有画面感','清爽干净'];
 const CHAT_DEF=()=>({ctx:40,sumEvery:30,scan:8,postDays:4});
 const API_BLANK=id=>({id,name:'接口',key:'',base:'',model:'',temp:1,topP:null,topK:null,maxTokens:32000,stream:true});
 const isOldExample=p=>p&&p.name==='Claude'&&!String(p.key||'').trim()&&/anthropic\.com/.test(p.base||'')&&/^claude-/.test(p.model||'');
@@ -796,8 +795,7 @@ const def=()=>({v:4,loc:null,wx:{},
   masks:[{id:'m1',name:'user',avatar:'',bday:'',persona:''}],activeMask:'m1',
   chars:[],books:[],
   presets:[{id:'p1',name:'默认',items:DEFAULT_ITEMS()}],activePreset:'p1',regex:[],loreV:1,coreV:1,
-  offline:{style:'',words:1000,evRate:10,books:[]},
-  offStyles:[],
+  offline:{words:1000,evRate:10,books:[]},
   threads:[],feed:[],days:[],cal:{per:[]},
   stickers:{groups:[{id:'g1',name:'默认',items:[]}]},
   lastTick:0,events:[],evWipe:{},memWipe:{},evGone:[],bkKey:false,lastSeen:0,
@@ -823,7 +821,7 @@ function mergeState(d){
   s.cal=s.cal&&typeof s.cal==='object'?s.cal:{};if(!Array.isArray(s.cal.per))s.cal.per=[];delete s.cal.bills;
   if(!s.cal.oV){s.cal.oV=1;const t=ds(new Date());s.cal.per.forEach(p=>{if(p.s<=t&&p.e>t)p.o=1})}
   s.wx=s.wx&&typeof s.wx==='object'?s.wx:{};s.hol=s.hol&&typeof s.hol==='object'?s.hol:{};
-  if(!Array.isArray(s.offStyles))s.offStyles=[];s.books=s.books.filter(b=>b.id!=='bk-yan'&&b.id!=='bk-live');delete s.liveV;delete s.scr;(s.presets||[]).forEach(p=>(p.items||[]).forEach(i=>{i.mode='both'}));s.chars.forEach(c=>{if(Array.isArray(c.books))c.books=c.books.filter(x=>x!=='bk-yan')});delete s.personaTpls;delete s.yanV;delete s.tplV;delete s.notes;delete s.caps;delete s.health;
+  delete s.offStyles;s.books=s.books.filter(b=>b.id!=='bk-yan'&&b.id!=='bk-live');delete s.liveV;delete s.scr;(s.presets||[]).forEach(p=>(p.items||[]).forEach(i=>{i.mode='both'}));s.chars.forEach(c=>{if(Array.isArray(c.books))c.books=c.books.filter(x=>x!=='bk-yan')});delete s.personaTpls;delete s.yanV;delete s.tplV;delete s.notes;delete s.caps;delete s.health;
   {const seen=new Set();(s.chars||[]).forEach(c=>{c.books=(c.books||[]).filter(id=>{const b=(s.books||[]).find(x=>x.id===id);if(!b||b.scope==='global'||seen.has(id))return false;seen.add(id);return true})})}
   delete s.chat.thinkSrc;delete s.chat.deep;for(const k of['casual','love','chase','away','autoPost'])delete s.chat[k];delete s.chat.web;delete s.webV;s.chars.forEach(c=>{delete c.postT;delete c.postDay;delete c.postWait});delete s.look.shell;delete s.look.night;delete s.look.hide;for(const k of['effort','think','inner','thinkName','thinkStyle','innerName','innerStyle','innerOpen','onMax','onLen','lean'])delete s.chat[k];s.chars.forEach(c=>{delete c.innerStyle;delete c.now});
   if(!d.coreV){s.coreV=1;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>!OLD_ITEM(i));for(const k of['ov','ord','gone','core'])delete p[k]})}for(const k of['presetV','catchV','thinkOnV'])delete s[k];
@@ -846,7 +844,7 @@ function mergeState(d){
   if(!s.evV2){s.evV2=1;for(const o of [s.offline,...s.threads.map(t=>t.offline).filter(Boolean)])if(+o.evRate===30)o.evRate=10}
 for(const K of['evWipe','memWipe'])if(!s[K]||typeof s[K]!=='object')s[K]={};if(!Array.isArray(s.evGone))s.evGone=[];evWipeApply(s);
   const w6=!s.offW6;s.offW6=1;delete s.offW5;
-  for(const o of [s.offline,...s.threads.map(t=>t.offline).filter(Boolean)]){if(OFF_STYLE_GONE.includes(o.style))o.style='';if(!(+o.words)||(w6&&+o.words===500))o.words=1000;
+  for(const o of [s.offline,...s.threads.map(t=>t.offline).filter(Boolean)]){delete o.style;if(!(+o.words)||(w6&&+o.words===500))o.words=1000;
     for(const k of['pov','cpov','upov','lead'])delete o[k];delete o.books}
   {const T=s.media.tts;delete T.provider;delete T.off;if(!T.ttsV){if(T.model==='speech-02-hd')T.model='';if(T.voice==='female-shaonv')T.voice='';T.ttsV=1}}
   s.chars.forEach(c=>{delete c.heart;delete c.nowDoing;if(c.rel)delete c.rel.soft;const x=String(c.lore||'').trim();if(x){const b={id:uid(),name:(c.name||'角色')+'的设定',scope:'local',entries:[{id:uid(),title:'设定',keys:'',content:x,light:'green',order:0,prob:100}]};s.books.push(b);(c.books||=[]).push(b.id)}delete c.lore});
@@ -1493,12 +1491,9 @@ function buildCtx(t,o={}){
       ?`视频电话，${me.name}看得见你。第一行用（）写镜头里你此刻的样子，20到50字，每次不一样；下面写你说的话，一两句，一句一行。要挂就最后一行写 [挂断]。`
       :`语音电话，只写你说出口的话，一两句，一句一行。要挂就最后一行写 [挂断]。`);
   }else if(mode==='offline'){
-    const own=String(off.style||'').trim().replace(/^(无|没有|空|none)$/i,'');
-    const ost=mac(own);
     rules.push(`旁白里${cname}用名字或第三人称，${me.name}用「你」。`,`${group?cname:'你'}和${me.name}现在面对面。`,`接下来做什么，${group?cname:'你'}自己拿主意。`,`不替${me.name}说话、做动作、做决定，${me.name}的部分留给${me.name}写。`);
     if(group)rules.push(`${cname}都在场，各说各的话，各做各的事。`);
     {      const ln=curNarr[curNarr.length-1];if(ln&&ln.from!=='me')tail.push(`【接着写】${me.name}这轮没写，接着往后写。`)}
-    if(ost)rules.push('【文风】'+ost);
     rules.push('写成小说。');
     if(o.ev){const e=offEvent(t,off);if(e)tail.push(e)}
     {const phAll=t.msgs.filter((m,i)=>!m.recalled&&!isMark(m)&&(m.type!=='narr'||i<=curAt));let ph=phAll.filter(m=>hist.includes(m));if(ph.length<30)ph=phAll.slice(-30);
@@ -2290,7 +2285,6 @@ function impOne(name,t,def){const nm=base_(name);let d=null;try{d=JSON.parse(t)}
   const pn=pnSplit(t);if(pn&&(pn.pos||pn.neg)){S.media.pos=pn.pos;S.media.neg=pn.neg;return{k:'生图提示词',n:1}}
   if(def==='pn'){S.media.pos=t;S.media.neg='';return{k:'生图提示词',n:1}}
   if(def==='preset'){const p={id:uid(),name:nm||'导入的预设',items:[SYS_ITEM(nm||'提示词',t)]};S.presets.push(p);return{k:'预设',n:1,id:p.id,v:'presetEdit'}}
-  if(def==='sty'){const x={id:uid(),name:(nm||t).slice(0,12),text:t};S.offStyles.push(x);S.offline.style=t;return{k:'文风',n:1}}
   const b=textBook(t,nm);b.scope='global';S.books.push(b);return{k:'世界书',n:1,id:b.id,v:'bookEdit'}}
 async function impFiles(f,def){const out=[],skip=[];
   const one=async(file)=>{try{const r=impOne(file.name,await readDoc(file),def);if(r)out.push(r);else skip.push(file.name)}catch(e){skip.push(file.name)}};
@@ -2619,9 +2613,6 @@ chatPrefs(){const C=S.chat,o=S.offline;
     <div class="panel"><h2>线上旁白</h2><div class="seg">${[['','开'],['1','关']].map(([k,l])=>`<button class="${!C.noAside===!k?'on':''}" data-a="asideSet" data-v="${k}">${l}</button>`).join('')}</div></div>
     <div class="panel"><h2>见面</h2>
       <label class="f">字数<span class="inline"><input type="range" id="o-words" min="200" max="5000" step="100" data-s="off" data-k="words" value="${o.words}"><output>${o.words}</output></span></label>
-      <label class="f">文风<textarea id="o-style" data-s="off" data-k="style" style="min-height:70px">${esc(o.style||'')}</textarea></label>
-      <div class="chips">${S.offStyles.map(x=>`<button class="${x.text===(o.style||'')?'on':''}" data-a="offStylePick" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button data-a="offStyleSave">＋ 存下来</button><button data-a="impStySheet">导入</button>${S.offStyles.some(x=>x.text===(o.style||''))?`<button data-a="offStyleDel">删掉</button>`:''}</div>
-      <button class="tb" data-a="offStyleDef" style="align-self:flex-start">恢复默认</button>
       <label class="f">随机事件<span class="inline"><input type="range" id="o-ev" min="0" max="100" step="5" data-s="off" data-k="evRate" value="${o.evRate??10}"><output>${o.evRate??10}</output></span></label></div>
     <div class="panel"><h2>朋友圈</h2>
       <label class="f">几天一条<span class="inline"><input type="range" id="ch-post" min="1" max="30" step="1" data-s="chat" data-k="postDays" value="${C.postDays||4}"><output>${C.postDays||4}</output></span></label></div>`}},
@@ -2772,13 +2763,6 @@ const A={
   meetGo(){closeSheet();const v=cur();if(v?.v==='chat'){v.off=1;render()}else go({v:'chat',id:v.id,off:1})},
   meetEnd(){const id=cur().id;closeSheet();if(cur().v==='offline')stack.pop();const v=cur();if(v?.v==='chat'&&v.id===id){v.off=0;render()}else go({v:'chat',id,off:0});toast('回到线上了')},
   gavClear(){const t=thread(cur().id);if(!t)return;delete t.avatar;save();render(true)},
-  offStyleDef(){const o=S.offline;o.style='';save();render(true)},
-  offStylePick(el){const x=S.offStyles.find(x=>x.id===el.dataset.id);if(!x)return;S.offline.style=x.text;save();render(true);toast('换成「'+x.name+'」了')},
-  offStyleSave(){const o=S.offline,tx=String(o?.style||'').trim();if(!tx){toast('先写文风');return}
-    sheet(`<h3>存成文风</h3><input type="text" id="osName" aria-label="名字"><button class="btn" data-a="offStyleSaveGo">存</button>`)},
-  offStyleSaveGo(){const o=S.offline,tx=String(o?.style||'').trim(),n=$('#osName').value.trim()||tx.slice(0,6);if(!tx)return;
-    const old=S.offStyles.find(x=>x.name===n);if(old)old.text=tx;else S.offStyles.push({id:uid(),name:n,text:tx});o.style=tx;closeSheet();save();render(true);toast('存好了')},
-  offStyleDel(el){confirmTap(el,()=>{const o=S.offline;S.offStyles=S.offStyles.filter(x=>x.text!==(o?.style||''));save();render(true)})},
   openSummary(){closeSheet();go({v:'summaryEdit',id:cur().id})},
   editSummary(){go({v:'summaryEdit',id:cur().id})},
   async sumNow(el){const t=thread(cur().id);el.disabled=true;el.textContent='总结中…';try{await summarize(t,true);render(true);toast('总结好了')}catch(e){toast(e.message,5600)}finally{if(el.isConnected){el.disabled=false;el.textContent='总结'}}},
@@ -2972,7 +2956,6 @@ const A={
   presetMenu(){sheet(`<h3>预设</h3><button class="opt" data-a="newPreset">新建</button><button class="opt" data-a="defPreset">默认预设</button><button class="opt" data-a="importPresetSheet">导入</button>${CANCEL}`)},
   defPreset(){const p={id:uid(),name:'默认',items:DEFAULT_ITEMS()};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   newPreset(){const src=preset();const p={id:uid(),name:src.name+' 副本',items:src.items.map(i=>({...i,id:uid()}))};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
-  impStySheet(){fileSheet('导入文风','*/*','impSty','')},
   impPnSheet(){fileSheet('导入生图提示词','*/*','impPn','')},
   importPresetSheet(){fileSheet('导入预设','*/*','impPreset','')},
   editPreset(el){go({v:'presetEdit',id:el.dataset.id})},
@@ -3083,10 +3066,10 @@ document.addEventListener('change',async e=>{const el=e.target;bind(e);
       else{const t=await readDoc(f);let d=null;try{d=JSON.parse(t)}catch(e){}for(const x of d?stkJson(d):stkLines(t)){g.items.push({id:uid(),name:stkName(x.name)||'表情'+(allStickers().length+1),src:x.src});n++}}}catch(e){toast(e.message||'读不出来')}}
     if(!n){toast('这个文件里没找到表情');return}
     save();render(true);toast('加了 '+n+' 个')}
-  if(['impBook','impPreset','impRx','impPn','impSty'].includes(el.id)){const f=el.files?.[0];if(!f)return;$('#fsh')?.remove();const def={impBook:'book',impPreset:'preset',impRx:'rx',impPn:'pn',impSty:'sty'}[el.id];
+  if(['impBook','impPreset','impRx','impPn'].includes(el.id)){const f=el.files?.[0];if(!f)return;$('#fsh')?.remove();const def={impBook:'book',impPreset:'preset',impRx:'rx',impPn:'pn'}[el.id];
     let R;try{R=await impFiles(f,def)}catch(e){toast('这个文件读不出来：'+(e.message||e),5000);return}const {out,skip}=R;if(cur()?.v==='books'&&cur().tab==='local')for(const r of out)if(r.k==='世界书'){const b=S.books.find(x=>x.id===r.id);if(b)b.scope='local'}
     if(!out.length){toast(skip.length>1?'这几个文件都没认出来':'没认出来这个文件里是什么',4000);return}save();closeSheet();
-    const sum={};for(const r of out){sum[r.k]=(sum[r.k]||0)+r.n;if(r.r)sum['正则']=(sum['正则']||0)+r.r}const U={预设:'份',世界书:'本',正则:'条',文风:'个',生图提示词:'份'};
+    const sum={};for(const r of out){sum[r.k]=(sum[r.k]||0)+r.n;if(r.r)sum['正则']=(sum['正则']||0)+r.r}const U={预设:'份',世界书:'本',正则:'条',生图提示词:'份'};
     if(out.length===1&&out[0].v&&!out[0].r)go({v:out[0].v,id:out[0].id});else render(true);
     toast('导入了 '+Object.entries(sum).map(([k,n])=>k==='生图提示词'?k:n+' '+U[k]+k).join('、')+(skip.length?'，'+skip.length+' 个没认出来':''),4000);return}
   if(['impFile'].includes(el.id)){const f=el.files?.[0];if(!f)return;let txt;try{txt=await readText(f)}catch(e){toast(e.message&&/[\u4e00-\u9fff]/.test(e.message)?e.message:'这个文件读不出来：'+(e.message||e),5000);$('#fsh')?.remove();return}el.value='';A.imp(null,txt);return}
