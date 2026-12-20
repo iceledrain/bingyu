@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.13';</script>
+<script>window.BYJ_VER='2026.12.20.14';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -760,7 +760,7 @@ async function unzip(buf){const d=new DataView(buf),u=new Uint8Array(buf),out={}
     if(name.endsWith('/'))continue;const st=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true),raw=u.subarray(st,st+cs);
     out[name]=m?new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):raw.slice()}
   return out}
-async function readDoc(f){if(/\.docx$/i.test(f.name)){const x=new TextDecoder().decode((await unzip(await f.arrayBuffer()))['word/document.xml']||new Uint8Array());
+async function readDoc(f){const hd=new Uint8Array(await f.slice(0,2).arrayBuffer());if(/\.docx$/i.test(f.name)||hd[0]===0x50&&hd[1]===0x4b){const z=await unzip(await f.arrayBuffer());if(!z['word/document.xml'])throw new Error('这个文件打不开，存成 .docx 或 .txt 再试');const x=new TextDecoder().decode(z['word/document.xml']);
     return new DOMParser().parseFromString(x.replace(/<\/w:p>/g,'\n').replace(/<w:(tab|br)\/>/g,' ').replace(/<[^>]+>/g,''),'text/html').documentElement.textContent.trim()}
   const t=await readText(f);return /\.html?$/i.test(f.name)?new DOMParser().parseFromString(t,'text/html').body.textContent.trim():t}
 function readText(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsText(file)})}
@@ -3275,7 +3275,7 @@ document.addEventListener('change',async e=>{const el=e.target;bind(e);
       else{const t=await readDoc(f);let d=null;try{d=JSON.parse(t)}catch(e){}for(const x of d?stkJson(d):stkLines(t)){g.items.push({id:uid(),name:stkName(x.name)||'表情'+(allStickers().length+1),src:x.src});n++}}}catch(e){toast(e.message||'读不出来')}}
     if(!n){toast('这个文件里没找到表情');return}
     save();render(true);toast('加了 '+n+' 个')}
-  if(['impFile','impBook','impPreset','impRx'].includes(el.id)){const f=el.files?.[0];if(!f)return;const txt=await(el.id==='impBook'?readDoc(f):readText(f));if(el.id==='impFile'){el.value='';A.imp(null,txt);return}const ta=$('#'+el.id+'Ta');ta.value=txt;ta.dataset.name=base_(f.name);A[el.id+'Go']();$('#fsh')?.remove()}
+  if(['impFile','impBook','impPreset','impRx'].includes(el.id)){const f=el.files?.[0];if(!f)return;let txt;try{txt=await(el.id==='impBook'?readDoc(f):readText(f))}catch(e){toast(e.message&&/[\u4e00-\u9fff]/.test(e.message)?e.message:'这个文件读不出来：'+(e.message||e),5000);$('#fsh')?.remove();return}if(el.id==='impFile'){el.value='';A.imp(null,txt);return}const ta=$('#'+el.id+'Ta');ta.value=txt;ta.dataset.name=base_(f.name);A[el.id+'Go']();$('#fsh')?.remove()}
 });
 
 let snowIcon='';
