@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.20';</script>
+<script>window.BYJ_VER='2026.12.20.21';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1536,7 +1536,7 @@ function buildCtx(t,o={}){
   const imgAll=hist.map((m,i)=>m.type==='img'&&m.img||m.type==='fwd'&&m.items?.some(x=>x.img)?i:-1).filter(i=>i>=0),imgIdx=new Set(imgAll.slice(Math.max(0,Math.floor(imgAll.length/3)-1)*3));
   const rows=[];let run=null,runK=null,mem=0,dk0='';
   hist.forEach((m,i)=>{
-    if(isQuiet(m))return;
+    if(isQuiet(m)||m.type==='aside'&&S.chat.noAside)return;
     const sk=mode!=='offline'&&m.type==='narr'?sumOf(histStart+i):null;if(sk&&runK===sk)return;
     if(mode!=='offline'&&m.t){const k=dayLabel(m.t);if(k!==dk0){dk0=k;rows.push({role:'user',content:`（—— ${k} ——）`});run=null}}
     if(mode==='offline'){if(m.type==='narr'&&histStart+i>curAt)rows.push({role:m.from==='me'?'user':'assistant',content:m.content});return}
@@ -1826,7 +1826,7 @@ async function reply(t,extra,stamps,free){
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off||blockedT(t))return;
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
-    if(sc.off||blockedT(t))return;const ak=[];if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】]+)[\]】][ \t]*$/gm,(_,x)=>`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
+    if(sc.off||blockedT(t))return;const ak=[];if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】]+)[\]】][ \t]*$/gm,(_,x)=>S.chat.noAside?'':`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
     applyMood(ctx,ex);applyActs(ctx,ex);
     if(t.type==='dm'&&ctx.chars[0])for(const a of ex.acts){if(a!=='收下'&&a!=='退回')continue;const m=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(!m)break;m.state=a==='收下'?'got':'back';if(a==='退回')S.wallet=Math.round(((+S.wallet||0)+m.amt)*100)/100;sysMsg(t,`${dn(ctx.chars[0])}${a==='收下'?'收下了':'退回了'}你的${m.type==='hb'?'红包':'转账'}`)}
     if(!ctx.group&&ctx.mode==='online'&&ctx.chars[0]){const c=ctx.chars[0];if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}}save();
