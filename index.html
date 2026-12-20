@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.1';</script>
+<script>window.BYJ_VER='2026.12.20.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -775,7 +775,8 @@ addEventListener('pagehide',flush);addEventListener('pageshow',e=>{if(e.persiste
 
 const SYS_ITEM=(name,content)=>({id:uid(),name,role:'system',mode:'both',on:true,content});
 const OLD_ITEM=i=>!i.mk&&(['陪着','亲密','不重复','记得','你','称呼'].includes(i.name)||/^(【(陪着|亲密|记得|你|称呼|怎么演|接住|聊不聊|病娇)】|你是\{\{char\}\}。完全保持|这是手机聊天。像真人发消息|这是面对面的场景。|用\{\{user\}\}使用的语言回复|说\{\{char\}\}设定里|每轮换开头和句式|说话像真人平时说话|不写套话|\{\{char\}\}是正常的成年男人)/.test(String(i.content||'')));
-const noMk=p=>{p.items=(p.items||[]).filter(i=>!i.mk);return p};
+const noMk=p=>{p.items=(p.items||[]).filter(i=>!i.mk||!['lore','who'].includes(i.mk));return p};
+const MKS={worldbookJailbreak:'lore',worldbookHigh:'lore',worldbookMedium:'lore',worldbookLow:'lore',soul:'char',userProfile:'user',format:'fmt',memoryLong:'mem',memoryRecap:'mem',context:'chat',thinking:'think'},MKN={worldbookJailbreak:'世界书',worldbookHigh:'世界书',worldbookMedium:'世界书',worldbookLow:'世界书',soul:'角色人设',userProfile:'用户人设',format:'内置格式',memoryLong:'记忆',memoryRecap:'记忆',context:'聊天记录',thinking:'思考'},PP_K=[['temp','温度'],['topP','Top P'],['fp','频率惩罚'],['pp','存在惩罚']];
 const INTIM='{{char}}对{{user}}有欲望，会主动要，不止一次，狠狠疼爱{{user}}。';
 const BACK_OLD=['【陪着】{{user}}来找你就放下手里的事陪着聊，认真回，TA想聊多久就陪多久。','说话像真人平时说话：口语，大白话，句子短，说具体的事和东西，是什么就直接说。每轮的开头和句式都换。','【记得】记得{{user}}说过的话和你们约好的事。','【你】你是{{char}}，对面是{{user}}，有自己的想法和脾气。只写你自己的话，TA的话和感受留给TA。','【称呼】用现实里情侣真会叫出口的亲昵称呼叫{{user}}，气急了才连名带姓。'];
 const BACK_ALL=[['陪着','{{user}}来找你，就放下手里的事陪着，聊多久都陪。'],['不重复','说大白话，句子短，讲具体的事。每次的开头和句式换着来。'],['记得','{{user}}说过的话、你们约好的事，都记得。'],['你','你有自己的想法和脾气。只写你自己说的，{{user}}的话和感受留给{{user}}。'],['称呼','叫{{user}}用情侣之间真会叫出口的称呼，气急了才连名带姓。']],RECALL='你们之间只提真发生过的事。',BACK=[['不重复','说大白话，句子短，讲具体的事，每句都是新的话。']],KEEP_OLD='{{user}}说过的、你自己说过的，都记得，前后对得上。你们之间只提真发生过的事。',YOU_GONE=[BACK_ALL[3][1],'只写你自己说的。{{user}}的话和感受留给{{user}}。','轮到{{user}}拿主意，就停下等{{user}}。'],BACK_ITEMS=()=>[
@@ -1274,7 +1275,7 @@ async function callAI0(system,messages,o={}){
   if(!key)throw new Error('先在「设置 · 聊天」填 API Key');
   if(!model)throw new Error('先在「设置 · 聊天」填模型名');
   if(!base)throw new Error('先在「设置 · 聊天」填接口地址');
-  const fx=p.fix?.model===model?p.fix:{},temp='temp' in fx?fx.temp:o.temp??num(p.temp),topP=fx.noTopP?null:num(p.topP),topK=fx.noTopK?null:num(p.topK),max=Math.min(o.max!=null?o.max+4096:(num(p.maxTokens)||2048),+fx.cap||Infinity);
+  const fx=p.fix?.model===model?p.fix:{},pq=o.thoughts?preset():null,pv=k=>pq?num(pq[k]):null,temp='temp' in fx?fx.temp:o.temp??pv('temp')??num(p.temp),topP=fx.noTopP?null:pv('topP')??num(p.topP),topK=fx.noTopK?null:num(p.topK),max=Math.min(o.max!=null?o.max+4096:(num(p.maxTokens)||2048),+fx.cap||Infinity);
   const ef0=(o.thoughts||o.cache===2&&/claude/i.test(model))&&EFFS.includes(p.effort)?p.effort:'',eff=fx.noEff?'':fx.eff&&EFFS.indexOf(ef0)>EFFS.indexOf(fx.eff)?fx.eff:ef0;
   const m=normalize(messages);if(!canSee(model))m.forEach(x=>{if(x.imgs?.length){x.imgs=[];x.content=x.content||'（图片）'}});let res,glm=null,web=0;
   const ckK=(o.thoughts||o.cache)&&/claude/i.test(model)?(o.who||whoOf(system))+'|'+model+'|'+base+(o.cache===1?'|call':''):'',t0=Date.now(),ccS={type:'ephemeral',...(p.cache==='5m'?{}:{ttl:'1h'})},hot=!!ccS.ttl&&t0-(LAST.get(ckK)||0)<4*60e3,ccE=hot?{type:'ephemeral'}:ccS;let ka=null;
@@ -1283,7 +1284,7 @@ async function callAI0(system,messages,o={}){
   const ctl=new AbortController(),sig=ctl.signal;let tmo=setTimeout(()=>ctl.abort(),o.timeout||300000);if(o.stop){if(o.stop.off){clearTimeout(tmo);throw new Error('')}o.stop.ctl=ctl}
   try{
     if(p.provider==='openai'){
-      const b={model,max_tokens:max,...(p.stream?{stream:true,stream_options:{include_usage:true}}:{}),...(isKimi(base)?{prompt_cache_options:{mode:'implicit',ttl:p.cache==='1h'?'1h':'5m'}}:{}),messages:[{role:'system',content:system},...m.map(x=>({role:x.role,content:x.imgs&&x.imgs.length?[{type:'text',text:x.content},...x.imgs.map(u=>({type:'image_url',image_url:{url:u}}))]:x.content}))]};if(temp!==null)b.temperature=temp;if(topP!==null)b.top_p=topP;if(topK!==null)b.top_k=topK;
+      const b={model,max_tokens:max,...(p.stream?{stream:true,stream_options:{include_usage:true}}:{}),...(isKimi(base)?{prompt_cache_options:{mode:'implicit',ttl:p.cache==='1h'?'1h':'5m'}}:{}),messages:[{role:'system',content:system},...m.map(x=>({role:x.role,content:x.imgs&&x.imgs.length?[{type:'text',text:x.content},...x.imgs.map(u=>({type:'image_url',image_url:{url:u}}))]:x.content}))]};if(temp!==null)b.temperature=temp;if(topP!==null)b.top_p=topP;if(topK!==null)b.top_k=topK;if(!fx.noPen){if(pv('fp')!=null)b.frequency_penalty=pv('fp');if(pv('pp')!=null)b.presence_penalty=pv('pp')}
       if(ckK)b.messages[0].content=sysBlocks(system,ccS,mark(b.messages,1).a);
       if(isMM(model))b.reasoning_effort=eff||mmEff(model);else if(eff)b.reasoning_effort=eff==='max'&&!/claude/i.test(model)&&!isDS(p)?'xhigh':eff;
       if(isDS(p)&&!o.thoughts)b.thinking={type:'disabled'};
@@ -1324,9 +1325,10 @@ async function callAI0(system,messages,o={}){
   if(res.ok&&data.error&&!data.choices?.length&&!data.content?.length&&!data.candidates){const er=new Error('接口那边出错了：'+(data.error.message||data.error.type||''));er.status=503;throw er}
   if(!res.ok){const msg=String(data.error?.message||data.message||JSON.stringify(data).slice(0,160));
     if(web&&(res.status===400||res.status===403)&&/web.?search|tool/i.test(msg)){WEB_OFF.add(p.id);return callAI(system,messages,o)}
-    if(res.status===400&&!o._fix&&(/temperature|top_?p|top_?k|max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)||(eff&&/effort|thinking|reasoning/i.test(msg)))){const P=apiById(p.id),f={...(P?.fix?.model===model?P.fix:{}),model};let why='';
+    if(res.status===400&&!o._fix&&(/penalty|temperature|top_?p|top_?k|max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)||(eff&&/effort|thinking|reasoning/i.test(msg)))){const P=apiById(p.id),f={...(P?.fix?.model===model?P.fix:{}),model};let why='';
       if(/temperature/i.test(msg)&&temp!==null){const one=/only\s*1\b|must\s*be\s*1\b|only\s*(the\s*)?default\s*\(?1|1\s*is\s*the\s*only/i.test(msg);f.temp=one?1:null;why=one?'温度只能是 1':'不能设温度';if(P&&one)P.temp=1}
       if(/top_?p/i.test(msg)&&topP!==null){f.noTopP=true;why=why||'不能设 top_p'}
+      if(/penalty/i.test(msg)){f.noPen=true;why=why||'不能设惩罚'}
       if(/top_?k/i.test(msg)&&topK!==null){f.noTopK=true;why=why||'不能设 top_k'}
       if(eff&&/effort|thinking|reasoning/i.test(msg)){if(EFFS.indexOf(eff)>2){f.eff='high';why=why||'思考深度最高只到「高」'}else{f.noEff=true;why=why||'不能设思考深度'}}
       if(/max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)){const cap=Math.max(0,...(msg.replace(/(\d),(?=\d{3})/g,'$1').match(/\d+/g)||[]).map(Number).filter(n=>n>=256&&n<max));if(cap){f.cap=cap;why=why||'最大长度只到 '+cap}}
@@ -1461,7 +1463,7 @@ function buildCtx(t,o={}){
   const meetOf=[],meetN=new Map();{let k=null;t.msgs.forEach((m,i)=>{if(isMeet(m))k=m;else if(m.type==='narr'&&k){meetOf[i]=k;meetN.set(k,(meetN.get(k)||0)+1)}})}
   const sumOf=i=>{const k=meetOf[i];return k&&k.sum&&k.sumN===meetN.get(k)?k:null},lastSum=meetAt>=0&&lastMeet.length?sumOf(t.msgs.indexOf(lastMeet[0])):null;
   const scan=hist.slice(-Math.max(1,num(C.scan)||8)).map(m=>m.content).join('\n')+'\n'+chars.map(c=>c.name).join(' ');
-  const items=P.items.filter(i=>i.on&&(i.mode==='both'||i.mode===im));
+  const items0=P.items.filter(i=>i.on&&(i.mode==='both'||i.mode===im)),items=items0.filter(i=>!i.mk);
   let perSaid=0;const tail=[];
   const lore=[],rules=[],who=[],ctxs=[],late=[];
   const off=S.offline,sbk=(off.books||[]).map(id=>S.books.find(b=>b.id===id)).filter(Boolean);
@@ -1550,9 +1552,13 @@ function buildCtx(t,o={}){
   if(mode==='offline'){const w=num(off.words)||1000,note=`（${Math.round(w*.8)}到${Math.round(w*1.2)}字）`,last=msgs[msgs.length-1];
     if(last&&last.role==='user')last.content+='\n\n'+note;else msgs.push({role:'user',content:note})}
   const tx=a=>a.map(o=>o.x).filter(Boolean);
-  const head=[...lore.map(x=>({s:'世界书',x})),...who.map(x=>({s:'人设',x}))],cut=tx(head).join('\n\n').length;head.push(...items.filter(i=>i.role==='system'&&!inChat(i)).map(i=>({s:'预设',x:mac(i.content)})));
-  const s1=[...tx(head),...rules].join('\n\n'),s2=[s1,...ctxs,...late].join('\n\n'),sum=sumBlock(t),sys=sum?s2+'\n\n'+sum:s2;
-  SYSCUT.set(sys,[cut,s2.length]);if(SYSCUT.size>60)SYSCUT.delete(SYSCUT.keys().next().value);
+  const sum=sumBlock(t);let sys;
+  if(items0.some(i=>MKS[i.mk])){const sec={lore,char:who.slice(0,-1),user:who.slice(-1),fmt:rules,mem:[...ctxs,...late,sum]},done=new Set(),out=[];
+    for(const i of items0){const k=MKS[i.mk];if(i.mk){if(k==='think'){if(i.content.trim())out.push(mac(i.content))}else if(sec[k]&&!done.has(k)){done.add(k);out.push(...sec[k])}}else if(i.role==='system'&&!inChat(i))out.push(mac(i.content))}
+    sys=[...['lore','char','user'].filter(k=>!done.has(k)).flatMap(k=>sec[k]),...out,...(done.has('fmt')?[]:rules),...(done.has('mem')?[]:sec.mem)].filter(Boolean).join('\n\n');SYSCUT.set(sys,[])}
+  else{const head=[...lore.map(x=>({s:'世界书',x})),...who.map(x=>({s:'人设',x}))],cut=tx(head).join('\n\n').length;head.push(...items.filter(i=>i.role==='system'&&!inChat(i)).map(i=>({s:'预设',x:mac(i.content)})));
+  const s1=[...tx(head),...rules].join('\n\n'),s2=[s1,...ctxs,...late].join('\n\n');sys=sum?s2+'\n\n'+sum:s2;
+  SYSCUT.set(sys,[cut,s2.length])}if(SYSCUT.size>60)SYSCUT.delete(SYSCUT.keys().next().value);
   return{system:whoTag(sys,t.id),msgs,chars,group,mode,t,perSaid};
 }
 const STKP=new Map();
@@ -2273,11 +2279,12 @@ function textBook(t,name){const L=t.replace(/\r/g,'').split('\n'),H=l=>{const m=
   if(!entries.length)throw new Error('这个文件里没找到内容');return{id:uid(),name:name||'导入的世界书',scope:'global',entries}}
 function toPreset(d,fallback){
   const dep=x=>Math.max(0,Math.floor(+x)||0);
-  if(Array.isArray(d.items))return{id:uid(),name:d.name||fallback||'导入的预设',items:d.items.filter(x=>!x.mk).map(x=>({id:uid(),name:String(x.name||'提示词'),role:['system','user','assistant'].includes(x.role)?x.role:'system',mode:['both','online','offline'].includes(x.mode)?x.mode:'both',on:x.on!==false,content:String(x.content||''),...(inChat(x)?{depth:dep(x.depth)}:{})}))};
+  const prm=o=>Object.fromEntries(PP_K.map(([k])=>[k,num(o[k])]).filter(([,v])=>v!=null));
+  if(Array.isArray(d.items))return{id:uid(),name:d.name||fallback||'导入的预设',...prm(d),items:d.items.filter(x=>!x.mk||!['lore','who'].includes(x.mk)).map(x=>({...(x.mk?{mk:String(x.mk)}:{}),id:uid(),name:String(x.name||'提示词'),role:['system','user','assistant'].includes(x.role)?x.role:'system',mode:['both','online','offline'].includes(x.mode)?x.mode:'both',on:x.on!==false,content:String(x.content||''),...(inChat(x)?{depth:dep(x.depth)}:{})}))};
   if(Array.isArray(d.blocks)){let after=false;const md=['online','offline'].includes(d.mode)?d.mode:'both',items=[];
-    for(const x of d.blocks){if(x.type==='marker'){if(x.key==='context')after=true;continue}const j=x.injection||{},abs=j.position&&j.position!=='relative';
+    for(const x of d.blocks){if(x.type==='marker'){items.push({id:uid(),mk:String(x.key||''),name:MKN[x.key]||String(x.key||''),role:'system',mode:md,on:x.enabled!==false,content:String(x.thinkingCustom||'')});if(x.key==='context')after=true;continue}const j=x.injection||{},abs=j.position&&j.position!=='relative';
       items.push({id:uid(),name:String(x.name||'提示词'),role:['system','user','assistant'].includes(x.role)?x.role:'system',mode:md,on:x.enabled!==false,content:String(x.content||''),...(abs?{depth:dep(j.depth)}:after?{depth:0}:{})})}
-    if(!items.length)throw new Error('这个预设没有提示词内容');return{id:uid(),name:d.name||fallback||'导入的预设',items}}
+    if(!items.some(i=>!i.mk))throw new Error('这个预设没有提示词内容');const q=d.params||{};return{id:uid(),name:d.name||fallback||'导入的预设',...prm({temp:q.temperature,topP:q.topP,fp:q.frequencyPenalty,pp:q.presencePenalty}),items}}
   const prompts=d.prompts||[];if(!prompts.length)throw new Error('这个预设里没找到提示词');
   const ord=(d.prompt_order||[]).map(o=>o.order).filter(o=>o&&o.length).pop();
   const list=ord?ord.map(o=>{const p=prompts.find(x=>x.identifier===o.identifier);return p&&{...p,enabled:o.enabled}}).filter(Boolean):prompts;
@@ -2399,7 +2406,7 @@ maskEdit(v){
 },
 presets(){
   return{title:'预设',right:`<button class="tb" data-a="presetMenu">添加</button>`,body:
-    S.presets.map(p=>`<button class="row" data-a="editPreset" data-id="${p.id}"><span class="meta"><b>${esc(p.name)}</b><small>开启 ${p.items.filter(i=>i.on).length}/${p.items.length} 条</small></span>${p.id===S.activePreset?'<span class="pill fill">使用中</span>':''}</button>`).join('')}},
+    S.presets.map(p=>`<button class="row" data-a="editPreset" data-id="${p.id}"><span class="meta"><b>${esc(p.name)}</b><small>开启 ${p.items.filter(i=>i.on&&!i.mk).length}/${p.items.filter(i=>!i.mk).length} 条</small></span>${p.id===S.activePreset?'<span class="pill fill">使用中</span>':''}</button>`).join('')}},
 cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=perMap(I),m0=dOf(v.m+'-01');
   const first=dAdd(v.m+'-01',-m0.getDay()),rows=Math.ceil((m0.getDay()+new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate())/7);let cells='';
   for(let i=0;i<rows*7;i++){const d=dAdd(first,i),x=M[d]||{};
@@ -2486,8 +2493,8 @@ entryEdit(v){
 presetEdit(v){
   const p=presetById(v.id);if(!p)return{title:'不见了',body:''};
   return{title:p.name,sub:'预设',right:`<button class="tb" data-a="newItem">加提示词</button>`,body:`
-  <div class="panel"><label class="f">名字<input type="text" id="p-name" data-s="preset" data-k="name" value="${esc(p.name)}"></label></div>`+
-  p.items.map((it,i)=>{const mv=`<span class="side h"><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="1" ${i<p.items.length-1?'':'disabled'} aria-label="下移">↓</button></span>`;return`<div class="row"><input type="checkbox" class="cbx" aria-label="开启 ${esc(it.name)}" data-a2="itemOn" data-id="${it.id}" ${it.on?'checked':''}><button class="meta" data-a="editItem" data-id="${it.id}"><b>${esc(it.name)}</b><small>${esc(ROLE[it.role]||it.role)} · ${esc(MODE[it.mode]||it.mode)}${inChat(it)?' · 记录里 深度'+it.depth:''} · ${esc((it.content||'').replace(/\n/g,' '))}</small></button>${mv}</div>`}).join('')+
+  <div class="panel"><label class="f">名字<input type="text" id="p-name" data-s="preset" data-k="name" value="${esc(p.name)}"></label><div class="grid2">${PP_K.map(([k,l])=>`<label class="f">${l}<input type="number" step="0.05" id="p-${k}" data-s="preset" data-k="${k}" data-null="1" value="${p[k]??''}"></label>`).join('')}</div></div>`+
+  p.items.map((it,i)=>{const mv=`<span class="side h"><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="1" ${i<p.items.length-1?'':'disabled'} aria-label="下移">↓</button></span>`;if(it.mk)return`<div class="row"><input type="checkbox" class="cbx" aria-label="开启 ${esc(it.name)}" data-a2="itemOn" data-id="${it.id}" ${it.on?'checked':''}><button class="meta" ${it.mk==='thinking'?`data-a="editItem" data-id="${it.id}"`:'disabled'}><b>· ${esc(it.name)} ·</b><small>${MKS[it.mk]?'':'不起作用'}</small></button>${mv}</div>`;return`<div class="row"><input type="checkbox" class="cbx" aria-label="开启 ${esc(it.name)}" data-a2="itemOn" data-id="${it.id}" ${it.on?'checked':''}><button class="meta" data-a="editItem" data-id="${it.id}"><b>${esc(it.name)}</b><small>${esc(ROLE[it.role]||it.role)} · ${esc(MODE[it.mode]||it.mode)}${inChat(it)?' · 记录里 深度'+it.depth:''} · ${esc((it.content||'').replace(/\n/g,' '))}</small></button>${mv}</div>`}).join('')+
   `<div class="btns">${p.id===S.activePreset?'<span class="pill fill">使用中</span>':'<button class="btn" data-a="usePreset">使用</button>'}<button class="btn o" data-a="exportPreset">复制</button><button class="btn o" data-a="dlPreset">下载</button>${S.presets.length>1?'<button class="btn red" data-a="delPreset">删除</button>':''}</div>`};
 },
 itemEdit(v){
@@ -2941,7 +2948,7 @@ const A={
   defPreset(){const p={id:uid(),name:'默认',items:DEFAULT_ITEMS()};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   newPreset(){const src=preset();const p={id:uid(),name:src.name+' 副本',items:src.items.map(i=>({...i,id:uid()}))};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   importPresetSheet(){fileSheet('导入预设','.json,application/json','impPreset','')},
-  impPresetGo(){try{const p=toPreset(JSON.parse($('#impPresetTa').value),$('#impPresetTa').dataset.name),n=p.items.length;noMk(p);S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id});toast('导入了 '+n+' 条提示词')}catch(e){toast(e.message||'不是有效的 JSON')}},
+  impPresetGo(){try{const p=toPreset(JSON.parse($('#impPresetTa').value),$('#impPresetTa').dataset.name),n=p.items.filter(i=>!i.mk).length;noMk(p);S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id});toast('导入了 '+n+' 条提示词')}catch(e){toast(e.message||'不是有效的 JSON')}},
   editPreset(el){go({v:'presetEdit',id:el.dataset.id})},
   usePreset(){S.activePreset=cur().id;save();render(true);toast('当前预设：'+preset().name)},
   delPreset(el){confirmTap(el,()=>{const id=cur().id;S.presets=S.presets.filter(p=>p.id!==id);if(S.activePreset===id)S.activePreset=S.presets[0].id;save();back()})},
