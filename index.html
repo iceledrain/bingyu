@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.25';</script>
+<script>window.BYJ_VER='2026.12.20.26';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1843,6 +1843,7 @@ async function reply(t,extra,stamps,free){
     }
     if(ex.hs&&posted.length&&!ctx.group&&ctx.mode==='online'){posted[posted.length-1].hs=ex.hs;save()}
     posted.filter(m=>m.type==='pic'&&m.content).forEach(m=>genPic(t,m));
+    posted.filter(m=>(m.type||'text')==='text'&&abroad(m.content)).forEach(m=>zhTap(t,m));
     if(pat&&ex.pat===2&&!sc.off&&!blockedT(t))patGo(at+so+posted.length);
     busy.delete(t.id);onThreadUpdate(t);
     if(ctx.perSaid){t.perAt=ds(locNow());save()}
