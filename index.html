@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.34';</script>
+<script>window.BYJ_VER='2026.12.20.35';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2286,6 +2286,11 @@ function impOne(name,t,def){const nm=base_(name);let d=null;try{d=JSON.parse(t)}
   if(def==='pn'){S.media.pos=t;S.media.neg='';return{k:'生图提示词',n:1}}
   if(def==='preset'){const p={id:uid(),name:nm||'导入的预设',items:[SYS_ITEM(nm||'提示词',t)]};S.presets.push(p);return{k:'预设',n:1,id:p.id,v:'presetEdit'}}
   const b=textBook(t,nm);b.scope='global';S.books.push(b);return{k:'世界书',n:1,id:b.id,v:'bookEdit'}}
+async function perRead(f){const b=new Uint8Array(await f.arrayBuffer());let t;
+  if(b[0]===0x89&&b[1]===0x50){const dv=new DataView(b.buffer);let i=8;while(i+8<b.length){const n=dv.getUint32(i),ty=String.fromCharCode(...b.slice(i+4,i+8));if(ty==='tEXt'){const c=b.slice(i+8,i+8+n),z=c.indexOf(0),k=new TextDecoder().decode(c.slice(0,z));if(/^(chara|ccv3)$/i.test(k)){t=new TextDecoder().decode(Uint8Array.from(atob(new TextDecoder('latin1').decode(c.slice(z+1))),x=>x.charCodeAt(0)));if(k.toLowerCase()==='ccv3')break}}i+=12+n}if(!t)return null}
+  else t=await readDoc(f);let d=null;try{d=JSON.parse(t)}catch(e){}
+  if(d&&typeof d==='object'){const x=d.data||d,p=[x.description,x.personality,x.scenario].map(v=>String(v||'').trim()).filter(Boolean).join('\n\n');return p?{p,n:String(x.name||'').trim()}:null}
+  t=String(t||'').trim();return t?{p:t}:null}
 async function impFiles(f,def){const out=[],skip=[];
   const one=async(file)=>{try{const r=impOne(file.name,await readDoc(file),def);if(r)out.push(r);else skip.push(file.name)}catch(e){skip.push(file.name)}};
   const hd=new Uint8Array(await f.slice(0,2).arrayBuffer());let z=null;
@@ -2404,7 +2409,7 @@ charEdit(v){
   <div class="panel"><div class="inline">${av(c,76)}<div class="btns">${fileBtn('换头像','accept="image/*" data-img="char"')}${c.avatarOld!==undefined?'<button class="btn o" data-a="charAvBack">换回</button>':''}${c.avatar?'<button class="btn o" data-a="clearCharAv">去掉</button>':''}</div></div>
     <div class="grid2"><label class="f">名字<input type="text" id="c-name" data-s="char" data-k="name" value="${esc(c.name)}"></label><label class="f">备注<input type="text" id="c-remark" data-s="char" data-k="remark" value="${esc(c.remark)}"></label></div>
     <label class="f">生日<input type="text" id="c-bday" data-s="char" data-k="bday" value="${esc(c.bday||'')}"></label>
-    <label class="f">人设<textarea class="tall" id="c-persona" data-s="char" data-k="persona" aria-label="人设">${esc(noLead(c.persona))}</textarea></label></div>
+    <label class="f">人设<textarea class="tall" id="c-persona" data-s="char" data-k="persona" aria-label="人设">${esc(noLead(c.persona))}</textarea></label><button class="tb" data-a="impPerSheet" style="align-self:flex-start;padding:4px 0">导入</button></div>
   <div class="panel"><h2>声音</h2><div class="grid3"><label class="f">音色<input type="text" id="c-vid" data-s="cvoice" data-k="vid" value="${esc(c.voice?.vid||'')}" autocomplete="off"><button class="tb" data-a="fetchVoices" data-c="${c.id}" style="align-self:flex-start;padding:4px 0">拉取音色</button></label>
     <label class="f">语速<input type="number" id="c-vrate" data-s="cvoice" data-k="rate" value="${esc(c.voice?.rate||'')}" min="0.5" max="2" step="0.1"></label>
     <label class="f">语言<input type="text" id="c-vlang" data-s="cvoice" data-k="lang" value="${esc(c.voice?.lang||'')}" autocomplete="off"></label></div>
@@ -2956,6 +2961,7 @@ const A={
   presetMenu(){sheet(`<h3>预设</h3><button class="opt" data-a="newPreset">新建</button><button class="opt" data-a="defPreset">默认预设</button><button class="opt" data-a="importPresetSheet">导入</button>${CANCEL}`)},
   defPreset(){const p={id:uid(),name:'默认',items:DEFAULT_ITEMS()};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   newPreset(){const src=preset();const p={id:uid(),name:src.name+' 副本',items:src.items.map(i=>({...i,id:uid()}))};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
+  impPerSheet(){fileSheet('导入人设','*/*','impPer')},
   impPnSheet(){fileSheet('导入生图提示词','*/*','impPn','')},
   importPresetSheet(){fileSheet('导入预设','*/*','impPreset','')},
   editPreset(el){go({v:'presetEdit',id:el.dataset.id})},
@@ -3066,6 +3072,8 @@ document.addEventListener('change',async e=>{const el=e.target;bind(e);
       else{const t=await readDoc(f);let d=null;try{d=JSON.parse(t)}catch(e){}for(const x of d?stkJson(d):stkLines(t)){g.items.push({id:uid(),name:stkName(x.name)||'表情'+(allStickers().length+1),src:x.src});n++}}}catch(e){toast(e.message||'读不出来')}}
     if(!n){toast('这个文件里没找到表情');return}
     save();render(true);toast('加了 '+n+' 个')}
+  if(el.id==='impPer'){const f=el.files?.[0],c=charById(cur()?.id);$('#fsh')?.remove();if(!f||!c)return;let r=null;try{r=await perRead(f)}catch(e){}
+    if(!r?.p){toast('没认出来这个文件里是什么',4000);return}c.persona=r.p;if(r.n)c.name=r.n;save();render(true);return}
   if(['impBook','impPreset','impRx','impPn'].includes(el.id)){const f=el.files?.[0];if(!f)return;$('#fsh')?.remove();const def={impBook:'book',impPreset:'preset',impRx:'rx',impPn:'pn'}[el.id];
     let R;try{R=await impFiles(f,def)}catch(e){toast('这个文件读不出来：'+(e.message||e),5000);return}const {out,skip}=R;if(cur()?.v==='books'&&cur().tab==='local')for(const r of out)if(r.k==='世界书'){const b=S.books.find(x=>x.id===r.id);if(b)b.scope='local'}
     if(!out.length){toast(skip.length>1?'这几个文件都没认出来':'没认出来这个文件里是什么',4000);return}save();closeSheet();
