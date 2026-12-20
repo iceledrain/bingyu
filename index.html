@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.23';</script>
+<script>window.BYJ_VER='2026.12.20.24';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -872,7 +872,7 @@ const dn=c=>c?(c.remark||c.name||''):'（已删除）';
 const boundMask=x=>{if(!x)return null;if(typeof x==='string')x=charById(x);else if(Array.isArray(x.chars)&&Array.isArray(x.msgs))x=x.type==='dm'?charById(x.chars[0]):null;
   return x&&x.mask?S.masks.find(m=>m.id===x.mask)||null:null};
 const mask=x=>boundMask(x)||S.masks.find(m=>m.id===S.activeMask)||S.masks[0];
-const preset=()=>S.presets.find(p=>p.id===S.activePreset)||S.presets[0];
+const preset=()=>S.activePreset==='none'?{id:'none',name:'预设',items:[]}:S.presets.find(p=>p.id===S.activePreset)||S.presets[0];
 const apiPin=k=>{if(!k)return'';const x=typeof k==='string'?(S.chars.find(c=>c.id===k)||S.threads.find(t=>t.id===k)):k;if(!x)return'';
   if(Array.isArray(x.chars))return x.api||(x.type!=='group'?S.chars.find(c=>c.id===x.chars[0])?.api||'':'');return x.api||''};
 const api=k=>{const id=apiPin(k);return(id&&S.api.profiles.find(p=>p.id===id))||S.api.profiles.find(p=>p.id===S.api.active)||S.api.profiles[0]};
@@ -2427,7 +2427,7 @@ maskEdit(v){
 },
 presets(){
   return{title:'预设',right:`<button class="tb" data-a="presetMenu">添加</button>`,body:
-    S.presets.map(p=>`<button class="row" data-a="editPreset" data-id="${p.id}"><span class="meta"><b>${esc(p.name)}</b><small>开启 ${p.items.filter(i=>i.on).length}/${p.items.length} 条</small></span>${p.id===S.activePreset?'<span class="pill fill">使用中</span>':''}</button>`).join('')}},
+    S.presets.map(p=>`<button class="row" data-a="editPreset" data-id="${p.id}"><span class="meta"><b>${esc(p.name)}</b><small>开启 ${p.items.filter(i=>i.on).length}/${p.items.length} 条</small></span>${p.id===preset().id?'<span class="pill fill">使用中</span>':''}</button>`).join('')}},
 cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=perMap(I),m0=dOf(v.m+'-01');
   const first=dAdd(v.m+'-01',-m0.getDay()),rows=Math.ceil((m0.getDay()+new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate())/7);let cells='';
   for(let i=0;i<rows*7;i++){const d=dAdd(first,i),x=M[d]||{};
@@ -2517,7 +2517,7 @@ presetEdit(v){
   return{title:p.name,sub:'预设',right:`<button class="tb" data-a="newItem">加提示词</button>`,body:`
   <div class="panel"><label class="f">名字<input type="text" id="p-name" data-s="preset" data-k="name" value="${esc(p.name)}"></label></div>`+(p.items.length?`<p class="hint">${p.items.length} 条 · 开着的约 ${p.items.filter(i=>i.on).reduce((n,i)=>n+tokEst(i.content),0)} token</p>`:'')+
   p.items.map((it,i)=>{const mv=`<span class="side h"><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="1" ${i<p.items.length-1?'':'disabled'} aria-label="下移">↓</button></span>`;const gh=it.grp&&it.grp!==p.items[i-1]?.grp?`<div class="pgh"><b>${esc(it.grp)}</b>${it.gnote?`<small>${esc(it.gnote)}</small>`:''}</div>`:'';return gh+`<div class="row${it.grp?' ing':''}"><button class="meta" data-a="editItem" data-id="${it.id}"${it.on?'':' style="opacity:.45"'}><b>${esc(it.name)}</b><small>${it.note?esc(it.note)+' · ':''}${esc(ROLE[it.role]||it.role)}${inChat(it)?' · 记录里 深度'+it.depth:''} · 约 ${tokEst(it.content)} token · ${esc((it.content||'').replace(/\n/g,' '))}</small></button><button class="tb ion${it.on?' on':''}" data-a="itemTog" data-id="${it.id}">${it.on?'开':'关'}</button>${mv}</div>`}).join('')+
-  `<div class="btns">${p.id===S.activePreset?'<span class="pill fill">使用中</span>':'<button class="btn" data-a="usePreset">使用</button>'}<button class="btn o" data-a="exportPreset">复制</button><button class="btn o" data-a="dlPreset">下载</button>${S.presets.length>1?'<button class="btn red" data-a="delPreset">删除</button>':''}</div>`};
+  `<div class="btns">${p.id===preset().id?'<button class="btn" data-a="offPreset">停用</button>':'<button class="btn" data-a="usePreset">使用</button>'}<button class="btn o" data-a="exportPreset">复制</button><button class="btn o" data-a="dlPreset">下载</button>${S.presets.length>1?'<button class="btn red" data-a="delPreset">删除</button>':''}</div>`};
 },
 itemEdit(v){
   const p=presetById(v.id),it=p?.items.find(x=>x.id===v.iid);if(!it)return{title:'不见了',body:''};
@@ -2974,8 +2974,9 @@ const A={
   impPnSheet(){fileSheet('导入生图提示词','*/*','impPn','')},
   importPresetSheet(){fileSheet('导入预设','*/*','impPreset','')},
   editPreset(el){go({v:'presetEdit',id:el.dataset.id})},
+  offPreset(){S.activePreset='none';save();render(true);toast('没在用预设')},
   usePreset(){S.activePreset=cur().id;save();render(true);toast('当前预设：'+preset().name)},
-  delPreset(el){confirmTap(el,()=>{const id=cur().id;S.presets=S.presets.filter(p=>p.id!==id);if(S.activePreset===id)S.activePreset=S.presets[0].id;save();back()})},
+  delPreset(el){confirmTap(el,()=>{const id=cur().id;S.presets=S.presets.filter(p=>p.id!==id);if(S.activePreset===id)S.activePreset='none';save();back()})},
   exportPreset(){copy(JSON.stringify(presetById(cur().id)),'复制好了')},
   newItem(){const p=presetById(cur().id);const it={id:uid(),name:'',role:'system',mode:'both',on:true,content:''};p.items.push(it);save();go({v:'itemEdit',id:p.id,iid:it.id})},
   itemTog(el){const it=presetById(cur().id)?.items.find(x=>x.id===el.dataset.id);if(!it)return;it.on=!it.on;save();const y=$('#content')?.scrollTop;render(true);if(y!=null)$('#content').scrollTop=y},
