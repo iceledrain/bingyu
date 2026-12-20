@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.51';</script>
+<script>window.BYJ_VER='2026.12.20.52';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -796,7 +796,7 @@ const def=()=>({v:4,loc:null,wx:{},
   chat:CHAT_DEF(),
   masks:[{id:'m1',name:'user',avatar:'',persona:''}],activeMask:'m1',
   chars:[],books:[],
-  presets:[{id:'p1',name:'默认',items:DEFAULT_ITEMS()}],activePreset:'p1',rx:[],loreV:1,coreV:1,
+  presets:[{id:'p1',name:'默认',items:DEFAULT_ITEMS()}],activePreset:'p1',loreV:1,coreV:1,
   offline:{words:1000,evRate:10,books:[]},
   threads:[],feed:[],days:[],cal:{per:[]},
   stickers:{groups:[{id:'g1',name:'默认',items:[]}]},
@@ -823,7 +823,7 @@ function mergeState(d){
   s.cal=s.cal&&typeof s.cal==='object'?s.cal:{};if(!Array.isArray(s.cal.per))s.cal.per=[];delete s.cal.bills;
   if(!s.cal.oV){s.cal.oV=1;const t=ds(new Date());s.cal.per.forEach(p=>{if(p.s<=t&&p.e>t)p.o=1})}
   s.wx=s.wx&&typeof s.wx==='object'?s.wx:{};s.hol=s.hol&&typeof s.hol==='object'?s.hol:{};
-  delete s.offStyles;s.chars.forEach(c=>delete c.bday);(s.masks||[]).forEach(m=>delete m.bday);s.books=s.books.filter(b=>b.id!=='bk-yan'&&b.id!=='bk-live');delete s.liveV;delete s.scr;(s.presets||[]).forEach(p=>(p.items||[]).forEach(i=>{i.mode='both'}));s.chars.forEach(c=>{if(Array.isArray(c.books))c.books=c.books.filter(x=>x!=='bk-yan')});delete s.personaTpls;delete s.yanV;delete s.tplV;delete s.notes;delete s.caps;delete s.health;
+  delete s.offStyles;s.chars.forEach(c=>delete c.bday);delete s.rx;(s.masks||[]).forEach(m=>delete m.bday);s.books=s.books.filter(b=>b.id!=='bk-yan'&&b.id!=='bk-live');delete s.liveV;delete s.scr;(s.presets||[]).forEach(p=>(p.items||[]).forEach(i=>{i.mode='both'}));s.chars.forEach(c=>{if(Array.isArray(c.books))c.books=c.books.filter(x=>x!=='bk-yan')});delete s.personaTpls;delete s.yanV;delete s.tplV;delete s.notes;delete s.caps;delete s.health;
   {const seen=new Set();(s.chars||[]).forEach(c=>{c.books=(c.books||[]).filter(id=>{const b=(s.books||[]).find(x=>x.id===id);if(!b||b.scope==='global'||seen.has(id))return false;seen.add(id);return true})})}
   delete s.chat.thinkSrc;delete s.chat.deep;for(const k of['casual','love','chase','away','autoPost'])delete s.chat[k];delete s.chat.web;delete s.webV;s.chars.forEach(c=>{delete c.postT;delete c.postDay;delete c.postWait});delete s.look.shell;delete s.look.night;delete s.look.hide;for(const k of['effort','think','inner','thinkName','thinkStyle','innerName','innerStyle','innerOpen','onMax','onLen','lean'])delete s.chat[k];s.chars.forEach(c=>{delete c.innerStyle;delete c.now});
   if(!d.coreV){s.coreV=1;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>!OLD_ITEM(i));for(const k of['ov','ord','gone','core'])delete p[k]})}for(const k of['presetV','catchV','thinkOnV'])delete s[k];
@@ -945,8 +945,6 @@ const ICONS={
   tphoto:SV('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M8.5 9h7M12 9v7"/>'),file:SV('<path d="M7 3.5h6.5l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5V8H18"/>'),
   pin:SV('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
   weather:SV('<path d="M7.5 19h9.2a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.7-1A4.1 4.1 0 0 0 7.5 19z"/><path d="M4.6 4.8l1 1M9.2 2.8v1.4M2.4 9.2h1.4"/>'),
-  html:SV('<path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.2 5.5l-2.4 13"/>'),
-  regex:SV('<path d="M9.5 19.5l5-15"/><path d="M18 7v6M15.4 8.5l5.2 3M15.4 11.5l5.2-3"/><circle cx="5.5" cy="17.5" r="1.4" fill="currentColor"/>'),
   preset:SV('<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="1.8" fill="currentColor"/><circle cx="15" cy="12" r="1.8" fill="currentColor"/><circle cx="8" cy="18" r="1.8" fill="currentColor"/>'),
   sleep:SV('<path d="M12 4.8A2.4 2.4 0 0 1 16.23 6.18A2.4 2.4 0 0 1 18.85 9.78A2.4 2.4 0 0 1 18.85 14.22A2.4 2.4 0 0 1 16.23 17.82A2.4 2.4 0 0 1 12 19.2A2.4 2.4 0 0 1 7.77 17.82A2.4 2.4 0 0 1 5.15 14.22A2.4 2.4 0 0 1 5.15 9.78A2.4 2.4 0 0 1 7.77 6.18A2.4 2.4 0 0 1 12 4.8z"/><ellipse cx="12" cy="12.7" rx="3.5" ry="3.3" stroke-width="1.4"/><path d="M8.6 12C7.4 11.2 5.8 11.2 4.9 11.9c.9.7 2.5.8 3.7.4M15.4 12c1.2-.8 2.8-.8 3.7-.1-.9.7-2.5.8-3.7.4" stroke-width="1.3"/><path d="M10.1 12.3h1.1M12.8 12.3h1.1" stroke-width="1"/><path d="M11.1 14.1q.45.6.9 0q.45.6.9 0" stroke-width=".9"/>'),
   wallet:SV('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h1.5"/>'),
@@ -957,7 +955,7 @@ const ICONS={
   cal:SV('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.7-2.6-3.3a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.3-2.6 3.3z" fill="currentColor" stroke="none"/>'),
 };
 const APPS=[
-  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'html',name:'HTML',v:'hts'},{id:'regex',name:'正则',v:'rxs'},{id:'settings',name:'设置',v:'settings'}];
+  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'settings',name:'设置',v:'settings'}];
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):0;
   return`<button class="ic-app" data-a="open" data-v="${a.v}" aria-label="${a.name}"><span class="ic-g">${ICONS[a.id]}${n?`<span class="badge">${n>99?'99+':n}</span>`:''}</span><span class="ic-n">${a.name}</span></button>`}
 
@@ -1215,7 +1213,7 @@ let painted;
 let wpTone='',wpToneOf='';
 function wpToneLoad(){const wp=S.look.wallpaper||'';if(wpToneOf===wp)return;wpToneOf=wp;wpTone='';if(!wp)return;const im=new Image();im.onload=()=>{if(wpToneOf!==wp)return;try{const W=24,H=52,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);
   const d=g.getImageData(0,0,W,7).data,n=d.length/4,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j];wpTone='rgb('+a.map((v,j)=>Math.round(v/n*.36+[28,28,30][j]*.4)).join(',')+')';paintCanvas()}catch(e){}};im.src=wp}
-const FLAT=new Set(['settings','rxs','hts','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data','charEdit','maskEdit','books','bookEdit','entryEdit','groupEdit','summaryEdit','cal']);
+const FLAT=new Set(['settings','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data','charEdit','maskEdit','books','bookEdit','entryEdit','groupEdit','summaryEdit','cal']);
 function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&!r.classList.contains('wp')&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:appEl.querySelector('.bar.cav')?'#000':'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
@@ -1527,8 +1525,6 @@ function buildCtx(t,o={}){
   if(!group&&mode==='online')rules.push('再另起一行写此刻没说出口的心里话 [心声:内容]，句子、词语、单字、一个符号都行');
   if(!group&&mode==='online'&&!S.chat.noAside)rules.push('想写自己这会儿在做什么，就写 [旁白:内容]，一段或几段都行。');
   if(!group&&mode==='online'&&S.look.cs==='new')rules.push('单独写一行 [状态:你现在在干什么]，几个字。');
-  if(mode==='online')for(const r of S.rx)if(r.on&&r.ai)rules.push(r.ai);
-  if(!group&&mode==='online')rules.push(`想给${me.name}看什么东西，就写一段 HTML，前面一行 \`\`\`html，后面一行 \`\`\`。`);
   const pre=items.filter(i=>i.role!=='system'&&!inChat(i)).map(i=>({role:i.role,content:mac(i.content)}));
   const nameOf=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
   const imgAll=hist.map((m,i)=>m.type==='img'&&m.img||m.type==='fwd'&&m.items?.some(x=>x.img)?i:-1).filter(i=>i>=0),imgIdx=new Set(imgAll.slice(Math.max(0,Math.floor(imgAll.length/3)-1)*3));
@@ -1722,8 +1718,8 @@ function bubble(t,m,i){
   if(isQuiet(m))return'';
   if(m.type==='sys'){const pk=peekOf(m);return`${pk?`<button class="stamp" data-mi="${i}" data-a="pkTap" data-i="${i}">${esc(m.content)}</button>${m.po?pkList(pk):''}`:`<div class="stamp${m.why!=null?' fr':''}" data-mi="${i}">${esc(m.nudge?nudgeTx(m):m.content)}${m.why?'\n「'+esc(m.why)+'」':''}</div>`}${m.letter?`<div class="letter">${esc(m.letter)}</div>`:''}`}
   const mine=m.from==='me',c=mine?null:charById(m.from),grp=t.type==='group',th=!mine&&m.th?`<button class="hs th${m.to?' open':''}" data-a="thTap" data-i="${i}" aria-label="思维链">${ICONS.brain}<span>${esc(m.th)}</span></button>`:'';
-  if(m.type==='aside')return`<div class="aside" data-mi="${i}" data-a="msg" data-i="${i}"><p>${esc(rxShow(m.content))}</p></div>`;
-  if(m.type==='narr'){return`${th?`<div class="msg ai"><div class="col">${th}</div></div>`:''}<button class="narr${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${esc(mine?m.content:rxShow(m.content))}</button>`}
+  if(m.type==='aside')return`<div class="aside" data-mi="${i}" data-a="msg" data-i="${i}"><p>${esc(m.content)}</p></div>`;
+  if(m.type==='narr'){return`${th?`<div class="msg ai"><div class="col">${th}</div></div>`:''}<button class="narr${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${esc(m.content)}</button>`}
   const inner=m.type==='sticker'?(()=>{const s=findSticker(m.content);return`<button class="stk" data-a="msg" data-i="${i}">${s?`<img src="${esc(s.src)}" alt="${esc(m.content)}">`:`<span class="bub">[${esc(m.content)}]</span>`}</button>`})()
     :richBody(t,m,i,mine);
   const inner2=inner;
@@ -1752,7 +1748,7 @@ function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
     case'call':return`<details class="callcard"><summary>${m.kind==='video'?ICONS.video:ICONS.phone}<span>${m.kind==='video'?'视频':'语音'}通话 ${fmt(m.dur||0)}</span></summary><div>${esc(m.content||'（没说什么）')}</div></details>`;
     case'share':{const K={song:['music','首歌'],post:['plaza','条朋友圈']}[m.kind]||['music','个东西'];
       return`<button class="scard" data-a="shareOpen" data-i="${i}"><small>${ICONS[K[0]]}分享了一${K[1]}</small><b>${esc(m.title)}</b>${m.sub?`<span class="ss">${esc(m.sub)}</span>`:''}${m.text?`<p>${esc(m.text)}</p>`:''}</button>`}
-    default:return`<button class="bub" ${tap}>${esc(mine?m.content:rxShow(m.content))}${mine?'':zhHTML(m)}</button>${m.q?`<span class="qt">↪ ${esc(m.q.who)}：${esc(m.q.text)}</span>`:''}`}}
+    default:return`<button class="bub" ${tap}>${esc(m.content)}${mine?'':zhHTML(m)}</button>${m.q?`<span class="qt">↪ ${esc(m.q.who)}：${esc(m.q.text)}</span>`:''}`}}
 function msgsHTML(t){
   let h='',last=0,run=0;const lim=(cur()?.id===t.id&&cur().more)||120,st=Math.max(0,t.msgs.length-lim),off=t.mode==='offline';
   const flush=()=>{if(run)h+=`<button class="stamp" data-a="meetGo">${tr(`见面 · ${run} 段`,`Met up · ${run}`)}</button>`;run=0};
@@ -1813,9 +1809,6 @@ const awSeg=(x,n)=>{const out=[],put=()=>{if(b.join('').trim())out.push([cur,b.j
     put();cur=Math.max(cur,+m[1]-1);const r=m[2].replace(/^[（(]?\s*(?:今天|昨天|前天|\d+天前)?\s*\d{1,2}[:：]\d{2}\s*[）)]?\s*(?:[（(][^）)]*[）)])?\s*/,'');if(r)b.push(r)}
   put();return out};
 const STOP=new Map();
-const htmlOut=(x,hk)=>{const put=h=>(h=h.trim())?`\n${RXK}H${hk.push(h)-1}${RXK}\n`:'';
-  return String(x).replace(/```[ \t]*(html?|HTML?)?[ \t]*\r?\n([\s\S]*?)(?:\r?\n[ \t]*```|$)/g,(a,l,h)=>l||/^\s*</.test(h)?put(h):a)
-    .replace(/<!DOCTYPE html[\s\S]*?(?:<\/html>|$)|<html[\s>][\s\S]*?(?:<\/html>|$)/gi,put)};
 const HV_JS=`<script>(()=>{const s=()=>{const d=document.documentElement,b=document.body;parent.postMessage({hv:1,w:Math.ceil(Math.max(d.scrollWidth,b?b.scrollWidth:0)),h:Math.ceil(Math.max(d.scrollHeight,b?b.scrollHeight:0))},'*')};addEventListener('load',s);try{new ResizeObserver(s).observe(document.documentElement)}catch(e){}setTimeout(s,400);setTimeout(s,1500);
 let T,x,y;addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;clearTimeout(T);T=setTimeout(()=>parent.postMessage({hv:2},'*'),480)},true);addEventListener('pointermove',e=>{if(Math.abs(e.clientX-x)>8||Math.abs(e.clientY-y)>8)clearTimeout(T)},true);['pointerup','pointercancel'].forEach(k=>addEventListener(k,()=>clearTimeout(T),true))})()<\/script>`;
 const hvDoc=h=>'<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}</style>'+h+HV_JS;
@@ -1835,7 +1828,7 @@ async function reply(t,extra,stamps,free){
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off||blockedT(t))return;
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
-    if(sc.off||blockedT(t))return;const ak=[],hk=[];if(ctx.mode==='online')r.text=htmlOut(rxOut(r.text,hk),hk);ctx.hk=hk;if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】]+)[\]】][ \t]*$/gm,(_,x)=>S.chat.noAside?'':`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
+    if(sc.off||blockedT(t))return;const ak=[],hk=[];ctx.hk=hk;if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】]+)[\]】][ \t]*$/gm,(_,x)=>S.chat.noAside?'':`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
     applyMood(ctx,ex);applyActs(ctx,ex);
     if(t.type==='dm'&&ctx.chars[0])for(const a of ex.acts){if(a!=='收下'&&a!=='退回')continue;const m=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(!m)break;m.state=a==='收下'?'got':'back';if(a==='退回')S.wallet=Math.round(((+S.wallet||0)+m.amt)*100)/100;sysMsg(t,`${dn(ctx.chars[0])}${a==='收下'?'收下了':'退回了'}你的${m.type==='hb'?'红包':'转账'}`)}
     if(!ctx.group&&ctx.mode==='online'&&ctx.chars[0]){const c=ctx.chars[0];if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}}save();
@@ -2292,30 +2285,11 @@ function textBook(t,name){const L=t.replace(/\r/g,'').split('\n'),cl=x=>x.replac
 const RXK='\uE000';
 const PN_P=/^\s*[#*【\[]*\s*(正面|正向|正面提示词|正向提示词|positive( prompt)?)\s*[】\]*:：]*\s*$/i,PN_N=/^\s*[#*【\[]*\s*(负面|反面|负向|反向|负面提示词|反向提示词|negative( prompt)?)\s*[】\]*:：]*\s*$/i;
 function pnSplit(t){const L=String(t).replace(/\r/g,'').split('\n'),pi=L.findIndex(l=>PN_P.test(l)),ni=L.findIndex(l=>PN_N.test(l));if(pi<0&&ni<0)return null;const cut=(a,b)=>L.slice(a+1,b>a?b:L.length).join('\n').trim();return{pos:pi>=0?cut(pi,ni):'',neg:ni>=0?cut(ni,pi):''}}
-const isRxObj=x=>x&&typeof x==='object'&&!Array.isArray(x)&&('findRegex' in x||'find' in x||'regex' in x||'pattern' in x||'scriptName' in x);
-function rxPage(h){const L=S.rx.filter(r=>!!r.html===!!h);
-  return{title:h?'HTML':'正则',right:'<button class="tb" data-a="rxImp">导入</button>',body:(L.length?`<p class="hint">${L.length} 条 · 开着的约 ${L.filter(r=>r.on).reduce((n,r)=>n+tokEst(r.ai),0)} token</p>`:'')+
-    L.map((r,i)=>(r.cat&&r.cat!==L[i-1]?.cat?`<div class="pgh"><b>${esc(r.cat)}</b></div>`:'')+`<div class="row${r.cat?' ing':''}"><button class="meta" data-a="rxTap" data-id="${r.id}"${r.on?'':' style="opacity:.45"'}><b>${esc(r.name)}</b>${r.ai?`<small>约 ${tokEst(r.ai)} token</small>`:''}</button><button class="tb ion${r.on?' on':''}" data-a="rxTog" data-id="${r.id}">${r.on?'开':'关'}</button></div>`).join('')+
-    (L.length?`<div class="btns"><button class="btn red" data-a="rxClear" data-h="${h?1:''}">全部删除</button></div>`:'')}}
-function toRx(x){let pat,fl,rep,name,on,ai='',disp=true,cat='';
-  if('scriptName' in x||'findRegex' in x){name=x.scriptName;const m=String(x.findRegex||'').match(/^\/([\s\S]*)\/([a-z]*)$/);pat=m?m[1]:String(x.findRegex||'');fl=m?m[2]:'g';rep=String(x.replaceString||'');on=!x.disabled;disp=(x.placement||[2]).includes(2)&&!x.promptOnly}
-  else{name=x.name;pat=String(x.pattern??x.regex??x.find??'');fl=String(x.flags||'g');rep=String((x.isHtmlTemplate?x.htmlTemplate:'')||x.replacement||x.replace||'');on=x.enabled==null?true:!!+x.enabled||x.enabled===true;ai=String(x.aiPrompt||'').trim();disp=x.applyOnDisplay==null||!!+x.applyOnDisplay;cat=String(x.category||'').trim();if(x.role==='user')disp=false}
-  fl=fl.replace(/[^gimsuy]/g,'');try{new RegExp(pat,fl)}catch(e){return null}if(!pat&&!ai)return null;
-  const html=!!x.isHtmlTemplate||disp&&/<[a-z][^>]*>/i.test(rep);if(disp&&!html&&!rep)on=false;
-  return{id:uid(),name:String(name||'正则').trim(),on,pat,fl,rep,html,ai,disp,...(cat?{cat}:{})}}
-const rxRe=r=>{try{return new RegExp(r.pat,r.fl.includes('g')?r.fl:r.fl+'g')}catch(e){return null}};
-function rxFill(rep,g){const J={},js=i=>{if(J[i])return J[i];const t=String(g[i]||'').trim();let o=null;for(const y of[t,t.replace(/[“”]/g,'"')])try{o=JSON.parse(y);break}catch(e){}
-  if(!o||typeof o!=='object'){o={};for(const m of t.matchAll(/"([^"]+)"\s*:\s*"((?:\\.|[^"\\])*)"/g))o[m[1]]=m[2].replace(/\\n/g,'\n').replace(/\\"/g,'"')}return J[i]=o};
-  return rep.replace(/\{\{(\d+)\.([^{}\s]+)\}\}/g,(_,i,k)=>{const v=js(i)[k];return v==null?'':typeof v==='object'?JSON.stringify(v):String(v)}).replace(/\{\{match\}\}|\$&/g,()=>g[0]).replace(/\{\{(\d+)\}\}|\$(\d)/g,(a,x,y)=>g[+(x||y)]??'')}
-const rxOut=(x,hk)=>{for(const r of S.rx){if(!r.on||!r.html)continue;const re=rxRe(r);if(re)x=x.replace(re,(...a)=>{const g=a.slice(0,a.findIndex(v=>typeof v==='number'));return`\n${RXK}H${hk.push({h:rxFill(r.rep,g),src:g[0]})-1}${RXK}\n`})}return x};
-const rxShow=x=>{x=String(x??'');for(const r of S.rx){if(!r.on||!r.disp||r.html||!r.pat)continue;const re=rxRe(r);if(re)x=x.replace(re,r.rep)}return x};
 function impOne(name,t,def){const nm=base_(name);let d=null;try{d=JSON.parse(t)}catch(e){}
   if(d&&typeof d==='object'){
-    if(Array.isArray(d)?d.length&&d.every(isRxObj):isRxObj(d)&&!d.entries&&!d.blocks&&!d.prompts){const L=(Array.isArray(d)?d:[d]).map(toRx).filter(Boolean);if(!L.length)return null;L.forEach(r=>r.cat||=nm||'正则');S.rx.push(...L);return{k:'正则',n:0,r:L.length}}
     if(d.blocks||d.prompts||Array.isArray(d.items)){const p=toPreset(d,nm);noMk(p);S.presets.push(p);return{k:'预设',n:1,id:p.id,v:'presetEdit'}}
     if(d.entries||d.character_book||d.data?.character_book||Array.isArray(d)){const b=toBook(d,nm);b.scope='global';S.books.push(b);return{k:'世界书',n:1,id:b.id,v:'bookEdit'}}
     return null}
-  if(def==='rx')return null;
   t=String(t||'').trim();if(!t)return null;
   const pn=pnSplit(t);if(pn&&(pn.pos||pn.neg)){S.media.pos=pn.pos;S.media.neg=pn.neg;return{k:'生图提示词',n:1}}
   if(def==='pn'){S.media.pos=t;S.media.neg='';return{k:'生图提示词',n:1}}
@@ -2464,8 +2438,6 @@ maskEdit(v){
   ${S.chars.length?`<div class="panel"><div class="f">给谁用<div class="chips">${S.chars.map(c=>`<button class="${c.mask===m.id?'on':''}" data-a="maskChar" data-id="${c.id}">${esc(dn(c))}</button>`).join('')}</div></div></div>`:''}
     <div class="btns">${m.id===S.activeMask?'<span class="pill fill">正戴着</span>':`<button class="btn" data-a="useMask" data-id="${m.id}">戴上</button>`}${S.masks.length>1?'<button class="btn red" data-a="delMask">删除</button>':''}</div>`};
 },
-rxs(){return rxPage(0)},
-hts(){return rxPage(1)},
 presets(){const L=S.presets;
   return{title:'预设',right:`<button class="tb" data-a="presetMenu" aria-label="添加">${ICONS.plus}</button>`,body:
     L.map(p=>{const on=pOn(p),c=p.cid&&charById(p.cid);return`<div class="row"><button class="meta" data-a="editPreset" data-id="${p.id}"${on?'':' style="opacity:.45"'}><b>${esc(p.name)}${c?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(dn(c))}</span>`:''}</b><small>${p.items.filter(i=>i.on).length}/${p.items.length} 条 · 约 ${p.items.filter(i=>i.on).reduce((n,i)=>n+tokEst(i.content),0)} token</small></button><button class="tb ion${on?' on':''}" data-a="presetTog" data-id="${p.id}">${on?'开':'关'}</button></div>`}).join('')}},
@@ -3006,11 +2978,6 @@ const A={
   defPreset(){const p={id:uid(),name:'默认',items:DEFAULT_ITEMS()};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   newPreset(){const src=preset();const p={id:uid(),name:src.name+' 副本',items:src.items.map(i=>({...i,id:uid()}))};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   impPerSheet(el){PER_NEW=!!el?.dataset.new;fileSheet('导入人设','*/*','impPer')},
-  rxImp(){fileSheet('导入正则','*/*','impRx')},
-  rxTog(el){const r=S.rx.find(x=>x.id===el.dataset.id);if(!r)return;r.on=!r.on;save();const y=$('#content')?.scrollTop;render(true);if(y!=null)$('#content').scrollTop=y},
-  rxTap(el){const r=S.rx.find(x=>x.id===el.dataset.id);if(!r)return;sheet(`<h3>${esc(r.name)}</h3>${r.ai?`<div class="ftx">${esc(r.ai)}</div>`:''}<button class="opt" data-a="rxDel" data-id="${r.id}">删除</button>${CANCEL}`)},
-  rxDel(el){S.rx=S.rx.filter(x=>x.id!==el.dataset.id);save();closeSheet();render(true)},
-  rxClear(el){confirmTap(el,()=>{const h=!!el.dataset.h;S.rx=S.rx.filter(r=>!!r.html!==h);save();render(true)})},
   impPnSheet(){fileSheet('导入生图提示词','*/*','impPn','')},
   importPresetSheet(){fileSheet('导入预设','*/*','impPreset','')},
   editPreset(el){go({v:'presetEdit',id:el.dataset.id})},
@@ -3128,7 +3095,7 @@ document.addEventListener('change',async e=>{const el=e.target;bind(e);
     if(!r?.p){toast('没认出来这个文件里是什么',4000);return}
     if(nw){c={id:uid(),name:r.n||base_(f.name)||'',remark:'',handle:'',avatar:'',persona:r.p,books:[]};S.chars.push(c);save();go({v:'charEdit',id:c.id});return}
     c.persona=r.p;if(r.n)c.name=r.n;save();render(true);return}
-  if(['impBook','impPreset','impRx','impPn'].includes(el.id)){const f=el.files?.[0];if(!f)return;$('#fsh')?.remove();const def={impBook:'book',impPreset:'preset',impRx:'rx',impPn:'pn'}[el.id];
+  if(['impBook','impPreset','impPn'].includes(el.id)){const f=el.files?.[0];if(!f)return;$('#fsh')?.remove();const def={impBook:'book',impPreset:'preset',impPn:'pn'}[el.id];
     let R;try{R=await impFiles(f,def)}catch(e){toast('这个文件读不出来：'+(e.message||e),5000);return}const {out,skip}=R;if(cur()?.v==='books'&&cur().tab==='local')for(const r of out)if(r.k==='世界书'){const b=S.books.find(x=>x.id===r.id);if(b)b.scope='local'}
     if(!out.length){toast(skip.length>1?'这几个文件都没认出来':'没认出来这个文件里是什么',4000);return}save();closeSheet();
     const sum={};for(const r of out){sum[r.k]=(sum[r.k]||0)+r.n;if(r.r)sum['正则']=(sum['正则']||0)+r.r}const U={预设:'份',世界书:'本',正则:'条',生图提示词:'份'};
