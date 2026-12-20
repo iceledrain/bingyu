@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.18';</script>
+<script>window.BYJ_VER='2026.12.20.19';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -128,7 +128,6 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 html.wp .twv .twl{background:var(--gl);margin:0 8px 12px;border-radius:14px;border:1px solid var(--gr)}html.wp .twv .twl,html.wp .twv .twtabs button,html.wp .twv .twpf,html.wp .twv .twld{color:#fff;text-shadow:var(--gt)}html.wp .twv .twl *{color:inherit}html.wp .twv .twh span,html.wp .twv .twa>*,html.wp .twv .twtr small,html.wp .twv .sec,html.wp .twv .twq span{opacity:.75}html.wp .twv .twp,html.wp .twv .twtr,html.wp .twv .twn,html.wp .twv .twtabs,html.wp .twv .twq,html.wp .twv .twim{border-color:var(--gr)}html.wp .twv .twtabs button{opacity:.7}html.wp .twv .twtabs .on{opacity:1}
 html.wp .aside>p{color:#fff;text-shadow:var(--gt)}
 .aside{margin:0;padding:0 30px}.aside>p{font-size:13.5px;line-height:1.85;color:var(--muted);text-align:center;white-space:pre-wrap}
-.rxw{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;align-items:inherit}.rxc{white-space:normal;display:block;max-width:100%;overflow:auto}.rxf{width:100%;min-width:280px;max-width:100%;height:120px;border:0;display:block;background:transparent;color-scheme:normal}.rxo{white-space:pre-wrap;word-break:break-all;min-height:24px;padding:6px 0}#rxp .seg{flex-wrap:wrap}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:11px;color:var(--muted);font-size:13.5px}
 .seg button.on{background:var(--panel);color:var(--deep);font-weight:600;box-shadow:0 1px 4px rgba(116,116,116,.15)}
@@ -747,7 +746,7 @@ const CANCEL='<button class="opt" data-a="closeSheet">取消</button>';
 function sheet(html){$('#lp')?.remove();$('#sheetIn').className='sheet-in';$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;fillPics()}
 function closeSheet(){$('#sheet').hidden=true;$('#lp')?.remove()}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-const NOASK=new Set(['rxDel','delMemo','delMemoF','delPost','delEntry','delItem','delBook','delPreset','delMask','delApi','delGroup','stkSelDel','offStyleDel','imgDel']);
+const NOASK=new Set(['delMemo','delMemoF','delPost','delEntry','delItem','delBook','delPreset','delMask','delApi','delGroup','stkSelDel','offStyleDel','imgDel']);
 const EN=()=>S.look.cs==='new',tr=(zh,en)=>EN()&&cur()?.v==='chat'?en:zh;
 function enStamp(t){const d=locDate(t),n=locDate(Date.now()),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
   return(k===0?'':k===1?'Yesterday ':k<7?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' ':['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()+', ')+hm(t)}
@@ -828,7 +827,7 @@ function mergeState(d){
   s.api=d.api&&Array.isArray(d.api.profiles)&&d.api.profiles.length?d.api:def().api;
   s.offline=Object.assign(def().offline,d.offline||{});
   for(const k of ['chars','books','presets','masks','threads','feed','events','days'])if(!Array.isArray(s[k]))s[k]=def()[k];
-  delete s.soc;delete s.qw;if(!Array.isArray(s.regex))s.regex=[];for(const r of s.regex)if('ai' in r||'me' in r){const m=/^\/([\s\S]+)\/([a-z]*)$/.exec(r.find||'');if(m){r.find=m[1];r.flags=m[2]}r.flags??='g';r.role=r.ai&&r.me?'both':r.me?'me':'ai';r.disp=!!r.ai;r.send=!!r.me||!!r.ai;delete r.ai;delete r.me}delete s.memo;delete s.memoF;if(!Array.isArray(s.bill))s.bill=[];if(!Array.isArray(s.sleep))s.sleep=[];(s.chars||[]).forEach(c=>delete c.toy);if(s.billV===1){s.billV=2;const B2={'穿':'穿搭','房租水电':'居住'};for(const b of s.bill)if(B2[b.c])b.c=B2[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>B2[x]||x))]}
+  delete s.soc;delete s.qw;delete s.regex;delete s.memo;delete s.memoF;if(!Array.isArray(s.bill))s.bill=[];if(!Array.isArray(s.sleep))s.sleep=[];(s.chars||[]).forEach(c=>delete c.toy);if(s.billV===1){s.billV=2;const B2={'穿':'穿搭','房租水电':'居住'};for(const b of s.bill)if(B2[b.c])b.c=B2[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>B2[x]||x))]}
   if(!s.billV){s.billV=2;const BM={'食品烟酒':'吃喝','衣着':'穿搭','居住':'居住','生活用品及服务':'日用','交通通信':'交通','教育文化娱乐':'娱乐','医疗保健':'医疗','护肤':'日用','订阅':'娱乐','其他用品及服务':'其他','工资性收入':'工资','经营净收入':'奖金','财产净收入':'其他','转移净收入':'其他'};for(const b of s.bill)if(BM[b.c])b.c=BM[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>BM[x]||x))]}if(s.look)delete s.look.memoList;
   
   delete s.music;
@@ -972,11 +971,10 @@ const ICONS={
   twHome:SV('<path d="M4 11l8-6.5 8 6.5V20h-5.5v-5.5h-5V20H4z"/>'),
   twFind:SV('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
   twBell:SV('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
-  regex:SV('<path d="M5 19L11 5"/><path d="M16.5 5v8M13 7l7 4M13 11l7-4"/><circle cx="17" cy="18.5" r="1.3" fill="currentColor" stroke="none"/>'),
   cal:SV('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.7-2.6-3.3a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.3-2.6 3.3z" fill="currentColor" stroke="none"/>'),
 };
 const APPS=[
-  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'regex',name:'正则',v:'regex'},{id:'forum',name:'论坛',v:'tw'},{id:'settings',name:'设置',v:'settings'}];
+  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'睡眠',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'forum',name:'论坛',v:'tw'},{id:'settings',name:'设置',v:'settings'}];
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):0;
   return`<button class="ic-app" data-a="open" data-v="${a.v}" aria-label="${a.name}"><span class="ic-g">${ICONS[a.id]}${n?`<span class="badge">${n>99?'99+':n}</span>`:''}</span><span class="ic-n">${a.name}</span></button>`}
 
@@ -1235,7 +1233,7 @@ let painted;
 let wpTone='',wpToneOf='';
 function wpToneLoad(){const wp=S.look.wallpaper||'';if(wpToneOf===wp)return;wpToneOf=wp;wpTone='';if(!wp)return;const im=new Image();im.onload=()=>{if(wpToneOf!==wp)return;try{const W=24,H=52,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);
   const d=g.getImageData(0,0,W,7).data,n=d.length/4,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j];wpTone='rgb('+a.map((v,j)=>Math.round(v/n*.36+[28,28,30][j]*.4)).join(',')+')';paintCanvas()}catch(e){}};im.src=wp}
-const FLAT=new Set(['settings','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data','charEdit','maskEdit','books','bookEdit','entryEdit','groupEdit','summaryEdit','cal','regex','rxEdit']);
+const FLAT=new Set(['settings','chatPrefs','stickers','wallet','apiEdit','presets','presetEdit','itemEdit','data','charEdit','maskEdit','books','bookEdit','entryEdit','groupEdit','summaryEdit','cal']);
 function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&!r.classList.contains('wp')&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:appEl.querySelector('.bar.cav')?'#000':'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
@@ -1562,9 +1560,9 @@ function buildCtx(t,o={}){
     const sk=mode!=='offline'&&m.type==='narr'?sumOf(histStart+i):null;if(sk&&runK===sk)return;
     if(mode!=='offline'&&m.t){const k=dayLabel(m.t);if(k!==dk0){dk0=k;rows.push({role:'user',content:`（—— ${k} ——）`});run=null}}
     if(mode==='offline'){if(m.type==='narr'&&histStart+i>curAt)rows.push({role:m.from==='me'?'user':'assistant',content:m.content});return}
-    if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+rxApply(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800),t,m,i+t.msgs.length-hist.length,'send');return}
+    if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
     if(!isMark(m)){run=null;if(m.type!=='sys')mem=0}
-    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:rxApply(msgText(m,group,me.name),t,m,i+t.msgs.length-hist.length,'send')+(m.type==='file'&&m.text?`\n"""\n${m.text.trim()}\n"""`:''),...(imgIdx.has(i)?{imgs:m.type==='fwd'?m.items.filter(x=>x.img).map(x=>x.img).slice(0,9):[m.img,...(m.vid&&m.frames||[])]}:{}),...(isMark(m)&&mem?{bg:1}:{})});});
+    rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:msgText(m,group,me.name)+(m.type==='file'&&m.text?`\n"""\n${m.text.trim()}\n"""`:''),...(imgIdx.has(i)?{imgs:m.type==='fwd'?m.items.filter(x=>x.img).map(x=>x.img).slice(0,9):[m.img,...(m.vid&&m.frames||[])]}:{}),...(isMark(m)&&mem?{bg:1}:{})});});
   const msgs=[...pre,...rows,...(o.lines||[])];
   {const end=msgs.length,la=msgs.map(x=>x.role).lastIndexOf('assistant')+1;
     [...items.filter(inChat),...LH.filter(e=>e.pos==='depth').map(e=>({dep:1,role:e.role,depth:e.role==='assistant'?1e9:+e.depth||0,content:(e.role==='user'||e.role==='assistant'?'':'【世界书】\n')+loreTx(e)}))].map(i=>({i,d:Math.max(0,Math.floor(+i.depth))})).sort((a,b)=>b.d-a.d)
@@ -1575,7 +1573,7 @@ function buildCtx(t,o={}){
   if(mode==='offline'){const w=num(off.words)||1000,note=`（${Math.round(w*.8)}到${Math.round(w*1.2)}字）`,last=msgs[msgs.length-1];
     if(last&&last.role==='user')last.content+='\n\n'+note;else msgs.push({role:'user',content:note})}
   const tx=a=>a.map(o=>o.x).filter(Boolean);
-  const head=[...items.filter(i=>i.role==='system'&&!inChat(i)).map(i=>({s:'预设',x:mac(i.content)})),...rxPrompts(t).map(x=>({s:'正则',x:mac(x)})),...lore.map(x=>({s:'世界书',x})),...who.map(x=>({s:'人设',x}))],cut=tx(head).join('\n\n').length;
+  const head=[...items.filter(i=>i.role==='system'&&!inChat(i)).map(i=>({s:'预设',x:mac(i.content)})),...lore.map(x=>({s:'世界书',x})),...who.map(x=>({s:'人设',x}))],cut=tx(head).join('\n\n').length;
   const s1=[...tx(head),...rules].join('\n\n'),s2=[s1,...ctxs,...late].join('\n\n'),sum=sumBlock(t),sys=sum?s2+'\n\n'+sum:s2;
   SYSCUT.set(sys,[cut,s2.length]);if(SYSCUT.size>60)SYSCUT.delete(SYSCUT.keys().next().value);
   return{system:whoTag(sys,t.id),msgs,chars,group,mode,t,perSaid};
@@ -1747,8 +1745,8 @@ function bubble(t,m,i){
   if(isQuiet(m))return'';
   if(m.type==='sys'){const pk=peekOf(m);return`${pk?`<button class="stamp" data-mi="${i}" data-a="pkTap" data-i="${i}">${esc(m.content)}</button>${m.po?pkList(pk):''}`:`<div class="stamp${m.why!=null?' fr':''}" data-mi="${i}">${esc(m.nudge?nudgeTx(m):m.content)}${m.why?'\n「'+esc(m.why)+'」':''}</div>`}${m.letter?`<div class="letter">${esc(m.letter)}</div>`:''}`}
   const mine=m.from==='me',c=mine?null:charById(m.from),grp=t.type==='group',th=!mine&&m.th?`<button class="hs th${m.to?' open':''}" data-a="thTap" data-i="${i}" aria-label="思维链">${ICONS.brain}<span>${esc(m.th)}</span></button>`:'';
-  if(m.type==='aside')return`<div class="aside" data-mi="${i}" data-a="msg" data-i="${i}"><p>${esc(rxApply(m.content,t,m,i,'disp'))}</p></div>`;
-  if(m.type==='narr'){const rh=rxShow(m.content,t,m,i);return`${th?`<div class="msg ai"><div class="col">${th}</div></div>`:''}${rh?`<div class="narr rxw${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${rh}</div>`:`<button class="narr${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${esc(rxApply(m.content,t,m,i,'disp'))}</button>`}`}
+  if(m.type==='aside')return`<div class="aside" data-mi="${i}" data-a="msg" data-i="${i}"><p>${esc(m.content)}</p></div>`;
+  if(m.type==='narr'){return`${th?`<div class="msg ai"><div class="col">${th}</div></div>`:''}<button class="narr${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${esc(m.content)}</button>`}
   const inner=m.type==='sticker'?(()=>{const s=findSticker(m.content);return`<button class="stk" data-a="msg" data-i="${i}">${s?`<img src="${esc(s.src)}" alt="${esc(m.content)}">`:`<span class="bub">[${esc(m.content)}]</span>`}</button>`})()
     :richBody(t,m,i,mine);
   const inner2=inner;
@@ -1776,7 +1774,7 @@ function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
     case'call':return`<details class="callcard"><summary>${m.kind==='video'?ICONS.video:ICONS.phone}<span>${m.kind==='video'?'视频':'语音'}通话 ${fmt(m.dur||0)}</span></summary><div>${esc(m.content||'（没说什么）')}</div></details>`;
     case'share':{const K={song:['music','首歌'],post:['plaza','条朋友圈']}[m.kind]||['music','个东西'];
       return`<button class="scard" data-a="shareOpen" data-i="${i}"><small>${ICONS[K[0]]}分享了一${K[1]}</small><b>${esc(m.title)}</b>${m.sub?`<span class="ss">${esc(m.sub)}</span>`:''}${m.text?`<p>${esc(m.text)}</p>`:''}</button>`}
-    default:{const rh=rxShow(m.content,t,m,i);if(rh)return`<div class="rxw" ${tap}>${rh}</div>`}return`<button class="bub" ${tap}>${esc(rxApply(m.content,t,m,i,'disp'))}${mine?'':zhHTML(m)}</button>${m.q?`<span class="qt">↪ ${esc(m.q.who)}：${esc(m.q.text)}</span>`:''}`}}
+    default:return`<button class="bub" ${tap}>${esc(m.content)}${mine?'':zhHTML(m)}</button>${m.q?`<span class="qt">↪ ${esc(m.q.who)}：${esc(m.q.text)}</span>`:''}`}}
 function msgsHTML(t){
   let h='',last=0,run=0;const lim=(cur()?.id===t.id&&cur().more)||120,st=Math.max(0,t.msgs.length-lim),off=t.mode==='offline';
   const flush=()=>{if(run)h+=`<button class="stamp" data-a="meetGo">${tr(`见面 · ${run} 段`,`Met up · ${run}`)}</button>`;run=0};
@@ -1848,13 +1846,13 @@ async function reply(t,extra,stamps,free){
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off||blockedT(t))return;
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
-    if(sc.off||blockedT(t))return;const rxk=[],ak=[];r.text=rxHold(r.text,t,rxk);if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】]+)[\]】][ \t]*$/gm,(_,x)=>`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
+    if(sc.off||blockedT(t))return;const ak=[];if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】]+)[\]】][ \t]*$/gm,(_,x)=>`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
     applyMood(ctx,ex);applyActs(ctx,ex);
     if(t.type==='dm'&&ctx.chars[0])for(const a of ex.acts){if(a!=='收下'&&a!=='退回')continue;const m=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(!m)break;m.state=a==='收下'?'got':'back';if(a==='退回')S.wallet=Math.round(((+S.wallet||0)+m.amt)*100)/100;sysMsg(t,`${dn(ctx.chars[0])}${a==='收下'?'收下了':'退回了'}你的${m.type==='hb'?'红包':'转账'}`)}
     if(!ctx.group&&ctx.mode==='online'&&ctx.chars[0]){const c=ctx.chars[0];if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}}save();
     const callAct=ex.acts.find(a=>a==='语音通话'||a==='视频通话');
     if(!ex.text&&!ex.acts.some(a=>a!=='沉默')){if(extra||stamps)return;throw new Error(r.cut?'光顾着想了，还没说话长度就用完了：把接口里的最大长度调大，或把思考深度调低':'回复是空的，再试一次')}
-    const sAt=[],segs=stamps?awSeg(ex.text,stamps.length):[[-1,ex.text]],marked=segs.some(([s])=>s>=0),parts=ex.text?segs.flatMap(([s,x])=>{const P=parseReply(x,ctx).filter(p=>!(p.type==='pic'&&/^(收到|已?存|保存|放大|截图|点开|看了|好的?$)/.test(String(p.content||'').trim())));P.forEach(()=>sAt.push(Math.max(0,s)));return P}):[];if(rxk.length)for(const p of parts)p.content=rxBack(p.content,rxk);
+    const sAt=[],segs=stamps?awSeg(ex.text,stamps.length):[[-1,ex.text]],marked=segs.some(([s])=>s>=0),parts=ex.text?segs.flatMap(([s,x])=>{const P=parseReply(x,ctx).filter(p=>!(p.type==='pic'&&/^(收到|已?存|保存|放大|截图|点开|看了|好的?$)/.test(String(p.content||'').trim())));P.forEach(()=>sAt.push(Math.max(0,s)));return P}):[];
     const posted=[];let so=0;
     const pat=ex.pat&&!ctx.group&&ctx.mode==='online'&&ctx.chars[0]?(c=>({id:uid(),from:'sys',type:'sys',content:dn(c)+'拍了拍你',nudge:{by:c.id,to:'me'},ai:'你拍了拍'+mask(t).name}))(ctx.chars[0]):null,patGo=k=>{pat.t=stamps?Math.min(Date.now(),stamps[0]):Date.now();t.msgs.splice(stamps?k:t.msgs.length,0,pat);if(!viewing(t))t.unread=(t.unread||0)+1;t.t=Date.now();save();onThreadUpdate(t)};
     if(r.searched?.length&&parts.length){const sm={id:uid(),from:'sys',type:'sys',content:'上网查了：'+r.searched[0],ai:'你上网查了：'+r.searched[0],t:stamps?Math.min(Date.now(),stamps[0]):Date.now()};if(stamps){t.msgs.splice(at,0,sm);so=1}else t.msgs.push(sm);save();onThreadUpdate(t)}
@@ -2350,79 +2348,14 @@ function textBook(t,name){const L=t.replace(/\r/g,'').split('\n'),cl=x=>x.replac
     return{id:uid(),title:title||(useH&&!i&&!x.t?'开头':'条目 '+(i+1)),keys,content:c.join('\n').trim(),light:keys?'yellow':'green',prob:100,order:i}}).filter(e=>e.content);
   if(!entries.length)throw new Error('这个文件里没找到内容');return{id:uid(),name:name||'导入的世界书',scope:'global',entries}}
 const RXK='\uE000';
-function rxNorm(x){const f=x.pattern??x.findRegex??x.regex??x.find;if(f==null||f==='')return null;let find=String(f),flags=x.flags;const m=/^\/([\s\S]+)\/([a-z]*)$/.exec(find);if(m&&flags==null){find=m[1];flags=m[2]}
-  let rep=x.replacement??x.replaceString??x.replace??'',rnd=false;if(Array.isArray(rep)){rnd=true;rep=rep.join('\n')}
-  const pl=Array.isArray(x.placement)?x.placement:null,role=['ai','user','both'].includes(x.role)?(x.role==='user'?'me':x.role):pl?(pl.includes(1)&&pl.includes(2)?'both':pl.includes(1)?'me':'ai'):'ai';
-  let disp=x.applyOnDisplay!=null?!!+x.applyOnDisplay:x.promptOnly?false:true,send=x.applyOnPrompt!=null?!!+x.applyOnPrompt:x.markdownOnly?false:!!x.promptOnly;
-  if(x.markdownOnly)send=false;if(x.promptOnly)disp=false;
-  const html=!!(x.isHtmlTemplate||x.htmlTemplate);
-  return{id:uid(),name:String(x.name||x.scriptName||'正则'),on:x.enabled!=null?!!+x.enabled:!x.disabled,find,flags:flags==null?'g':String(flags),rep:String(rep),rnd,role,disp,send,
-    minD:x.minDepth??null,maxD:x.maxDepth??null,trim:!!+(x.trim||0),trimS:Array.isArray(x.trimStrings)?x.trimStrings.join('\n'):'',sub:x.substituteRegex!=null?+x.substituteRegex:x.substitute===false?0:1,
-    html,tpl:String(x.htmlTemplate||''),css:String(x.cssScope||''),pm:['text','kv','json'].includes(x.parseMode)?x.parseMode:'text',rm:x.renderMode==='iframe'?'iframe':'inline',
-    aiP:String(x.aiPrompt||''),trig:!!+(x.triggerEnabled||0),kw:String(x.triggerKeywords||''),cat:String(x.category||''),ord:+x.order||0}}
-function rxImport(L,fb){const A=(Array.isArray(L)?L:L&&typeof L==='object'?[L]:[]).map(rxNorm).filter(Boolean);if(fb)A.forEach(r=>r.cat||=fb);A.sort((a,b)=>a.ord-b.ord);A.forEach(r=>delete r.ord);S.regex.push(...A);return A.length}
-function rxCx(t,m){const me=mask(t),c=m&&m.from&&m.from!=='me'&&m.from!=='sys'?charById(m.from):charById(t?.chars?.[0]),d=locNow();
-  return{user:me?.name||'',uav:me?.avatar||'',char:c?.name||'',cav:c?.avatar||'',date:ds(d),time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}
-function rxMac(s,c,re){const q=v=>re?String(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'):String(v);
-  return String(s??'').replace(/\{\{(user|char)(?:\.(avatar|name|gender))?\}\}/g,(_,w,f)=>q(f==='avatar'?(w==='user'?c.uav:c.cav):f==='gender'?'':(w==='user'?c.user:c.char)))
-    .replace(/\{\{time\}\}/g,q(c.time)).replace(/\{\{date\}\}/g,q(c.date)).replace(/\{\{random:([^}]*)\}\}/g,(_,a)=>{const L=a.split(/[,，]/);return q(L[Math.floor(Math.random()*L.length)])}).replace(/\{\{match\}\}/g,c.match??'$&')}
-const RXC=new Map();function rxRe(r,c){const ck=r.find.includes('{{')?null:r.find+'\u0001'+r.flags;if(ck&&RXC.has(ck)){const x=RXC.get(ck);x.lastIndex=0;return x}const x=rxRe0(r,c);if(ck){if(RXC.size>2000)RXC.clear();RXC.set(ck,x)}return x}
-function rxRe0(r,c){let f=r.sub===0?r.find:rxMac(r.find,c,r.sub===2);f=f.replace(/(^|[^\\])\{([^{}]*[^{}\d,\s][^{}]*)\}/g,(x,p,a)=>a.includes(',')?p+'(?:'+a.split(',').join('|')+')':x);
-  let fl=String(r.flags||'').replace(/[^dgimsuyv]/g,'');return new RegExp(f,[...new Set(fl)].join(''))}
-function rxSub(tp,a){const g=typeof a[a.length-1]==='object'&&a[a.length-1]?a[a.length-1]:null,n=a.length-(g?3:2),C=a.slice(0,n);
-  return tp.replace(/\$(\$|&|<([^>]+)>|\d{1,2})/g,(x,k,nm)=>k==='$'?'$':k==='&'?C[0]:nm!=null?(g?.[nm]??''):(+k<n?C[+k]??'':x))}
-const rxFor=(t,m)=>{const ids=t?.chars||[];return r=>!(r.chars&&r.chars.length)||r.chars.some(id=>ids.includes(id))};
-function rxOk(r,t,m,i,when){if(!r.on||!r.find)return false;if(when&&!r[when])return false;const me=m?.from==='me';if(m&&(r.role==='ai'&&me||r.role==='me'&&!me))return false;
-  if(i!=null&&t?.msgs){const d=t.msgs.length-1-i;if(r.minD!=null&&r.minD!==''&&d<+r.minD)return false;if(r.maxD!=null&&r.maxD!==''&&d>+r.maxD)return false}return rxFor(t,m)(r)}
-function rxOne(r,s,c){let re;try{re=rxRe(r,c)}catch(e){return s}const L=r.rnd?String(r.rep).split('\n'):null,T=String(r.trimS||'').split('\n').filter(Boolean);
-  s=String(s).replace(re,(...a)=>{let o=rxSub(rxMac(L?L[Math.floor(Math.random()*L.length)]:r.rep,{...c,match:a[0]}),a);for(const x of T)o=o.split(x).join('');return o});return r.trim?s.trim():s}
-function rxApply(s,t,m,i,when){if(!S.regex?.length||s==null)return s;let c;for(const r of S.regex){if(r.html||!rxOk(r,t,m,i,when))continue;c||=rxCx(t,m);s=rxOne(r,s,c)}return s}
-function rxKV(s){const o={};for(const p of String(s).split(/[|｜\n]/)){const m=/^\s*([^:：=]+?)\s*[:：=]\s*([\s\S]*?)\s*$/.exec(p);if(m)o[m[1]]=m[2]}return o}
-function rxJSON(s){s=String(s).trim().replace(/^```(?:json)?\s*|\s*```$/g,'');try{return JSON.parse(s)}catch(e){try{return JSON.parse(s.replace(/\n/g,'\\n'))}catch(e2){return null}}}
-const RX_TAG=new Set('div span p b i u s em strong small big br hr img ul ol li table thead tbody tfoot tr td th caption h1 h2 h3 h4 h5 h6 blockquote pre code sup sub details summary figure figcaption section article header footer aside nav main label progress meter mark del ins center font ruby rt rp abbr time q cite dl dt dd'.split(' ')),RX_AT=new Set('class style src alt title width height colspan rowspan value max min open color align dir'.split(' '));
-function rxClean(h){const d=document.createElement('template');d.innerHTML=h;
-  (function w(n){for(const c of[...n.childNodes]){if(c.nodeType===8){c.remove();continue}if(c.nodeType!==1)continue;const tg=c.tagName.toLowerCase();
-    if(!RX_TAG.has(tg)){if(/^(script|style|iframe|object|embed|link|meta|base|form|noscript|template|svg|math)$/.test(tg)){c.remove();continue}w(c);c.replaceWith(...c.childNodes);continue}
-    for(const a of[...c.attributes]){const k=a.name.toLowerCase(),v=a.value.trim();if(!RX_AT.has(k)||(k==='src'&&!/^(https?:|data:image\/|blob:)/i.test(v))||(k==='style'&&/javascript:|expression\s*\(|@import/i.test(v)))c.removeAttribute(a.name)}w(c)}})(d.content);return d.innerHTML}
-let rxCssLast='';function rxCss(){const s=(S.regex||[]).filter(r=>r.on&&r.html&&r.rm!=='iframe'&&r.css).map(r=>r.css).join('\n');if(s===rxCssLast)return;rxCssLast=s;let e=document.getElementById('rxcss');if(!e){e=document.createElement('style');e.id='rxcss';document.head.append(e)}e.textContent=s}
-const RXH=`<script>(function(){function h(){try{parent.postMessage({rxh:Math.ceil(Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0))},'*')}catch(e){}}addEventListener('load',h);setTimeout(h,60);setTimeout(h,600);try{new ResizeObserver(h).observe(document.documentElement)}catch(e){}})()<\/script>`;
-function rxCard(r,a,c){const g=typeof a[a.length-1]==='object'&&a[a.length-1]?1:0,C=a.slice(0,a.length-2-g),P={},obj=n=>n in P?P[n]:(P[n]=r.pm==='kv'?rxKV(C[n]??''):r.pm==='json'?rxJSON(C[n]??''):null);
-  const sv=v=>v==null?'':typeof v==='object'?JSON.stringify(v):String(v),get=(o,k)=>k.split('.').reduce((x,y)=>x==null?x:x[y],o);
-  let h=rxMac(r.tpl,c);
-  h=h.replace(/\{\{#each:(\d+)\.([^{}]+?)\}\}([\s\S]*?)\{\{\/each\}\}/g,(_,n,k,body)=>{const L=get(obj(+n),k.trim());return Array.isArray(L)?L.map(it=>body.replace(/\{\{([^{}#\/$]+?)\}\}/g,(x,f)=>{f=f.trim();return esc(f==='this'||f==='.'?sv(it):sv(it&&typeof it==='object'?get(it,f):''))})).join(''):''});
-  h=h.replace(/\{\{\$(\d+)\}\}/g,(_,n)=>esc(C[n]??'')).replace(/\{\{(\d+)\.([^{}]+?)\}\}/g,(_,n,k)=>{const o=obj(+n);return esc(sv(o&&typeof o==='object'?get(o,k.trim()):''))}).replace(/\{\{(\d+)\}\}/g,(_,n)=>esc(C[n]??''));
-  if(r.rm==='iframe'){let d=/<html[\s>]/i.test(h)?h:`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0}${r.css||''}</style></head><body>${h}</body></html>`;
-    if(r.css&&/<html[\s>]/i.test(h))d=d.replace(/<\/head>/i,`<style>${r.css}</style></head>`);d=/<\/body>/i.test(d)?d.replace(/<\/body>(?![\s\S]*<\/body>)/i,RXH+'</body>'):d+RXH;
-    return`<iframe class="rxf" sandbox="allow-scripts allow-popups" srcdoc="${esc(d)}"></iframe>`}
-  return`<div class="rxc">${rxClean(h)}</div>`}
-function rxShow(s,t,m,i){s=rxApply(String(s??''),t,m,i,'disp');const R=(S.regex||[]).filter(r=>r.html&&r.tpl&&rxOk(r,t,m,i,'disp'));if(!R.length)return null;
-  let seg=[{s}],hit=0;const c=rxCx(t,m);
-  for(const r of R){let re;try{re=rxRe(r,c)}catch(e){continue}if(!re.global)re=new RegExp(re.source,re.flags+'g');const out=[];
-    for(const x of seg){if(x.h!=null){out.push(x);continue}let k=0,mm;re.lastIndex=0;while((mm=re.exec(x.s))){if(!mm[0]){re.lastIndex++;continue}out.push({s:x.s.slice(k,mm.index)});out.push({h:rxCard(r,[...mm,mm.index,x.s,...(mm.groups?[mm.groups]:[])],c)});hit=1;k=mm.index+mm[0].length}out.push({s:x.s.slice(k)})}seg=out}
-  if(!hit)return null;rxCss();return seg.filter(x=>x.h!=null||x.s.trim()).map(x=>x.h!=null?x.h:`<span class="bub">${esc(x.s.trim())}</span>`).join('')}
-function rxHold(s,t,K){const R=(S.regex||[]).filter(r=>r.html&&r.on&&r.find&&r.disp!==false&&r.role!=='me'&&rxFor(t)(r));if(!R.length)return s;const c=rxCx(t);
-  for(const r of R){let re;try{re=rxRe(r,c)}catch(e){continue}if(!re.global)re=new RegExp(re.source,re.flags+'g');s=s.replace(re,x=>x?`\n${RXK}${K.push(x)-1}${RXK}\n`:x)}return s}
-const rxBack=(s,K)=>typeof s==='string'?s.replace(/\uE000(\d+)\uE000/g,(_,n)=>K[n]??''):s;
-function rxPrompts(t){const L=(S.regex||[]).filter(r=>r.on&&r.aiP&&rxFor(t)(r));if(!L.length)return[];const rec=(t.msgs||[]).slice(-10).map(m=>m.content||'').join('\n').toLowerCase();
-  return L.filter(r=>!r.trig||String(r.kw).split(/[,，、;；\n]+/).map(x=>x.trim().toLowerCase()).filter(Boolean).some(k=>rec.includes(k))).map(r=>r.aiP)}
-addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object')return;const f=[...document.querySelectorAll('iframe.rxf')].find(x=>x.contentWindow===e.source);if(!f)return;
-  if(d.rxh)f.style.height=Math.min(2000,Math.max(20,+d.rxh||0))+'px';
-  else if((d.type==='chat-input-fill'||d.type==='send-message')&&typeof d.text==='string'){const el=$('#msgIn');if(!el)return;el.value=d.text;el.dispatchEvent(new Event('input',{bubbles:true}));if(d.type==='send-message')A.send();else el.focus()}});
-function rxKeep(){const v=cur(),t=$('#rx-try');if(v&&t)v.try=t.value;const y=$('#content')?.scrollTop;render(true);if(y!=null&&$('#content'))$('#content').scrollTop=y;rxPrev()}
-function rxPrev(){const o=$('#rx-out'),v=cur();if(!o||!v)return;const r=S.regex.find(x=>x.id===v.id);if(!r)return;const s=$('#rx-try')?.value||'';v.try=s;
-  const t=S.threads.find(x=>x.type==='dm')||{chars:[S.chars[0]?.id],msgs:[]},m={from:r.role==='me'?'me':t.chars[0]};
-  if(!s){o.innerHTML='';return}
-  if(r.html){const R0=S.regex;const one={...r,on:true,disp:true,minD:null,maxD:null,chars:[]};S.regex=[one];try{o.innerHTML=rxShow(s,{chars:t.chars,msgs:[]},m,null)||esc(s)}finally{S.regex=R0}}
-  else{const c=rxCx(t,m);o.textContent=rxOne(r,s,c)}}
 const PN_P=/^\s*[#*【\[]*\s*(正面|正向|正面提示词|正向提示词|positive( prompt)?)\s*[】\]*:：]*\s*$/i,PN_N=/^\s*[#*【\[]*\s*(负面|反面|负向|反向|负面提示词|反向提示词|negative( prompt)?)\s*[】\]*:：]*\s*$/i;
 function pnSplit(t){const L=String(t).replace(/\r/g,'').split('\n'),pi=L.findIndex(l=>PN_P.test(l)),ni=L.findIndex(l=>PN_N.test(l));if(pi<0&&ni<0)return null;const cut=(a,b)=>L.slice(a+1,b>a?b:L.length).join('\n').trim();return{pos:pi>=0?cut(pi,ni):'',neg:ni>=0?cut(ni,pi):''}}
 const isRxObj=x=>x&&typeof x==='object'&&!Array.isArray(x)&&('findRegex' in x||'find' in x||'regex' in x||'pattern' in x||'scriptName' in x);
 function impOne(name,t,def){const nm=base_(name);let d=null;try{d=JSON.parse(t)}catch(e){}
   if(d&&typeof d==='object'){
-    if(Array.isArray(d)?d.length&&d.every(isRxObj):isRxObj(d)&&!d.entries&&!d.blocks&&!d.prompts){const n=rxImport(d,nm);return n?{k:'正则',n}:null}
-    if(d.blocks||d.prompts||Array.isArray(d.items)){const p=toPreset(d,nm),r=rxImport(d.regexRules,p.name);noMk(p);S.presets.push(p);return{k:'预设',n:1,id:p.id,v:'presetEdit',r}}
+    if(Array.isArray(d)?d.length&&d.every(isRxObj):isRxObj(d)&&!d.entries&&!d.blocks&&!d.prompts)return null;
+    if(d.blocks||d.prompts||Array.isArray(d.items)){const p=toPreset(d,nm);noMk(p);S.presets.push(p);return{k:'预设',n:1,id:p.id,v:'presetEdit'}}
     if(d.entries||d.character_book||d.data?.character_book||Array.isArray(d)){const b=toBook(d,nm);b.scope='global';S.books.push(b);return{k:'世界书',n:1,id:b.id,v:'bookEdit'}}
-    if(d.regexRules||d.regex){const n=rxImport(d.regexRules||d.regex,nm);return n?{k:'正则',n}:null}
     return null}
   t=String(t||'').trim();if(!t)return null;
   const pn=pnSplit(t);if(pn&&(pn.pos||pn.neg)){S.media.pos=pn.pos;S.media.neg=pn.neg;return{k:'生图提示词',n:1}}
@@ -2564,32 +2497,6 @@ maskEdit(v){
     ${S.chars.map(c=>{const o=c.mask&&c.mask!==m.id?maskById(c.mask):null;return`<label class="ck"><input type="checkbox" data-a2="maskChar" data-id="${c.id}" ${c.mask===m.id?'checked':''}>${esc(dn(c))}${o?`<small class="sec"> 现在绑着「${esc(o.name)}」</small>`:''}</label>`}).join('')}</div>
     <div class="btns">${m.id===S.activeMask?'<span class="pill fill">正戴着</span>':`<button class="btn" data-a="useMask" data-id="${m.id}">戴上</button>`}${S.masks.length>1?'<button class="btn red" data-a="delMask">删除</button>':''}</div>`};
 },
-regex(){const R={ai:'他',me:'我',both:'都'};
-  return{title:'正则',right:`<button class="tb" data-a="rxMenu">添加</button>`,body:S.regex.map((r,i)=>`<div class="row"${r.on?'':' style="opacity:.45"'}><button class="meta" data-a="rxEdit" data-id="${r.id}"><b>${esc(r.name||'')}</b><small>${[r.on?'':'关着',r.html?'卡片':'',R[r.role],r.disp?'显示':'',r.send?'发给他':''].filter(Boolean).join(' · ')} · ${esc(r.find||'')}</small></button><span class="side h"><button class="tb" data-a="rxMove" data-id="${r.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="rxMove" data-id="${r.id}" data-d="1" ${i<S.regex.length-1?'':'disabled'} aria-label="下移">↓</button></span></div>`).join('')}},
-rxEdit(v){const r=S.regex.find(x=>x.id===v.id);if(!r)return{title:'不见了',body:''};
-  const sg=(k,L)=>`<div class="seg">${L.map(([x,l])=>`<button class="${r[k]===x?'on':''}" data-a="rxSet" data-k="${k}" data-v="${x}">${l}</button>`).join('')}</div>`,
-    ob=k=>`<div class="seg">${[['1','开'],['','关']].map(([x,l])=>`<button class="${!!r[k]===!!x?'on':''}" data-a="rxSet" data-k="${k}" data-v="${x}">${l}</button>`).join('')}</div>`,
-    tg=L=>`<div class="seg">${L.map(([k,l])=>`<button class="${r[k]?'on':''}" data-a="rxTog" data-k="${k}">${l}</button>`).join('')}</div>`,
-    inp=(k,l,x='')=>`<label class="f">${l}<input type="text" id="rx-${k}" data-s="rx" data-k="${k}" value="${esc(r[k]??'')}" autocomplete="off" autocapitalize="off" spellcheck="false"${x}></label>`,
-    ta=(k,l,c='')=>`<label class="f">${l}<textarea id="rx-${k}" class="${c}" data-s="rx" data-k="${k}" autocapitalize="off" spellcheck="false">${esc(r[k]??'')}</textarea></label>`;
-  return{title:r.name||'',sub:'正则',body:`<div class="panel" id="rxp">
-    ${inp('name','名字')}
-    <div class="f">开关${ob('on')}</div>
-    <div class="f">种类<div class="seg"><button class="${r.html?'':'on'}" data-a="rxSet" data-k="html" data-v="">纯正则</button><button class="${r.html?'on':''}" data-a="rxSet" data-k="html" data-v="1">HTML 卡片</button></div></div>
-    <div class="grid2">${inp('find','匹配')}${inp('flags','flags')}</div>
-    ${r.html?`<div class="f">解析${sg('pm',[['text','text'],['kv','kv'],['json','json']])}</div>
-    <div class="f">渲染${sg('rm',[['inline','inline'],['iframe','iframe']])}</div>
-    ${ta('tpl','HTML 模板','tall')}${r.rm==='iframe'?'':ta('css','CSS')}`:`${ta('rep','替换')}<div class="f">替换方式<div class="seg"><button class="${r.rnd?'':'on'}" data-a="rxSet" data-k="rnd" data-v="">固定</button><button class="${r.rnd?'on':''}" data-a="rxSet" data-k="rnd" data-v="1">随机（一行一个）</button></div></div>`}
-    <div class="f">作用对象${sg('role',[['ai','AI'],['me','用户'],['both','两者']])}</div>
-    ${r.html?'':`<div class="f">作用时机${tg([['disp','显示时'],['send','送 AI 前']])}</div>`}
-    ${ta('aiP','aiPrompt')}
-    <div class="f">关键词触发${ob('trig')}</div>${r.trig?inp('kw','关键词'):''}
-    <div class="f">范围<div class="seg"><button class="${(r.chars||[]).length?'':'on'}" data-a="rxChar" data-id="">全局</button>${S.chars.filter(visible).map(c=>`<button class="${(r.chars||[]).includes(c.id)?'on':''}" data-a="rxChar" data-id="${c.id}">${esc(dn(c))}</button>`).join('')}</div></div>
-    <div class="grid2"><label class="f">minDepth<input type="number" min="0" step="1" id="rx-minD" data-s="rx" data-k="minD" data-null="1" value="${r.minD??''}"></label><label class="f">maxDepth<input type="number" min="0" step="1" id="rx-maxD" data-s="rx" data-k="maxD" data-null="1" value="${r.maxD??''}"></label></div>
-    ${r.html?'':`<div class="f">trim${ob('trim')}</div>${ta('trimS','trimStrings（一行一个）')}<div class="f">pattern 里的 macro${sg('sub',[[0,'不展开'],[1,'直接'],[2,'转义']])}</div>`}
-    <label class="f">预览<textarea id="rx-try" spellcheck="false">${esc(v.try||'')}</textarea></label>
-    <div class="f">结果<div id="rx-out" class="rxo"></div></div>
-    <div class="btns"><button class="btn red" data-a="rxDel">删除</button></div></div>`}},
 tw(v){const T=TW(),tab=['home','trend','noti','me'].includes(v.tab)?v.tab:'home';
   if(tab==='home'&&!T.posts.length&&!v.auto&&api()?.key){v.auto=1;setTimeout(()=>twFeed(),0)}
   const nn=T.noti.filter(n=>n.t>(T.seen||0)).length,bar=[['home','首页','twHome'],['trend','热搜','twFind'],['noti','通知','twBell'],['me','我','person']].map(([k,l,ic])=>`<button class="${tab===k?'on':''}" data-a="tab" data-t="${k}">${ICONS[ic]}<span>${l}</span>${k==='noti'&&tab!=='noti'&&nn?`<i class="wxn">${nn>99?'99+':nn}</i>`:''}</button>`).join('');
@@ -3173,17 +3080,6 @@ const A={
   billBudGo(){const n=+$('#bBud').value;if(n>0)S.billB=n;else delete S.billB;save();closeSheet();render(true)},
   perSet(){const C=S.cal;sheet(`<h3>周期</h3><label class="f">多少天来一次<input type="number" id="pcIn" inputmode="numeric" min="15" max="60" value="${C.cyc||''}"></label><label class="f">一次几天<input type="number" id="plIn" inputmode="numeric" min="1" max="14" value="${C.len||''}"></label><button class="btn" data-a="perSetGo">好</button>${CANCEL}`)},
   perSetGo(){const C=S.cal,c=Math.round(+$('#pcIn').value),l=Math.round(+$('#plIn').value);if(c>=15&&c<=60)C.cyc=c;else delete C.cyc;if(l>=1&&l<=14)C.len=l;else delete C.len;C.per.forEach(p=>delete p.n);save();closeSheet();render(true)},
-  rxMenu(){const G=[...new Set(S.regex.map(r=>r.cat).filter(Boolean))];sheet(`<h3>正则</h3><button class="opt" data-a="rxNew">新建</button><button class="opt" data-a="rxImpSheet">导入</button>${G.map(g=>`<button class="opt red" data-a="rxDelG" data-g="${esc(g)}">删除「${esc(g)}」${S.regex.filter(r=>r.cat===g).length} 条</button>`).join('')}${S.regex.length?`<button class="opt red" data-a="rxDelAll">全部删除</button>`:''}${CANCEL}`)},
-  rxDelG(el){confirmTap(el,()=>{S.regex=S.regex.filter(r=>r.cat!==el.dataset.g);save();closeSheet();render(true)})},
-  rxDelAll(el){confirmTap(el,()=>{S.regex=[];save();closeSheet();render(true)})},
-  rxImpSheet(){fileSheet('导入正则','*/*','impRx','')},
-  rxNew(){closeSheet();const r=rxNorm({pattern:' ',name:''});r.find='';S.regex.push(r);save();go({v:'rxEdit',id:r.id})},
-  rxEdit(el){go({v:'rxEdit',id:el.dataset.id})},
-  rxDel(el){confirmTap(el,()=>{S.regex=S.regex.filter(x=>x.id!==cur().id);save();back()})},
-  rxMove(el){const L=S.regex,i=L.findIndex(x=>x.id===el.dataset.id),j=i+ +el.dataset.d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];save();render(true)},
-  rxSet(el){const r=S.regex.find(x=>x.id===cur().id);if(!r)return;const k=el.dataset.k,v=el.dataset.v;r[k]=k==='sub'?+v:['html','rnd','on','trig','trim'].includes(k)?!!v:v;save();rxKeep()},
-  rxTog(el){const r=S.regex.find(x=>x.id===cur().id);if(!r)return;r[el.dataset.k]=!r[el.dataset.k];save();rxKeep()},
-  rxChar(el){const r=S.regex.find(x=>x.id===cur().id);if(!r)return;const id=el.dataset.id;r.chars=!id?[]:(r.chars||[]).includes(id)?r.chars.filter(x=>x!==id):[...(r.chars||[]),id];save();rxKeep()},
   presetMenu(){sheet(`<h3>预设</h3><button class="opt" data-a="newPreset">新建</button><button class="opt" data-a="defPreset">默认预设</button><button class="opt" data-a="importPresetSheet">导入</button>${CANCEL}`)},
   defPreset(){const p={id:uid(),name:'默认',items:DEFAULT_ITEMS()};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   newPreset(){const src=preset();const p={id:uid(),name:src.name+' 副本',items:src.items.map(i=>({...i,id:uid()}))};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
@@ -3265,12 +3161,12 @@ function scopeObj(s){const v=cur()||{};
   switch(s){case'root':return S;case'chat':return S.chat;case'char':return charById(v.id);case'cvoice':{const c=charById(v.id);return c&&(c.voice||(c.voice={}))}case'mask':return maskById(v.id);case'loc':return S.loc;
     case'book':return S.books.find(x=>x.id===v.id);case'entry':return S.books.find(x=>x.id===v.id)?.entries.find(x=>x.id===v.eid);
     case'preset':return presetById(v.id);case'item':return presetById(v.id)?.items.find(x=>x.id===v.iid);
-    case'mtts':return S.media.tts;case'media':return S.media;case'rx':return S.regex.find(x=>x.id===v.id);case'mimg':return imgP();
+    case'mtts':return S.media.tts;case'media':return S.media;case'mimg':return imgP();
     case'api':return apiById(v.id);case'thread':return thread(v.id);case'off':return S.offline}}
 function bind(e){const el=e.target;if(!el.dataset||!el.dataset.k)return;const o=scopeObj(el.dataset.s);if(!o)return;
   const val=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number')?(el.value===''&&el.dataset.null?null:+el.value):el.value;
   o[el.dataset.k]=el.dataset.s==='mask'&&el.dataset.k==='name'&&!String(val).trim()?'user':val;if(el.dataset.s==='api'&&el.dataset.k==='effort'&&o.fix){delete o.fix.noEff;delete o.fix.eff}if(el.dataset.s==='api'&&el.dataset.k==='temp'&&o.fix)delete o.fix.temp;save();const out=el.parentElement.querySelector('output');if(out)out.textContent=val}
-document.addEventListener('input',e=>{bind(e);if(e.target.closest?.('#rxp'))rxPrev()});
+document.addEventListener('input',bind);
 document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IMG'||!/^https?:/.test(el.getAttribute('src')||''))return;const b=el.closest('.pmsg'),f=el.closest('.mo-pic');
   if(b&&b.nextElementSibling?.classList.contains('pcap')){b.nextElementSibling.remove();b.outerHTML=`<button class="tphoto" data-a="msg" data-i="${esc(b.dataset.i)}">${esc(el.alt)}</button>`}
   else if(f){f.classList.add('tp');f.innerHTML=`<span>${esc(el.alt)}</span>`}},true);
