@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.48';</script>
+<script>window.BYJ_VER='2026.12.20.49';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2469,7 +2469,7 @@ rxs(){return rxPage(0)},
 hts(){return rxPage(1)},
 presets(){const L=S.presets;
   return{title:'预设',right:`<button class="tb" data-a="presetMenu" aria-label="添加">${ICONS.plus}</button>`,body:
-    L.map(p=>{const on=pOn(p),c=p.cid&&charById(p.cid);return`<div class="row"><button class="meta" data-a="editPreset" data-id="${p.id}"${on?'':' style="opacity:.45"'}><b>${esc(p.name)}</b><small>${c?`给 ${esc(dn(c))} · `:''}${p.items.filter(i=>i.on).length}/${p.items.length} 条 · 约 ${p.items.filter(i=>i.on).reduce((n,i)=>n+tokEst(i.content),0)} token</small></button><button class="tb ion${on?' on':''}" data-a="presetTog" data-id="${p.id}">${on?'开':'关'}</button></div>`}).join('')}},
+    L.map(p=>{const on=pOn(p),c=p.cid&&charById(p.cid);return`<div class="row"><button class="meta" data-a="editPreset" data-id="${p.id}"${on?'':' style="opacity:.45"'}><b>${esc(p.name)}${c?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(dn(c))}</span>`:''}</b><small>${p.items.filter(i=>i.on).length}/${p.items.length} 条 · 约 ${p.items.filter(i=>i.on).reduce((n,i)=>n+tokEst(i.content),0)} token</small></button><button class="tb ion${on?' on':''}" data-a="presetTog" data-id="${p.id}">${on?'开':'关'}</button></div>`}).join('')}},
 cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=perMap(I),m0=dOf(v.m+'-01');
   const first=dAdd(v.m+'-01',-m0.getDay()),rows=Math.ceil((m0.getDay()+new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate())/7);let cells='';
   for(let i=0;i<rows*7;i++){const d=dAdd(first,i),x=M[d]||{};
@@ -2523,9 +2523,9 @@ bill(v){const td=ds(locNow()),p=['d','m','y'].includes(v.p)?v.p:'m';v.at||=td;co
     ${rows}${K.length?'<hr>':''}<p><span>笔数</span><span>${K.length}</span></p><p><span>支出合计</span><span>${f2(so)}</span></p><p><span>收入合计</span><span>${f2(si)}</span></p><p class="rc-s">********************************</p><p class="rc-t"><span>结余</span><span>${si-so<0?'-':''}${f2(Math.abs(si-so))}</span></p><p class="rc-s">********************************</p>
     ${p==='m'?`<button class="rc-r rc-b" data-a="billBud">${B?`<span>预算 ${f2(B)}</span><span>${so>B?'超了 '+f2(so-B):'还剩 '+f2(B-so)}</span>`:'<span>设个预算</span>'}</button>`:''}
     <div class="rc-bar">${bars}</div><small class="rc-c">谢谢惠顾</small></div>`}},
-books(v){const tab=v.tab==='local'?'local':'global',own=b=>S.chars.find(c=>(c.books||[]).includes(b.id)),L=S.books.filter(b=>(b.scope==='global')===(tab==='global'));
-  const row=(b,i)=>{const g=b.entries.filter(e=>e.light==='green').length,y=b.entries.filter(e=>e.light==='yellow').length,c=own(b);return`<div class="row"><button class="meta" data-a="editBook" data-id="${b.id}"${b.off?' style="opacity:.45"':''}><b>${esc(b.name)}</b><small>${b.entries.length} 条 · ${g} 常亮约 ${b.entries.reduce((n,e)=>n+(e.light==='green'?tokEst(e.content):0),0)} token · ${y} 关键词</small></button>${tab==='local'?`<span class="pill" data-a="editBook" data-id="${b.id}">${c?esc(dn(c)):'还没选给谁'}</span>`:''}<button class="tb ion${b.off?'':' on'}" data-a="bookTog" data-id="${b.id}">${b.off?'关':'开'}</button><span class="side h"><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="1" ${i<L.length-1?'':'disabled'} aria-label="下移">↓</button></span></div>`};
-  return{title:'世界书',right:`<button class="tb" data-a="bookMenu" aria-label="添加">${ICONS.plus}</button>`,body:tabs([['global','全局'],['local','局部']],tab)+
+books(){const own=b=>b.scope==='local'&&S.chars.find(c=>(c.books||[]).includes(b.id)),L=S.books;
+  const row=(b,i)=>{const g=b.entries.filter(e=>e.light==='green').length,y=b.entries.filter(e=>e.light==='yellow').length,c=own(b);return`<div class="row"><button class="meta" data-a="editBook" data-id="${b.id}"${b.off?' style="opacity:.45"':''}><b>${esc(b.name)}${c?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(dn(c))}</span>`:''}</b><small>${b.entries.length} 条 · ${g} 常亮约 ${b.entries.reduce((n,e)=>n+(e.light==='green'?tokEst(e.content):0),0)} token · ${y} 关键词</small></button><button class="tb ion${b.off?'':' on'}" data-a="bookTog" data-id="${b.id}">${b.off?'关':'开'}</button><span class="side h"><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="1" ${i<L.length-1?'':'disabled'} aria-label="下移">↓</button></span></div>`};
+  return{title:'世界书',right:`<button class="tb" data-a="bookMenu" aria-label="添加">${ICONS.plus}</button>`,body:
     L.map(row).join('')+
     `<div class="panel"><label class="f">关键词看最近几条<span class="inline"><input type="range" id="b-scan" min="1" max="30" step="1" data-s="chat" data-k="scan" value="${num(S.chat.scan)||8}"><output>${num(S.chat.scan)||8}</output></span></label></div>`}},
 bookEdit(v){
@@ -3024,7 +3024,7 @@ const A={
   itemOnSet(el){const v=cur(),it=presetById(v.id)?.items.find(x=>x.id===v.iid);if(!it)return;it.on=el.dataset.v==='1';save();render(true)},
   editItem(el){go({v:'itemEdit',id:cur().id,iid:el.dataset.id})},
   moveEntry(el){const b=S.books.find(x=>x.id===cur().id);if(!b)return;const E=[...b.entries].sort(byOrd),i=E.findIndex(x=>x.id===el.dataset.id),j=i+(+el.dataset.d);if(i<0||j<0||j>=E.length)return;[E[i],E[j]]=[E[j],E[i]];E.forEach((e,k)=>{e.order=k*10});b.entries=E;save();render(true)},
-  moveBook(el){const v=cur(),g=v.tab!=='local',L=S.books.filter(b=>(b.scope==='global')===g),i=L.findIndex(x=>x.id===el.dataset.id),j=i+(+el.dataset.d);if(i<0||j<0||j>=L.length)return;const a=S.books.indexOf(L[i]),c=S.books.indexOf(L[j]);[S.books[a],S.books[c]]=[S.books[c],S.books[a]];save();render(true)},
+  moveBook(el){const L=S.books,i=L.findIndex(x=>x.id===el.dataset.id),j=i+(+el.dataset.d);if(i<0||j<0||j>=L.length)return;const a=S.books.indexOf(L[i]),c=S.books.indexOf(L[j]);[S.books[a],S.books[c]]=[S.books[c],S.books[a]];save();render(true)},
   moveItem(el){const p=presetById(cur().id),i=p.items.findIndex(x=>x.id===el.dataset.id),j=i+(+el.dataset.d);if(j<0||j>=p.items.length)return;[p.items[i],p.items[j]]=[p.items[j],p.items[i]];save();render(true)},
   itemPos(el){const v=cur(),it=presetById(v.id)?.items.find(x=>x.id===v.iid);if(!it)return;if(el.dataset.v){if(!inChat(it))it.depth=0}else delete it.depth;save();render(true)},
   delItem(el){confirmTap(el,()=>{const v=cur(),p=presetById(v.id);p.items=p.items.filter(i=>i.id!==v.iid);save();back()})},
