@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.37';</script>
+<script>window.BYJ_VER='2026.12.20.38';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2286,6 +2286,11 @@ function impOne(name,t,def){const nm=base_(name);let d=null;try{d=JSON.parse(t)}
   if(def==='preset'){const p={id:uid(),name:nm||'导入的预设',items:[SYS_ITEM(nm||'提示词',t)]};S.presets.push(p);return{k:'预设',n:1,id:p.id,v:'presetEdit'}}
   const b=textBook(t,nm);b.scope='global';S.books.push(b);return{k:'世界书',n:1,id:b.id,v:'bookEdit'}}
 let PER_NEW=false;
+function popMenu(el,L){let m=$('#mpop');if(m){m.remove();return}m=document.createElement('div');m.id='mpop';m.className='pmn';
+  m.innerHTML=L.map(([a,l,x])=>`<button data-a="${a}" ${x||''}><b>${l}</b></button>`).join('');document.body.appendChild(m);
+  const r=el.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right-6)+'px';
+  const off=e=>{if(!m.contains(e.target)&&!el.contains(e.target)){m.remove();document.removeEventListener('pointerdown',off,true)}};document.addEventListener('pointerdown',off,true);
+  m.addEventListener('click',()=>setTimeout(()=>{m.remove();document.removeEventListener('pointerdown',off,true)}))}
 async function perRead(f){const b=new Uint8Array(await f.arrayBuffer());let t;
   if(b[0]===0x89&&b[1]===0x50){const dv=new DataView(b.buffer);let i=8;while(i+8<b.length){const n=dv.getUint32(i),ty=String.fromCharCode(...b.slice(i+4,i+8));if(ty==='tEXt'){const c=b.slice(i+8,i+8+n),z=c.indexOf(0),k=new TextDecoder().decode(c.slice(0,z));if(/^(chara|ccv3)$/i.test(k)){t=new TextDecoder().decode(Uint8Array.from(atob(new TextDecoder('latin1').decode(c.slice(z+1))),x=>x.charCodeAt(0)));if(k.toLowerCase()==='ccv3')break}}i+=12+n}if(!t)return null}
   else t=await readDoc(f);let d=null;try{d=JSON.parse(t)}catch(e){}
@@ -2685,7 +2690,7 @@ const A={
   unblock(){const t=thread(cur().id);unblockDo(t,charById(t.chars[0]));closeSheet();render()},
   unblockC(el){const c=charById(el.dataset.id);unblockDo(S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id),c);render(true)},
   reAdd(el){const c=charById(el.dataset.id);rel(c).youDeleted=false;if(!rel(c).youBlocked)delete rel(c).blockBy;const t=dmFor(c.id);sysMsg(t,`你重新添加了 ${dn(c)}`);save();render();toast('重新加上了')},
-  newThread(){sheet(`<h3>新建</h3><button class="opt" data-a="newDm">单聊</button><button class="opt" data-a="newGroupChat">群聊</button>${CANCEL}`)},
+  newThread(el){popMenu(el,[['newDm','单聊'],['newGroupChat','群聊']])},
   dataMore(){const v=stack[stack.length-1];v.more=!v.more;render(true)},
   chatSet(){closeSheet();go({v:'chatPrefs'})},
   newDm(){pickChar('和谁聊？','dmGo')},
@@ -2913,7 +2918,7 @@ const A={
   editMask(el){closeSheet();go({v:'maskEdit',id:el.dataset.id})},
   newMask(){const m={id:uid(),name:'user',avatar:'',bday:'',persona:''};S.masks.push(m);save();closeSheet();go({v:'maskEdit',id:m.id})},
   delMask(el){confirmTap(el,()=>{const id=cur().id;S.masks=S.masks.filter(m=>m.id!==id);S.chars.forEach(c=>{if(c.mask===id)delete c.mask});if(S.activeMask===id)S.activeMask=S.masks[0].id;save();back()})},
-  newCharSheet(){sheet(`<button class="opt" data-a="newChar">新建</button><button class="opt" data-a="impPerSheet" data-new="1">导入</button><button class="opt" data-a="closeSheet">取消</button>`)},
+  newCharSheet(el){popMenu(el,[['newChar','新建'],['impPerSheet','导入','data-new="1"']])},
   newChar(){const c={id:uid(),name:'',remark:'',handle:'',avatar:'',persona:'',books:[]};S.chars.push(c);save();closeSheet();go({v:'charEdit',id:c.id})},
   editChar(el){closeSheet();go({v:'charEdit',id:el.dataset.id})},
   clearCharAv(){const c=charById(cur().id);c.avatar='';delete c.avatarOld;save();render(true)},
@@ -2921,7 +2926,7 @@ const A={
   messageChar(el){const t=dmFor(el.dataset.id);go({v:'chat',id:t.id})},
   delChar(el){confirmTap(el,()=>purgeChar(el.dataset.id||cur().id))},
   charHold(el){const c=charById(el.dataset.id);if(!c)return;sheet(`<h3>${esc(dn(c))}</h3><button class="opt red" data-a="delChar" data-id="${c.id}">删除</button>${CANCEL}`)},
-  bookMenu(){sheet(`<h3>世界书</h3><button class="opt" data-a="newBook">新建</button><button class="opt" data-a="importBookSheet">导入</button>${CANCEL}`)},
+  bookMenu(el){popMenu(el,[['newBook','新建'],['importBookSheet','导入']])},
   newBook(){const b={id:uid(),name:'',scope:cur()?.v==='books'&&cur().tab==='local'?'local':'global',entries:[]};S.books.push(b);save();closeSheet();go({v:'bookEdit',id:b.id})},
   importBookSheet(){fileSheet('导入世界书','*/*','impBook','')},
   asideSet(el){if(el.dataset.v)S.chat.noAside=true;else delete S.chat.noAside;save();render(true)},
@@ -2958,7 +2963,7 @@ const A={
   billBudGo(){const n=+$('#bBud').value;if(n>0)S.billB=n;else delete S.billB;save();closeSheet();render(true)},
   perSet(){const C=S.cal;sheet(`<h3>周期</h3><label class="f">多少天来一次<input type="number" id="pcIn" inputmode="numeric" min="15" max="60" value="${C.cyc||''}"></label><label class="f">一次几天<input type="number" id="plIn" inputmode="numeric" min="1" max="14" value="${C.len||''}"></label><button class="btn" data-a="perSetGo">好</button>${CANCEL}`)},
   perSetGo(){const C=S.cal,c=Math.round(+$('#pcIn').value),l=Math.round(+$('#plIn').value);if(c>=15&&c<=60)C.cyc=c;else delete C.cyc;if(l>=1&&l<=14)C.len=l;else delete C.len;C.per.forEach(p=>delete p.n);save();closeSheet();render(true)},
-  presetMenu(){sheet(`<h3>预设</h3><button class="opt" data-a="newPreset">新建</button><button class="opt" data-a="defPreset">默认预设</button><button class="opt" data-a="importPresetSheet">导入</button>${CANCEL}`)},
+  presetMenu(el){popMenu(el,[['newPreset','新建'],['defPreset','默认预设'],['importPresetSheet','导入']])},
   defPreset(){const p={id:uid(),name:'默认',items:DEFAULT_ITEMS()};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   newPreset(){const src=preset();const p={id:uid(),name:src.name+' 副本',items:src.items.map(i=>({...i,id:uid()}))};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   impPerSheet(el){PER_NEW=!!el?.dataset.new;fileSheet('导入人设','*/*','impPer')},
