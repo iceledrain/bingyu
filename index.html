@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.7';</script>
+<script>window.BYJ_VER='2026.12.20.8';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2292,7 +2292,7 @@ function rxNorm(x){const f=x.pattern??x.findRegex??x.regex??x.find;if(f==null||f
     minD:x.minDepth??null,maxD:x.maxDepth??null,trim:!!+(x.trim||0),trimS:Array.isArray(x.trimStrings)?x.trimStrings.join('\n'):'',sub:x.substituteRegex!=null?+x.substituteRegex:x.substitute===false?0:1,
     html,tpl:String(x.htmlTemplate||''),css:String(x.cssScope||''),pm:['text','kv','json'].includes(x.parseMode)?x.parseMode:'text',rm:x.renderMode==='iframe'?'iframe':'inline',
     aiP:String(x.aiPrompt||''),trig:!!+(x.triggerEnabled||0),kw:String(x.triggerKeywords||''),cat:String(x.category||''),ord:+x.order||0}}
-function rxImport(L){const A=(Array.isArray(L)?L:L&&typeof L==='object'?[L]:[]).map(rxNorm).filter(Boolean);A.sort((a,b)=>a.ord-b.ord);A.forEach(r=>delete r.ord);S.regex.push(...A);return A.length}
+function rxImport(L,fb){const A=(Array.isArray(L)?L:L&&typeof L==='object'?[L]:[]).map(rxNorm).filter(Boolean);if(fb)A.forEach(r=>r.cat||=fb);A.sort((a,b)=>a.ord-b.ord);A.forEach(r=>delete r.ord);S.regex.push(...A);return A.length}
 function rxCx(t,m){const me=mask(t),c=m&&m.from&&m.from!=='me'&&m.from!=='sys'?charById(m.from):charById(t?.chars?.[0]),d=locNow();
   return{user:me?.name||'',uav:me?.avatar||'',char:c?.name||'',cav:c?.avatar||'',date:ds(d),time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}
 function rxMac(s,c,re){const q=v=>re?String(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'):String(v);
@@ -2757,7 +2757,8 @@ function forgetEv(t){const ids=new Set(t.chars),now=Date.now();S.events=(S.event
 function forgetChat(t){if(!t)return;t.summary='';t.big='';t.todo='';t.wish='';t.keep='';t.sumUpTo=0;delete t.pending;t.unread=0;unsay(t)}
 function pickChar(title,act){if(!S.chars.length){toast('先在通讯录添加角色');return}
   sheet(`<h3>${title}</h3>`+S.chars.map(c=>`<button class="opt l" data-a="${act}" data-id="${c.id}">${av(c,32)}<span>${esc(dn(c))}</span></button>`).join('')+`${CANCEL}`)}
-function fileSheet(title,accept,id,extra=''){sheet(`<h3>${title}</h3>${extra}<label class="opt filebtn">选择文件<input type="file" accept="${accept}" id="${id}"></label><textarea id="${id}Ta" aria-label="JSON"></textarea><button class="btn" data-a="${id}Go">导入</button>${CANCEL}`)}
+function fileSheet(title,accept,id){closeSheet();$('#fsh')?.remove();const d=document.createElement('div');d.id='fsh';d.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0';
+  d.innerHTML=`<input type="file" accept="${accept}" id="${id}" aria-label="${title}"><textarea id="${id}Ta"></textarea>`;document.body.append(d);d.querySelector('input').click()}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('复制不了，长按文字手动复制')}}
 const A={
   back,closeSheet,
@@ -3056,9 +3057,11 @@ const A={
   billBudGo(){const n=+$('#bBud').value;if(n>0)S.billB=n;else delete S.billB;save();closeSheet();render(true)},
   perSet(){const C=S.cal;sheet(`<h3>周期</h3><label class="f">多少天来一次<input type="number" id="pcIn" inputmode="numeric" min="15" max="60" value="${C.cyc||''}"></label><label class="f">一次几天<input type="number" id="plIn" inputmode="numeric" min="1" max="14" value="${C.len||''}"></label><button class="btn" data-a="perSetGo">好</button>${CANCEL}`)},
   perSetGo(){const C=S.cal,c=Math.round(+$('#pcIn').value),l=Math.round(+$('#plIn').value);if(c>=15&&c<=60)C.cyc=c;else delete C.cyc;if(l>=1&&l<=14)C.len=l;else delete C.len;C.per.forEach(p=>delete p.n);save();closeSheet();render(true)},
-  rxMenu(){sheet(`<h3>正则</h3><button class="opt" data-a="rxNew">新建</button><button class="opt" data-a="rxImpSheet">导入</button>${CANCEL}`)},
+  rxMenu(){const G=[...new Set(S.regex.map(r=>r.cat).filter(Boolean))];sheet(`<h3>正则</h3><button class="opt" data-a="rxNew">新建</button><button class="opt" data-a="rxImpSheet">导入</button>${G.map(g=>`<button class="opt red" data-a="rxDelG" data-g="${esc(g)}">删除「${esc(g)}」${S.regex.filter(r=>r.cat===g).length} 条</button>`).join('')}${S.regex.length?`<button class="opt red" data-a="rxDelAll">全部删除</button>`:''}${CANCEL}`)},
+  rxDelG(el){confirmTap(el,()=>{S.regex=S.regex.filter(r=>r.cat!==el.dataset.g);save();closeSheet();render(true)})},
+  rxDelAll(el){confirmTap(el,()=>{S.regex=[];save();closeSheet();render(true)})},
   rxImpSheet(){fileSheet('导入正则','.json,application/json','impRx','')},
-  impRxGo(){try{const d=JSON.parse($('#impRxTa').value),n=rxImport(Array.isArray(d)?d:d.regexRules||d.regex||d);if(!n)throw new Error('没找到正则');save();closeSheet();render(true);toast('导入了 '+n+' 条')}catch(e){toast(e.message||'不是有效的 JSON')}},
+  impRxGo(){try{const d=JSON.parse($('#impRxTa').value),n=rxImport(Array.isArray(d)?d:d.regexRules||d.regex||d,$('#impRxTa').dataset.name);if(!n)throw new Error('没找到正则');save();closeSheet();render(true);toast('导入了 '+n+' 条')}catch(e){toast(e.message||'不是有效的 JSON')}},
   rxNew(){closeSheet();const r=rxNorm({pattern:' ',name:''});r.find='';S.regex.push(r);save();go({v:'rxEdit',id:r.id})},
   rxEdit(el){go({v:'rxEdit',id:el.dataset.id})},
   rxDel(el){confirmTap(el,()=>{S.regex=S.regex.filter(x=>x.id!==cur().id);save();back()})},
@@ -3070,7 +3073,7 @@ const A={
   defPreset(){const p={id:uid(),name:'默认',items:DEFAULT_ITEMS()};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   newPreset(){const src=preset();const p={id:uid(),name:src.name+' 副本',items:src.items.map(i=>({...i,id:uid()}))};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   importPresetSheet(){fileSheet('导入预设','.json,application/json','impPreset','')},
-  impPresetGo(){try{const d=JSON.parse($('#impPresetTa').value),p=toPreset(d,$('#impPresetTa').dataset.name),n=p.items.length,r=rxImport(d.regexRules);noMk(p);S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id});toast('导入了 '+n+' 条提示词'+(r?'、'+r+' 条正则':''))}catch(e){toast(e.message||'不是有效的 JSON')}},
+  impPresetGo(){try{const d=JSON.parse($('#impPresetTa').value),p=toPreset(d,$('#impPresetTa').dataset.name),n=p.items.length,r=rxImport(d.regexRules,p.name);noMk(p);S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id});toast('导入了 '+n+' 条提示词'+(r?'、'+r+' 条正则':''))}catch(e){toast(e.message||'不是有效的 JSON')}},
   editPreset(el){go({v:'presetEdit',id:el.dataset.id})},
   usePreset(){S.activePreset=cur().id;save();render(true);toast('当前预设：'+preset().name)},
   delPreset(el){confirmTap(el,()=>{const id=cur().id;S.presets=S.presets.filter(p=>p.id!==id);if(S.activePreset===id)S.activePreset=S.presets[0].id;save();back()})},
@@ -3176,7 +3179,7 @@ document.addEventListener('change',async e=>{const el=e.target;bind(e);
       else{const t=await readDoc(f);let d=null;try{d=JSON.parse(t)}catch(e){}for(const x of d?stkJson(d):stkLines(t)){g.items.push({id:uid(),name:stkName(x.name)||'表情'+(allStickers().length+1),src:x.src});n++}}}catch(e){toast(e.message||'读不出来')}}
     if(!n){toast('这个文件里没找到表情');return}
     save();render(true);toast('加了 '+n+' 个')}
-  if(['impFile','impBook','impPreset','impRx'].includes(el.id)){const f=el.files?.[0];if(!f)return;const txt=await(el.id==='impBook'?readDoc(f):readText(f));if(el.id==='impFile'){el.value='';A.imp(null,txt);return}const ta=$('#'+el.id+'Ta');ta.value=txt;ta.dataset.name=base_(f.name);toast('读好了，点「导入」')}
+  if(['impFile','impBook','impPreset','impRx'].includes(el.id)){const f=el.files?.[0];if(!f)return;const txt=await(el.id==='impBook'?readDoc(f):readText(f));if(el.id==='impFile'){el.value='';A.imp(null,txt);return}const ta=$('#'+el.id+'Ta');ta.value=txt;ta.dataset.name=base_(f.name);A[el.id+'Go']();$('#fsh')?.remove()}
 });
 
 let snowIcon='';
