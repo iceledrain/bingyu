@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.24';</script>
+<script>window.BYJ_VER='2026.12.20.25';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2515,9 +2515,10 @@ entryEdit(v){
 presetEdit(v){
   const p=presetById(v.id);if(!p)return{title:'不见了',body:''};
   return{title:p.name,sub:'预设',right:`<button class="tb" data-a="newItem">加提示词</button>`,body:`
-  <div class="panel"><label class="f">名字<input type="text" id="p-name" data-s="preset" data-k="name" value="${esc(p.name)}"></label></div>`+(p.items.length?`<p class="hint">${p.items.length} 条 · 开着的约 ${p.items.filter(i=>i.on).reduce((n,i)=>n+tokEst(i.content),0)} token</p>`:'')+
+  <div class="panel"><label class="f">名字<input type="text" id="p-name" data-s="preset" data-k="name" value="${esc(p.name)}"></label>
+    <div class="f">开关<div class="seg">${[['1','开'],['','关']].map(([k,l])=>`<button class="${(p.id===preset().id)===!!k?'on':''}" data-a="presetOnSet" data-v="${k}">${l}</button>`).join('')}</div></div></div>`+(p.items.length?`<p class="hint">${p.items.length} 条 · 开着的约 ${p.items.filter(i=>i.on).reduce((n,i)=>n+tokEst(i.content),0)} token</p>`:'')+
   p.items.map((it,i)=>{const mv=`<span class="side h"><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveItem" data-id="${it.id}" data-d="1" ${i<p.items.length-1?'':'disabled'} aria-label="下移">↓</button></span>`;const gh=it.grp&&it.grp!==p.items[i-1]?.grp?`<div class="pgh"><b>${esc(it.grp)}</b>${it.gnote?`<small>${esc(it.gnote)}</small>`:''}</div>`:'';return gh+`<div class="row${it.grp?' ing':''}"><button class="meta" data-a="editItem" data-id="${it.id}"${it.on?'':' style="opacity:.45"'}><b>${esc(it.name)}</b><small>${it.note?esc(it.note)+' · ':''}${esc(ROLE[it.role]||it.role)}${inChat(it)?' · 记录里 深度'+it.depth:''} · 约 ${tokEst(it.content)} token · ${esc((it.content||'').replace(/\n/g,' '))}</small></button><button class="tb ion${it.on?' on':''}" data-a="itemTog" data-id="${it.id}">${it.on?'开':'关'}</button>${mv}</div>`}).join('')+
-  `<div class="btns">${p.id===preset().id?'<button class="btn" data-a="offPreset">停用</button>':'<button class="btn" data-a="usePreset">使用</button>'}<button class="btn o" data-a="exportPreset">复制</button><button class="btn o" data-a="dlPreset">下载</button>${S.presets.length>1?'<button class="btn red" data-a="delPreset">删除</button>':''}</div>`};
+  `<div class="btns"><button class="btn o" data-a="exportPreset">复制</button><button class="btn o" data-a="dlPreset">下载</button>${S.presets.length>1?'<button class="btn red" data-a="delPreset">删除</button>':''}</div>`};
 },
 itemEdit(v){
   const p=presetById(v.id),it=p?.items.find(x=>x.id===v.iid);if(!it)return{title:'不见了',body:''};
@@ -2974,8 +2975,7 @@ const A={
   impPnSheet(){fileSheet('导入生图提示词','*/*','impPn','')},
   importPresetSheet(){fileSheet('导入预设','*/*','impPreset','')},
   editPreset(el){go({v:'presetEdit',id:el.dataset.id})},
-  offPreset(){S.activePreset='none';save();render(true);toast('没在用预设')},
-  usePreset(){S.activePreset=cur().id;save();render(true);toast('当前预设：'+preset().name)},
+  presetOnSet(el){const id=cur().id;if(el.dataset.v)S.activePreset=id;else if(preset().id===id)S.activePreset='none';save();render(true)},
   delPreset(el){confirmTap(el,()=>{const id=cur().id;S.presets=S.presets.filter(p=>p.id!==id);if(S.activePreset===id)S.activePreset='none';save();back()})},
   exportPreset(){copy(JSON.stringify(presetById(cur().id)),'复制好了')},
   newItem(){const p=presetById(cur().id);const it={id:uid(),name:'',role:'system',mode:'both',on:true,content:''};p.items.push(it);save();go({v:'itemEdit',id:p.id,iid:it.id})},
