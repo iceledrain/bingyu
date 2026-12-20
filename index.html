@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.21';</script>
+<script>window.BYJ_VER='2026.12.20.22';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -847,7 +847,7 @@ function mergeState(d){
 for(const K of['evWipe','memWipe'])if(!s[K]||typeof s[K]!=='object')s[K]={};if(!Array.isArray(s.evGone))s.evGone=[];evWipeApply(s);
   const w6=!s.offW6;s.offW6=1;delete s.offW5;
   for(const o of [s.offline,...s.threads.map(t=>t.offline).filter(Boolean)]){if(OFF_STYLE_GONE.includes(o.style))o.style='';if(!(+o.words)||(w6&&+o.words===500))o.words=1000;
-    for(const k of['pov','cpov','upov','lead'])delete o[k];o.books=Array.isArray(o.books)?o.books.filter(id=>s.books.some(b=>b.id===id)):[]}
+    for(const k of['pov','cpov','upov','lead'])delete o[k];delete o.books}
   {const T=s.media.tts;delete T.provider;delete T.off;if(!T.ttsV){if(T.model==='speech-02-hd')T.model='';if(T.voice==='female-shaonv')T.voice='';T.ttsV=1}}
   s.chars.forEach(c=>{delete c.heart;delete c.nowDoing;if(c.rel)delete c.rel.soft;const x=String(c.lore||'').trim();if(x){const b={id:uid(),name:(c.name||'角色')+'的设定',scope:'local',entries:[{id:uid(),title:'设定',keys:'',content:x,light:'green',order:0,prob:100}]};s.books.push(b);(c.books||=[]).push(b.id)}delete c.lore});
   for(const x of d.music?.songs||[])if(x?.local)DB.del('song:'+x.id);
@@ -1374,8 +1374,6 @@ async function sseData(res,prov,kick){const rd=res.body.getReader(),dec=new Text
   return{content:[...(th?[{type:'thinking',thinking:th}]:[]),{type:'text',text:txt},...tu.map(x=>{let input={};try{input=JSON.parse(x.js||'{}')}catch(e){}return{type:'server_tool_use',id:x.id,name:x.name,input}}),...bad],stop_reason:fin,usage:{...inU,output_tokens:outT},model:mdl}}
 
 const booksFor=(chars,skip)=>S.books.filter(b=>(b.scope==='global'||chars.some(c=>(c.books||[]).includes(b.id)))&&!(skip&&skip.includes(b.id)));
-const offUse=id=>(S.offline.books||[]).includes(id);
-const bookUse=id=>offUse(id)?'见面文风':'';
 const tokEst=x=>{x=String(x||'');const c=(x.match(/[⺀-鿿가-힯＀-￯]/g)||[]).length;return Math.ceil(c+(x.length-c)/4)};
 const loreFix=e=>e.light==='green'&&(num(e.prob)??100)>=100,loreTx=e=>(e.title?`「${e.title}」`:'')+e.content.trim(),byOrd=(a,b)=>(a.order||0)-(b.order||0);
 function loreHit(books,scan){const low=String(scan).toLowerCase(),sp=x=>String(x||'').split(/[,，、\n]+/).map(k=>k.trim().toLowerCase()).filter(Boolean),hit=k=>low.includes(k);
@@ -1466,8 +1464,8 @@ function buildCtx(t,o={}){
   const items=P.items.filter(i=>i.on);
   let perSaid=0;const tail=[];
   const lore=[],rules=[],who=[],ctxs=[],late=[];
-  const off=S.offline,sbk=(off.books||[]).map(id=>S.books.find(b=>b.id===id)).filter(Boolean);
-  const LH=loreHit([...new Set([...booksFor(chars),...sbk])],scan),lbk=f=>loreBlock(LH.filter(f).map(loreTx),mac);
+  const off=S.offline;
+  const LH=loreHit(booksFor(chars),scan),lbk=f=>loreBlock(LH.filter(f).map(loreTx),mac);
   {const lb=lbk(e=>loreFix(e)&&e.pos!=='depth');if(lb)lore.push(lb);const ll=lbk(e=>!loreFix(e)&&e.pos!=='depth');if(ll)tail.push(ll)}
   chars.forEach(c=>{if(c.remark||String(c.persona||'').trim())who.push(`【${c.name}】${c.remark?`${me.name}给TA的备注：${c.remark}`:''}\n${mac(c.persona)}`)});
   who.push(`【${me.name}（用户）】${me.name==='user'?'没设名字，叫「你」。':''}${me.persona?'\n'+mac(me.persona):''}`);
@@ -2486,7 +2484,7 @@ bill(v){const td=ds(locNow()),p=['d','m','y'].includes(v.p)?v.p:'m';v.at||=td;co
     ${p==='m'?`<button class="rc-r rc-b" data-a="billBud">${B?`<span>预算 ${f2(B)}</span><span>${so>B?'超了 '+f2(so-B):'还剩 '+f2(B-so)}</span>`:'<span>设个预算</span>'}</button>`:''}
     <div class="rc-bar">${bars}</div><small class="rc-c">谢谢惠顾</small></div>`}},
 books(v){const tab=v.tab==='local'?'local':'global',own=b=>S.chars.find(c=>(c.books||[]).includes(b.id)),L=S.books.filter(b=>(b.scope==='global')===(tab==='global'));
-  const row=(b,i)=>{const g=b.entries.filter(e=>e.light==='green').length,y=b.entries.filter(e=>e.light==='yellow').length,c=own(b);return`<div class="row"${b.off?' style="opacity:.45"':''}><button class="meta" data-a="editBook" data-id="${b.id}"><b>${esc(b.name)}</b><small>${b.off?'关着 · ':''}${b.entries.length} 条 · ${g} 常亮约 ${b.entries.reduce((n,e)=>n+(e.light==='green'?tokEst(e.content):0),0)} token · ${y} 关键词</small></button>${tab==='local'?`<span class="pill" data-a="editBook" data-id="${b.id}">${c?esc(dn(c)):bookUse(b.id)||'还没选给谁'}</span>`:''}<span class="side h"><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="1" ${i<L.length-1?'':'disabled'} aria-label="下移">↓</button></span></div>`};
+  const row=(b,i)=>{const g=b.entries.filter(e=>e.light==='green').length,y=b.entries.filter(e=>e.light==='yellow').length,c=own(b);return`<div class="row"${b.off?' style="opacity:.45"':''}><button class="meta" data-a="editBook" data-id="${b.id}"><b>${esc(b.name)}</b><small>${b.off?'关着 · ':''}${b.entries.length} 条 · ${g} 常亮约 ${b.entries.reduce((n,e)=>n+(e.light==='green'?tokEst(e.content):0),0)} token · ${y} 关键词</small></button>${tab==='local'?`<span class="pill" data-a="editBook" data-id="${b.id}">${c?esc(dn(c)):'还没选给谁'}</span>`:''}<span class="side h"><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="1" ${i<L.length-1?'':'disabled'} aria-label="下移">↓</button></span></div>`};
   return{title:'世界书',right:`<button class="tb" data-a="bookMenu">添加</button>`,body:tabs([['global','全局'],['local','局部']],tab)+
     L.map(row).join('')+
     `<div class="panel"><label class="f">关键词看最近几条<span class="inline"><input type="range" id="b-scan" min="1" max="30" step="1" data-s="chat" data-k="scan" value="${num(S.chat.scan)||8}"><output>${num(S.chat.scan)||8}</output></span></label></div>`}},
@@ -2496,7 +2494,7 @@ bookEdit(v){
   return{title:b.name||'',sub:'世界书',right:`<button class="tb" data-a="newEntry">加条目</button>`,body:`
   <div class="panel"><label class="f">名字<input type="text" id="b-name" data-s="book" data-k="name" value="${esc(b.name)}"></label>
     <div class="f">开关<div class="seg">${[['1','开'],['','关']].map(([k,l])=>`<button class="${!b.off===!!k?'on':''}" data-a="bookOnSet" data-v="${k}">${l}</button>`).join('')}</div></div>
-    <label class="f">给谁用<select data-a2="bookOwner">${(o=>`<option value="" ${b.scope==='global'?'selected':''}>所有角色（全局）</option>`+(b.scope!=='global'&&!o?`<option value="-" selected>${bookUse(b.id)?'只当见面文风':'还没选给谁'}</option>`:'')+S.chars.map(c=>`<option value="${c.id}" ${b.scope!=='global'&&o===c.id?'selected':''}>只给 ${esc(dn(c))}（局部）</option>`).join(''))(S.chars.find(c=>(c.books||[]).includes(b.id))?.id)}</select></label></div>`+
+    <label class="f">给谁用<select data-a2="bookOwner">${(o=>`<option value="" ${b.scope==='global'?'selected':''}>所有角色（全局）</option>`+(b.scope!=='global'&&!o?`<option value="-" selected>还没选给谁</option>`:'')+S.chars.map(c=>`<option value="${c.id}" ${b.scope!=='global'&&o===c.id?'selected':''}>只给 ${esc(dn(c))}（局部）</option>`).join(''))(S.chars.find(c=>(c.books||[]).includes(b.id))?.id)}</select></label></div>`+
   (E.length?`<p class="hint">${E.length} 条 · 常亮约 ${E.filter(loreFix).reduce((n,e)=>n+tokEst(e.content),0)} token</p>`:'')+
   E.map((e,i)=>`<div class="row"><button class="meta" data-a="editEntry" data-id="${e.id}" style="display:flex;gap:10px;align-items:center;text-align:left"><span class="light ${esc(e.light)}"></span><span class="meta"><b>${esc(e.title||'')}</b><small>${e.light==='green'?'常亮':e.light==='red'?'关闭':esc(e.keys||'⚠ 没填关键词')}${(e.prob??100)<100?' · '+esc(e.prob)+'%':''}${e.pos==='depth'?' · 深度 '+(+e.depth||0):''} · 约 ${tokEst(e.content)} token</small></span></button><span class="side h"><button class="tb" data-a="moveEntry" data-id="${e.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveEntry" data-id="${e.id}" data-d="1" ${i<E.length-1?'':'disabled'} aria-label="下移">↓</button></span></div>`).join('')+
   `<div class="btns"><button class="btn o" data-a="exportBook">复制</button><button class="btn o" data-a="dlBook">下载</button><button class="btn red" data-a="delBook">删除</button></div>`};
@@ -2618,7 +2616,6 @@ chatPrefs(){const C=S.chat,o=S.offline;
   return{title:'聊天设置',body:`<div class="panel"><h2>记忆</h2>
       <label class="f">读最近几条<span class="inline"><input type="range" id="ch-ctx" min="6" max="200" step="2" data-s="chat" data-k="ctx" value="${C.ctx}"><output>${C.ctx}</output></span></label>
       <label class="f">每几条总结一次<span class="inline"><input type="range" id="ch-every" min="10" max="100" step="5" data-s="chat" data-k="sumEvery" value="${C.sumEvery}"><output>${C.sumEvery}</output></span></label></div>
-    <div class="panel"><h2>世界书</h2><div class="chips">${S.books.map(b=>`<button class="${(o.books||[]).includes(b.id)?'on':''}" data-a="offBook" data-id="${b.id}">${esc(b.name||'')}</button>`).join('')}<button data-a="offBookNew">＋ 新建</button></div></div>
     <div class="panel"><h2>线上旁白</h2><div class="seg">${[['','开'],['1','关']].map(([k,l])=>`<button class="${!C.noAside===!k?'on':''}" data-a="asideSet" data-v="${k}">${l}</button>`).join('')}</div></div>
     <div class="panel"><h2>见面</h2>
       <label class="f">字数<span class="inline"><input type="range" id="o-words" min="200" max="5000" step="100" data-s="off" data-k="words" value="${o.words}"><output>${o.words}</output></span></label>
@@ -2775,9 +2772,7 @@ const A={
   meetGo(){closeSheet();const v=cur();if(v?.v==='chat'){v.off=1;render()}else go({v:'chat',id:v.id,off:1})},
   meetEnd(){const id=cur().id;closeSheet();if(cur().v==='offline')stack.pop();const v=cur();if(v?.v==='chat'&&v.id===id){v.off=0;render()}else go({v:'chat',id,off:0});toast('回到线上了')},
   gavClear(){const t=thread(cur().id);if(!t)return;delete t.avatar;save();render(true)},
-  offStyleDef(){const o=S.offline;o.style='';o.books=[];save();render(true)},
-  offBook(el){const o=S.offline,id=el.dataset.id,L=o.books||[];o.books=L.includes(id)?L.filter(x=>x!==id):[...L,id];save();render(true)},
-  offBookNew(){const o=S.offline,b={id:uid(),name:'文风',scope:'local',entries:[]};S.books.push(b);o.books=[...(o.books||[]),b.id];save();go({v:'bookEdit',id:b.id})},
+  offStyleDef(){const o=S.offline;o.style='';save();render(true)},
   offStylePick(el){const x=S.offStyles.find(x=>x.id===el.dataset.id);if(!x)return;S.offline.style=x.text;save();render(true);toast('换成「'+x.name+'」了')},
   offStyleSave(){const o=S.offline,tx=String(o?.style||'').trim();if(!tx){toast('先写文风');return}
     sheet(`<h3>存成文风</h3><input type="text" id="osName" aria-label="名字"><button class="btn" data-a="offStyleSaveGo">存</button>`)},
