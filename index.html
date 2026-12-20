@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.16';</script>
+<script>window.BYJ_VER='2026.12.20.17';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2747,7 +2747,7 @@ settings(v){
       <div class="btns"><button class="btn o" data-a="testImg">测试连接</button><button class="btn red" data-a="imgDel">删除</button></div></div>`:''}
     <div class="panel"><button class="btn o" data-a="imgNew" style="align-self:flex-start">＋ 新接口</button></div>
     <div class="panel"><label class="f">正面提示词<textarea id="mi-pos" data-s="media" data-k="pos">${esc(S.media.pos||'')}</textarea></label>
-      <label class="f">负面提示词<textarea id="mi-neg" data-s="media" data-k="neg">${esc(S.media.neg||'')}</textarea></label></div>`}}
+      <label class="f">负面提示词<textarea id="mi-neg" data-s="media" data-k="neg">${esc(S.media.neg||'')}</textarea></label><button class="tb" data-a="impPnSheet" style="align-self:flex-start">导入</button></div>`}}
   if(tab==='look'){const L=S.look;
     return{title:'设置',body:head+`
     <div class="panel"><h2>壁纸</h2>${L.wallpaper?`<div class="wpv" style="background-image:url(${L.wallpaper})"></div>`:''}
@@ -3166,6 +3166,10 @@ const A={
   presetMenu(){sheet(`<h3>预设</h3><button class="opt" data-a="newPreset">新建</button><button class="opt" data-a="defPreset">默认预设</button><button class="opt" data-a="importPresetSheet">导入</button>${CANCEL}`)},
   defPreset(){const p={id:uid(),name:'默认',items:DEFAULT_ITEMS()};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   newPreset(){const src=preset();const p={id:uid(),name:src.name+' 副本',items:src.items.map(i=>({...i,id:uid()}))};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
+  impPnSheet(){fileSheet('导入生图提示词','*/*','impPn','')},
+  impPnGo(){const t=$('#impPnTa').value.replace(/\r/g,''),L=t.split('\n'),pi=L.findIndex(l=>/^\s*[#*【\[]*\s*(正面|正向|正面提示词|正向提示词|positive( prompt)?)\s*[】\]*:：]*\s*$/i.test(l)),ni=L.findIndex(l=>/^\s*[#*【\[]*\s*(负面|反面|负向|反向|负面提示词|反向提示词|negative( prompt)?)\s*[】\]*:：]*\s*$/i.test(l));
+    const cut=(a,b)=>L.slice(a+1,b>a?b:L.length).join('\n').trim();let pos,neg='';if(pi<0&&ni<0)pos=t.trim();else{pos=pi>=0?cut(pi,ni):'';neg=ni>=0?cut(ni,pi):''}
+    if(!pos&&!neg){toast('没读到提示词');return}S.media.pos=pos;S.media.neg=neg;save();render(true);toast('导入了')},
   importPresetSheet(){fileSheet('导入预设','*/*','impPreset','')},
   impPresetGo(){try{const d=JSON.parse($('#impPresetTa').value),p=toPreset(d,$('#impPresetTa').dataset.name),n=p.items.length,r=rxImport(d.regexRules,p.name);noMk(p);S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id});toast('导入了 '+n+' 条提示词'+(r?'、'+r+' 条正则':''))}catch(e){toast(e.message||'不是有效的 JSON')}},
   editPreset(el){go({v:'presetEdit',id:el.dataset.id})},
@@ -3277,7 +3281,7 @@ document.addEventListener('change',async e=>{const el=e.target;bind(e);
       else{const t=await readDoc(f);let d=null;try{d=JSON.parse(t)}catch(e){}for(const x of d?stkJson(d):stkLines(t)){g.items.push({id:uid(),name:stkName(x.name)||'表情'+(allStickers().length+1),src:x.src});n++}}}catch(e){toast(e.message||'读不出来')}}
     if(!n){toast('这个文件里没找到表情');return}
     save();render(true);toast('加了 '+n+' 个')}
-  if(['impFile','impBook','impPreset','impRx'].includes(el.id)){const f=el.files?.[0];if(!f)return;let txt;try{txt=await(el.id==='impBook'?readDoc(f):readText(f))}catch(e){toast(e.message&&/[\u4e00-\u9fff]/.test(e.message)?e.message:'这个文件读不出来：'+(e.message||e),5000);$('#fsh')?.remove();return}if(el.id==='impFile'){el.value='';A.imp(null,txt);return}const ta=$('#'+el.id+'Ta');ta.value=txt;ta.dataset.name=base_(f.name);A[el.id+'Go']();$('#fsh')?.remove()}
+  if(['impFile','impBook','impPreset','impRx','impPn'].includes(el.id)){const f=el.files?.[0];if(!f)return;let txt;try{txt=await(el.id==='impBook'||el.id==='impPn'?readDoc(f):readText(f))}catch(e){toast(e.message&&/[\u4e00-\u9fff]/.test(e.message)?e.message:'这个文件读不出来：'+(e.message||e),5000);$('#fsh')?.remove();return}if(el.id==='impFile'){el.value='';A.imp(null,txt);return}const ta=$('#'+el.id+'Ta');ta.value=txt;ta.dataset.name=base_(f.name);A[el.id+'Go']();$('#fsh')?.remove()}
 });
 
 let snowIcon='';
