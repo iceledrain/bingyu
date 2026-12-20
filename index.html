@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.31';</script>
+<script>window.BYJ_VER='2026.12.20.32';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -202,7 +202,7 @@ html.wp .aside>p{color:#fff;text-shadow:var(--gt)}
 .qbar button{background:none;border:0;color:var(--deep);font-size:16px;padding:0 6px}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .pmsg{border:0;padding:0;background:none;border-radius:6px;overflow:hidden;display:block}
-.pmsg img{display:block;max-width:190px;max-height:240px;border-radius:6px}.pmsg img[data-idb]{background:var(--accent-soft)}
+.pmsg img{display:block;max-width:190px;max-height:240px;border-radius:6px}.chat .pmsg img{width:190px;height:190px;max-width:none;max-height:none;object-fit:cover}.pmsg img[data-idb]{background:var(--accent-soft)}
 .tphoto{max-width:220px;box-sizing:border-box;border:0;border-radius:6px;padding:10px 12px;background:linear-gradient(160deg,#e4e4e4,#f3f3f3 60%,#eaeaea);display:block;text-align:left;font:13px/1.5 var(--display);color:#565656;white-space:pre-wrap;word-break:break-word;cursor:pointer}
 .voice{display:flex;flex-direction:column;gap:2px;min-width:96px}
 .vrow{display:flex;align-items:center;gap:8px}
@@ -2200,7 +2200,7 @@ const PX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEA
 const PIC=new Map(),picJobs=new Map();let viewRef='';
 const picId=u=>/^idb:/.test(u||'')?String(u).slice(4):'';
 const picAttr=u=>{const id=picId(u);return!id?`src="${esc(u)}"${/^https?:/.test(u||'')?' referrerpolicy="no-referrer"':''}`:PIC.has(id)?`src="${PIC.get(id)}"`:`src="${PX}" data-idb="${esc(id)}"`};
-const picBox=o=>{const[w,h]=Array.isArray(o.wh)?o.wh:[];if(!(w>0&&h>0))return'';const k=Math.min(190/w,240/h,1);return` style="width:${Math.round(w*k)}px;height:${Math.round(h*k)}px"`};
+const picBox=o=>{const[w,h]=Array.isArray(o.wh)?o.wh:[];if(!(w>0&&h>0))return'';return''};
 function picLoad(id){if(!picJobs.has(id))picJobs.set(id,DB.blob('img:'+id).then(b=>{picJobs.delete(id);if(b instanceof Blob){PIC.set(id,URL.createObjectURL(b));return true}if(b===null)picLost('idb:'+id);return false}));return picJobs.get(id)}
 function fillPics(){document.querySelectorAll('img[data-idb]').forEach(el=>{const id=el.dataset.idb,put=()=>{if(PIC.has(id)&&el.dataset.idb===id){el.src=PIC.get(id);el.removeAttribute('data-idb')}};if(PIC.has(id))put();else picLoad(id).then(put)})}
 function picLost(ref){let n=0;S.threads.forEach(t=>t.msgs.forEach(m=>{if(m.img===ref){delete m.img;delete m.wh;n++}}));S.feed.forEach(p=>postPics(p).forEach(x=>{if(x.img===ref){delete x.img;delete x.wh;n++}}));if(n){save();if(isOpen())render(true)}}
