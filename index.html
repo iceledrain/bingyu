@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.45';</script>
+<script>window.BYJ_VER='2026.12.20.46';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -125,6 +125,7 @@ html.wp .aside>p{color:#fff;text-shadow:var(--gt)}
 .row small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .row .side.h{flex-direction:row;align-items:center}
+.row .ion{position:relative;width:32px;height:18px;flex:none;padding:0!important;min-width:0!important;font-size:0!important;margin-right:6px}.row .ion::before{content:"";position:absolute;inset:0;border-radius:9px;border:1px solid currentColor;opacity:.3}.row .ion::after{content:"";position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3}.row .ion.on::before,.row .ion.on::after{opacity:.6}.row .ion.on::after{left:19px}
 .pill{font-size:11px;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--deep);white-space:nowrap}
 .pill.fill{background:var(--accent);color:var(--accent-ink)}
 .light{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
@@ -1506,9 +1507,8 @@ function buildCtx(t,o={}){
       if(ph.length)late.push((old?`【这次见面之前】（按先后排：之前的见面已经结束，后来在手机上聊，现在是新的一次见面。只是背景）\n`:`【见面前在手机上聊的】（只是背景）\n`)+ph.map(line).filter(Boolean).join('\n'))}
   }else{
     rules.push(group?`这是手机群聊，只写${cname}发的，谁有话谁开口。待不下去写 名字：[退群]；想拉人写 名字：[邀请:名字]${(o=>o.length?'（能拉：'+o.join('、')+'）':'')(S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id)).map(c=>c.name))}。`
-      :`你在手机上跟${me.name}发消息，一行一个气泡。人设和世界书没写异地，就是同城。像真人发微信：想到什么说什么，一句话拆几条发也行，不用说完整，不用每句都接话，可以突然换话题、发表情包代替回答、已读不回过一会儿又冒出来。有自己正在做的事，聊天是穿插在生活里的，不是等着${me.name}说话。`);
+      :`你在手机上跟${me.name}发消息，一行一个气泡。`);
     rules.push('回复1-6句，每句几个字到十几个字，长短自然不要太整齐，单字单标点也行，还可发emoji/颜文字/表情包');
-    if(!group)rules.push(`聊到床上的事，该露骨就露骨——说想怎么操TA、想TA什么样子、描述身体反应、发骚话挑逗，短消息也能又脏又撩。`);
     if(group)rules.push('群聊：每条前面写发的人的名字加冒号');
     if(!group&&chars[0]&&mode==='online'){const lg=leftGroups(chars[0]);if(lg.length)ctxs.push(`【退过的群】你退了${lg.map(g=>'「'+threadTitle(g)+'」').join('、')}，想回去就写 [回群]。`)}
     {const lastReal=[...t.msgs].reverse().find(m=>m.type!=='sys');if(lastReal?.type==='narr')tail.push(`【刚分开】刚见过面，现在回到手机上。带着那时的情绪，照聊天的样子发消息。`)}
@@ -2382,7 +2382,7 @@ threads(v){dropBlank();
   return{title:un?`聊天(${un})`:'聊天',cls:'wx wxl',right:`<button class="tb" data-a="newThread" aria-label="新建">${ICONS.plus}</button>`,...nav,
     body:rows?`<div class="wxg">${rows}</div>`:''};
 },
-masks(){return{title:'面具',cls:'wx',right:`<button class="tb" data-a="newMask" aria-label="添加">${ICONS.plus}</button>`,body:`<div class="wxg">`+S.masks.map(m=>`<div class="row">${av(m,40)}<button class="meta" data-a="editMask" data-id="${m.id}"><b>${esc(m.name)}</b><small>${(()=>{const b=S.chars.filter(c=>c.mask===m.id).map(dn);return b.length?esc('绑定：'+b.join('、'))+' · ':''})()}${esc((m.persona||'').replace(/\n/g,' '))}</small></button><span class="side">${m.id===S.activeMask?'<span class="pill fill">戴着</span>':`<button class="tb" data-a="useMask" data-id="${m.id}">戴上</button>`}</span></div>`).join('')+`</div>`}},
+masks(){return{title:'面具',cls:'wx',right:`<button class="tb" data-a="newMask" aria-label="添加">${ICONS.plus}</button>`,body:`<div class="wxg">`+S.masks.map(m=>`<div class="row">${av(m,40)}<button class="meta" data-a="editMask" data-id="${m.id}"${m.id===S.activeMask?'':' style="opacity:.45"'}><b>${esc(m.name)}</b><small>${(()=>{const b=S.chars.filter(c=>c.mask===m.id).map(dn);return b.length?esc('绑定：'+b.join('、'))+' · ':''})()}${esc((m.persona||'').replace(/\n/g,' '))}</small></button><button class="tb ion${m.id===S.activeMask?' on':''}" data-a="useMask" data-id="${m.id}">${m.id===S.activeMask?'开':'关'}</button></div>`).join('')+`</div>`}},
 chat(v){
   const t=thread(v.id);if(!t)return{title:'不见了',body:''};if(t.unread){t.unread=0;save()}
   if(v.off==null)v.off=t.mode==='offline'?1:0;
@@ -2467,8 +2467,8 @@ maskEdit(v){
 rxs(){return rxPage(0)},
 hts(){return rxPage(1)},
 presets(){
-  return{title:'预设',right:`<button class="tb" data-a="presetMenu">添加</button>`,body:
-    S.presets.map(p=>`<button class="row" data-a="editPreset" data-id="${p.id}"><span class="meta"><b>${esc(p.name)}</b><small>开启 ${p.items.filter(i=>i.on).length}/${p.items.length} 条 · 约 ${p.items.filter(i=>i.on).reduce((n,i)=>n+tokEst(i.content),0)} token</small></span>${p.id===preset().id?'<span class="pill fill">使用中</span>':''}</button>`).join('')}},
+  return{title:'预设',right:`<button class="tb" data-a="presetMenu" aria-label="添加">${ICONS.plus}</button>`,body:
+    S.presets.map(p=>`<div class="row"><button class="meta" data-a="editPreset" data-id="${p.id}"${p.id===preset().id?'':' style="opacity:.45"'}><b>${esc(p.name)}</b><small>${p.items.filter(i=>i.on).length}/${p.items.length} 条 · 约 ${p.items.filter(i=>i.on).reduce((n,i)=>n+tokEst(i.content),0)} token</small></button><button class="tb ion${p.id===preset().id?' on':''}" data-a="presetTog" data-id="${p.id}">${p.id===preset().id?'开':'关'}</button></div>`).join('')}},
 cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=perMap(I),m0=dOf(v.m+'-01');
   const first=dAdd(v.m+'-01',-m0.getDay()),rows=Math.ceil((m0.getDay()+new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate())/7);let cells='';
   for(let i=0;i<rows*7;i++){const d=dAdd(first,i),x=M[d]||{};
@@ -2523,8 +2523,8 @@ bill(v){const td=ds(locNow()),p=['d','m','y'].includes(v.p)?v.p:'m';v.at||=td;co
     ${p==='m'?`<button class="rc-r rc-b" data-a="billBud">${B?`<span>预算 ${f2(B)}</span><span>${so>B?'超了 '+f2(so-B):'还剩 '+f2(B-so)}</span>`:'<span>设个预算</span>'}</button>`:''}
     <div class="rc-bar">${bars}</div><small class="rc-c">谢谢惠顾</small></div>`}},
 books(v){const tab=v.tab==='local'?'local':'global',own=b=>S.chars.find(c=>(c.books||[]).includes(b.id)),L=S.books.filter(b=>(b.scope==='global')===(tab==='global'));
-  const row=(b,i)=>{const g=b.entries.filter(e=>e.light==='green').length,y=b.entries.filter(e=>e.light==='yellow').length,c=own(b);return`<div class="row"${b.off?' style="opacity:.45"':''}><button class="meta" data-a="editBook" data-id="${b.id}"><b>${esc(b.name)}</b><small>${b.off?'关着 · ':''}${b.entries.length} 条 · ${g} 常亮约 ${b.entries.reduce((n,e)=>n+(e.light==='green'?tokEst(e.content):0),0)} token · ${y} 关键词</small></button>${tab==='local'?`<span class="pill" data-a="editBook" data-id="${b.id}">${c?esc(dn(c)):'还没选给谁'}</span>`:''}<span class="side h"><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="1" ${i<L.length-1?'':'disabled'} aria-label="下移">↓</button></span></div>`};
-  return{title:'世界书',right:`<button class="tb" data-a="bookMenu">添加</button>`,body:tabs([['global','全局'],['local','局部']],tab)+
+  const row=(b,i)=>{const g=b.entries.filter(e=>e.light==='green').length,y=b.entries.filter(e=>e.light==='yellow').length,c=own(b);return`<div class="row"><button class="meta" data-a="editBook" data-id="${b.id}"${b.off?' style="opacity:.45"':''}><b>${esc(b.name)}</b><small>${b.entries.length} 条 · ${g} 常亮约 ${b.entries.reduce((n,e)=>n+(e.light==='green'?tokEst(e.content):0),0)} token · ${y} 关键词</small></button>${tab==='local'?`<span class="pill" data-a="editBook" data-id="${b.id}">${c?esc(dn(c)):'还没选给谁'}</span>`:''}<button class="tb ion${b.off?'':' on'}" data-a="bookTog" data-id="${b.id}">${b.off?'关':'开'}</button><span class="side h"><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="moveBook" data-id="${b.id}" data-d="1" ${i<L.length-1?'':'disabled'} aria-label="下移">↓</button></span></div>`};
+  return{title:'世界书',right:`<button class="tb" data-a="bookMenu" aria-label="添加">${ICONS.plus}</button>`,body:tabs([['global','全局'],['local','局部']],tab)+
     L.map(row).join('')+
     `<div class="panel"><label class="f">关键词看最近几条<span class="inline"><input type="range" id="b-scan" min="1" max="30" step="1" data-s="chat" data-k="scan" value="${num(S.chat.scan)||8}"><output>${num(S.chat.scan)||8}</output></span></label></div>`}},
 bookEdit(v){
@@ -2634,7 +2634,7 @@ settings(v){
       </div>
     <div class="panel"><h2>夜间</h2><div class="chips">${[['auto',S.loc?'跟'+esc(S.loc.name)+'时间':'跟时间'],['off','日间'],['on','夜间']].map(([k,n])=>`<button class="${(L.theme||'auto')===k?'on':''}" data-a="lookTheme" data-v="${k}">${n}</button>`).join('')}</div></div><div class="panel"><h2>主题</h2><div class="chips">${[['old','WeChat'],['new','Muse']].map(([k,n])=>`<button class="${(S.look.cs||'old')===k?'on':''}" data-a="lookCs" data-v="${k}">${n}</button>`).join('')}</div></div>`}}
   if(tab==='chat'){
-    const card=p=>`<div class="row apic${p.id===S.api.active?' on':''}"><span class="pv">${esc((p.name||'?')[0])}</span><button class="meta" data-a="editApi" data-id="${p.id}"><b>${esc(p.name)}</b><small>${esc(p.model||'没填模型')}${hostOf(p.base)?' · '+esc(hostOf(p.base)):''}${p.key?'':' · 没填 Key'}</small></button><span class="side h">${p.id===S.api.active?'<span class="pill fill">默认</span>':`<button class="tb" data-a="useApiId" data-id="${p.id}">设为默认</button>`}${(n=>n?`<small class="pill">${n} 个角色在用</small>`:'')(S.chars.filter(c=>c.api===p.id).length)}</span></div>`;
+    const card=p=>`<div class="row apic${p.id===S.api.active?' on':''}"><span class="pv">${esc((p.name||'?')[0])}</span><button class="meta" data-a="editApi" data-id="${p.id}"${p.id===S.api.active?'':' style="opacity:.45"'}><b>${esc(p.name)}</b><small>${esc(p.model||'没填模型')}${hostOf(p.base)?' · '+esc(hostOf(p.base)):''}${p.key?'':' · 没填 Key'}</small></button><span class="side h"><button class="tb ion${p.id===S.api.active?' on':''}" data-a="useApiId" data-id="${p.id}">${p.id===S.api.active?'开':'关'}</button>${(n=>n?`<small class="pill">${n} 个角色在用</small>`:'')(S.chars.filter(c=>c.api===p.id).length)}</span></div>`;
     return{title:'设置',body:head+`
     <div class="sec apih"><b>聊天模型</b><button class="tb" data-a="newApi">＋ 新预设</button></div>
     <div class="grp">${S.api.profiles.map(card).join('')}</div>`}}
@@ -3016,6 +3016,8 @@ const A={
   delPreset(el){confirmTap(el,()=>{const id=cur().id;S.presets=S.presets.filter(p=>p.id!==id);if(S.activePreset===id)S.activePreset='none';save();back()})},
   exportPreset(){copy(JSON.stringify(presetById(cur().id)),'复制好了')},
   newItem(){const p=presetById(cur().id);const it={id:uid(),name:'',role:'system',mode:'both',on:true,content:''};p.items.push(it);save();go({v:'itemEdit',id:p.id,iid:it.id})},
+  presetTog(el){const id=el.dataset.id;S.activePreset=preset().id===id?'none':id;save();const y=$('#content')?.scrollTop;render(true);if(y!=null)$('#content').scrollTop=y},
+  bookTog(el){const b=S.books.find(x=>x.id===el.dataset.id);if(!b)return;if(b.off)delete b.off;else b.off=true;save();const y=$('#content')?.scrollTop;render(true);if(y!=null)$('#content').scrollTop=y},
   itemTog(el){const it=presetById(cur().id)?.items.find(x=>x.id===el.dataset.id);if(!it)return;it.on=!it.on;save();const y=$('#content')?.scrollTop;render(true);if(y!=null)$('#content').scrollTop=y},
   itemOnSet(el){const v=cur(),it=presetById(v.id)?.items.find(x=>x.id===v.iid);if(!it)return;it.on=el.dataset.v==='1';save();render(true)},
   editItem(el){go({v:'itemEdit',id:cur().id,iid:el.dataset.id})},
