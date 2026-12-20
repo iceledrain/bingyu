@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.35';</script>
+<script>window.BYJ_VER='2026.12.20.36';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -821,7 +821,7 @@ function mergeState(d){
   s.cal=s.cal&&typeof s.cal==='object'?s.cal:{};if(!Array.isArray(s.cal.per))s.cal.per=[];delete s.cal.bills;
   if(!s.cal.oV){s.cal.oV=1;const t=ds(new Date());s.cal.per.forEach(p=>{if(p.s<=t&&p.e>t)p.o=1})}
   s.wx=s.wx&&typeof s.wx==='object'?s.wx:{};s.hol=s.hol&&typeof s.hol==='object'?s.hol:{};
-  delete s.offStyles;s.books=s.books.filter(b=>b.id!=='bk-yan'&&b.id!=='bk-live');delete s.liveV;delete s.scr;(s.presets||[]).forEach(p=>(p.items||[]).forEach(i=>{i.mode='both'}));s.chars.forEach(c=>{if(Array.isArray(c.books))c.books=c.books.filter(x=>x!=='bk-yan')});delete s.personaTpls;delete s.yanV;delete s.tplV;delete s.notes;delete s.caps;delete s.health;
+  delete s.offStyles;s.chars.forEach(c=>delete c.bday);s.books=s.books.filter(b=>b.id!=='bk-yan'&&b.id!=='bk-live');delete s.liveV;delete s.scr;(s.presets||[]).forEach(p=>(p.items||[]).forEach(i=>{i.mode='both'}));s.chars.forEach(c=>{if(Array.isArray(c.books))c.books=c.books.filter(x=>x!=='bk-yan')});delete s.personaTpls;delete s.yanV;delete s.tplV;delete s.notes;delete s.caps;delete s.health;
   {const seen=new Set();(s.chars||[]).forEach(c=>{c.books=(c.books||[]).filter(id=>{const b=(s.books||[]).find(x=>x.id===id);if(!b||b.scope==='global'||seen.has(id))return false;seen.add(id);return true})})}
   delete s.chat.thinkSrc;delete s.chat.deep;for(const k of['casual','love','chase','away','autoPost'])delete s.chat[k];delete s.chat.web;delete s.webV;s.chars.forEach(c=>{delete c.postT;delete c.postDay;delete c.postWait});delete s.look.shell;delete s.look.night;delete s.look.hide;for(const k of['effort','think','inner','thinkName','thinkStyle','innerName','innerStyle','innerOpen','onMax','onLen','lean'])delete s.chat[k];s.chars.forEach(c=>{delete c.innerStyle;delete c.now});
   if(!d.coreV){s.coreV=1;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>!OLD_ITEM(i));for(const k of['ov','ord','gone','core'])delete p[k]})}for(const k of['presetV','catchV','thinkOnV'])delete s[k];
@@ -1028,7 +1028,6 @@ function mdOf(s){const m=String(s||'').trim().match(/(\d{1,2})[-/.月](\d{1,2})�
 function daysUntil(md){const t=locNow();const t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());let d=new Date(t0.getFullYear(),md[0]-1,md[1]);if(d<t0)d=new Date(t0.getFullYear()+1,md[0]-1,md[1]);return Math.round((d-t0)/864e5)}
 function daysSince(s){const p=String(s||'').split('-').map(Number);if(p.length<3||!p[0])return null;const d=new Date(p[0],p[1]-1,p[2]),t=locNow();t.setHours(0,0,0,0);return Math.round((t-d)/864e5)}
 function myDays(me=mask()){const L=[];if(me.bday)L.push({name:me.name+'的生日',md:mdOf(me.bday),who:null});
-  S.chars.filter(c=>c.bday&&!rel(c).youDeleted).forEach(c=>L.push({name:dn(c)+'的生日',md:mdOf(c.bday),who:c.id}));
   (S.days||[]).forEach(x=>L.push({id:x.id,name:x.name,md:mdOf(x.date),date:x.date,who:x.charId||null,since:daysSince(x.date)}));
   return L.filter(x=>x.md).map(x=>({...x,in:daysUntil(x.md)})).sort((a,b)=>a.in-b.in)}
 function worldFor(chars){const me=mask(chars.length===1?chars[0]:null),L=[];
@@ -2408,7 +2407,6 @@ charEdit(v){
   return{title:c.remark||c.name||'',sub:'角色',body:`
   <div class="panel"><div class="inline">${av(c,76)}<div class="btns">${fileBtn('换头像','accept="image/*" data-img="char"')}${c.avatarOld!==undefined?'<button class="btn o" data-a="charAvBack">换回</button>':''}${c.avatar?'<button class="btn o" data-a="clearCharAv">去掉</button>':''}</div></div>
     <div class="grid2"><label class="f">名字<input type="text" id="c-name" data-s="char" data-k="name" value="${esc(c.name)}"></label><label class="f">备注<input type="text" id="c-remark" data-s="char" data-k="remark" value="${esc(c.remark)}"></label></div>
-    <label class="f">生日<input type="text" id="c-bday" data-s="char" data-k="bday" value="${esc(c.bday||'')}"></label>
     <label class="f">人设<textarea class="tall" id="c-persona" data-s="char" data-k="persona" aria-label="人设">${esc(noLead(c.persona))}</textarea></label><button class="tb" data-a="impPerSheet" style="align-self:flex-start;padding:4px 0">导入</button></div>
   <div class="panel"><h2>声音</h2><div class="grid3"><label class="f">音色<input type="text" id="c-vid" data-s="cvoice" data-k="vid" value="${esc(c.voice?.vid||'')}" autocomplete="off"><button class="tb" data-a="fetchVoices" data-c="${c.id}" style="align-self:flex-start;padding:4px 0">拉取音色</button></label>
     <label class="f">语速<input type="number" id="c-vrate" data-s="cvoice" data-k="rate" value="${esc(c.voice?.rate||'')}" min="0.5" max="2" step="0.1"></label>
