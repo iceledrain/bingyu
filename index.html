@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.39';</script>
+<script>window.BYJ_VER='2026.12.20.40';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2432,7 +2432,7 @@ maskEdit(v){
 },
 presets(){
   return{title:'预设',right:`<button class="tb" data-a="presetMenu">添加</button>`,body:
-    S.presets.map(p=>`<button class="row" data-a="editPreset" data-id="${p.id}"><span class="meta"><b>${esc(p.name)}</b><small>开启 ${p.items.filter(i=>i.on).length}/${p.items.length} 条</small></span>${p.id===preset().id?'<span class="pill fill">使用中</span>':''}</button>`).join('')}},
+    S.presets.map(p=>`<button class="row" data-a="editPreset" data-id="${p.id}"><span class="meta"><b>${esc(p.name)}</b><small>开启 ${p.items.filter(i=>i.on).length}/${p.items.length} 条 · 约 ${p.items.filter(i=>i.on).reduce((n,i)=>n+tokEst(i.content),0)} token</small></span>${p.id===preset().id?'<span class="pill fill">使用中</span>':''}</button>`).join('')}},
 cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=perMap(I),m0=dOf(v.m+'-01');
   const first=dAdd(v.m+'-01',-m0.getDay()),rows=Math.ceil((m0.getDay()+new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate())/7);let cells='';
   for(let i=0;i<rows*7;i++){const d=dAdd(first,i),x=M[d]||{};
