@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.10';</script>
+<script>window.BYJ_VER='2026.12.20.11';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -111,8 +111,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .filebtn{position:relative;overflow:hidden;display:inline-block}
 .filebtn input{position:absolute;inset:0;opacity:0;font-size:0}
 .hlt{font-size:34px;font-weight:300;padding:8px 0 14px;display:flex;flex-direction:column;gap:4px}.hlt small{font-size:13px;color:var(--muted);font-weight:400}.hlb{display:flex;align-items:flex-end;gap:2px;height:120px}.hlb i{flex:1;background:currentColor;opacity:.55;border-radius:2px 2px 0 0}.pgh{display:flex;flex-direction:column;gap:3px;padding:16px 0 6px}.pgh b{font-size:14px}.pgh small{font-size:12px;color:var(--muted);line-height:1.5}.row.ing{padding-left:12px}.tb.ion{color:var(--muted);min-width:28px}.tb.ion.on{color:var(--deep)}
-html.wp .aside{background:var(--gl);border-color:var(--gr)}html.wp .aside>div,html.wp .aside>p{color:#fff;text-shadow:var(--gt);border-color:var(--gr)}
-.aside{margin:8px 24px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}.aside>div{font-size:12px;color:var(--muted);padding:7px 14px;border-bottom:1px solid var(--line);letter-spacing:1px}.aside>p{padding:11px 14px;font-size:14px;line-height:1.7;color:var(--sub,var(--muted));white-space:pre-wrap}
+html.wp .aside>p{color:#fff;text-shadow:var(--gt)}
+.aside{margin:0;padding:0 30px}.aside>p{font-size:13.5px;line-height:1.85;color:var(--muted);text-align:center;white-space:pre-wrap}
 .hll.eq span{flex:1;text-align:center}.hll{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding-top:6px}
 .rxw{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;align-items:inherit}.rxc{white-space:normal;display:block;max-width:100%;overflow:auto}.rxf{width:100%;min-width:280px;max-width:100%;height:120px;border:0;display:block;background:transparent;color-scheme:normal}.rxo{white-space:pre-wrap;word-break:break-all;min-height:24px;padding:6px 0}#rxp .seg{flex-wrap:wrap}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
@@ -1537,7 +1537,7 @@ function buildCtx(t,o={}){
   if(!group&&mode!=='call')rules.push('开头先写一行 [念头:内容]：一句话写接下来怎么做');
   if(!group&&mode!=='call')rules.push('末尾另起一行写此刻的心情 [心情:词]');
   if(!group&&mode==='online')rules.push('再另起一行写此刻没说出口的心里话 [心声:内容]，句子、词语、单字、一个符号都行');
-  if(!group&&mode==='online')rules.push('想写自己这会儿在做什么，就单独写一行 [旁白:内容]。');
+  if(!group&&mode==='online'&&!S.chat.noAside)rules.push('想写自己这会儿在做什么，就写 [旁白:内容]，一段或几段都行。');
   if(!group&&mode==='online'&&S.look.cs==='new')rules.push('单独写一行 [状态:你现在在干什么]，几个字。');
   const pre=items.filter(i=>i.role!=='system'&&!inChat(i)).map(i=>({role:i.role,content:mac(i.content)}));
   const nameOf=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
@@ -1733,7 +1733,7 @@ function bubble(t,m,i){
   if(isQuiet(m))return'';
   if(m.type==='sys'){const pk=peekOf(m);return`${pk?`<button class="stamp" data-mi="${i}" data-a="pkTap" data-i="${i}">${esc(m.content)}</button>${m.po?pkList(pk):''}`:`<div class="stamp${m.why!=null?' fr':''}" data-mi="${i}">${esc(m.nudge?nudgeTx(m):m.content)}${m.why?'\n「'+esc(m.why)+'」':''}</div>`}${m.letter?`<div class="letter">${esc(m.letter)}</div>`:''}`}
   const mine=m.from==='me',c=mine?null:charById(m.from),grp=t.type==='group',th=!mine&&m.th?`<button class="hs th${m.to?' open':''}" data-a="thTap" data-i="${i}" aria-label="思维链">${ICONS.brain}<span>${esc(m.th)}</span></button>`:'';
-  if(m.type==='aside')return`<div class="aside" data-mi="${i}" data-a="msg" data-i="${i}"><div>旁白</div><p>${esc(rxApply(m.content,t,m,i,'disp'))}</p></div>`;
+  if(m.type==='aside')return`<div class="aside" data-mi="${i}" data-a="msg" data-i="${i}"><p>${esc(rxApply(m.content,t,m,i,'disp'))}</p></div>`;
   if(m.type==='narr'){const rh=rxShow(m.content,t,m,i);return`${th?`<div class="msg ai"><div class="col">${th}</div></div>`:''}${rh?`<div class="narr rxw${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${rh}</div>`:`<button class="narr${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${esc(rxApply(m.content,t,m,i,'disp'))}</button>`}`}
   const inner=m.type==='sticker'?(()=>{const s=findSticker(m.content);return`<button class="stk" data-a="msg" data-i="${i}">${s?`<img src="${esc(s.src)}" alt="${esc(m.content)}">`:`<span class="bub">[${esc(m.content)}]</span>`}</button>`})()
     :richBody(t,m,i,mine);
@@ -1834,7 +1834,7 @@ async function reply(t,extra,stamps,free){
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off||blockedT(t))return;
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
-    if(sc.off||blockedT(t))return;const rxk=[],ak=[];r.text=rxHold(r.text,t,rxk);if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】\n]+)[\]】][ \t]*$/gm,(_,x)=>`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
+    if(sc.off||blockedT(t))return;const rxk=[],ak=[];r.text=rxHold(r.text,t,rxk);if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】]+)[\]】][ \t]*$/gm,(_,x)=>`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
     applyMood(ctx,ex);applyActs(ctx,ex);
     if(t.type==='dm'&&ctx.chars[0])for(const a of ex.acts){if(a!=='收下'&&a!=='退回')continue;const m=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(!m)break;m.state=a==='收下'?'got':'back';if(a==='退回')S.wallet=Math.round(((+S.wallet||0)+m.amt)*100)/100;sysMsg(t,`${dn(ctx.chars[0])}${a==='收下'?'收下了':'退回了'}你的${m.type==='hb'?'红包':'转账'}`)}
     if(!ctx.group&&ctx.mode==='online'&&ctx.chars[0]){const c=ctx.chars[0];if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}}save();
@@ -2709,6 +2709,7 @@ chatPrefs(){const C=S.chat,o=S.offline;
       <label class="f">读最近几条<span class="inline"><input type="range" id="ch-ctx" min="6" max="200" step="2" data-s="chat" data-k="ctx" value="${C.ctx}"><output>${C.ctx}</output></span></label>
       <label class="f">每几条总结一次<span class="inline"><input type="range" id="ch-every" min="10" max="100" step="5" data-s="chat" data-k="sumEvery" value="${C.sumEvery}"><output>${C.sumEvery}</output></span></label></div>
     <div class="panel"><h2>世界书</h2><div class="chips">${S.books.map(b=>`<button class="${(o.books||[]).includes(b.id)?'on':''}" data-a="offBook" data-id="${b.id}">${esc(b.name||'')}</button>`).join('')}<button data-a="offBookNew">＋ 新建</button></div></div>
+    <div class="panel"><h2>线上旁白</h2><div class="seg">${[['','开'],['1','关']].map(([k,l])=>`<button class="${!C.noAside===!k?'on':''}" data-a="asideSet" data-v="${k}">${l}</button>`).join('')}</div></div>
     <div class="panel"><h2>见面</h2>
       <label class="f">字数<span class="inline"><input type="range" id="o-words" min="200" max="5000" step="100" data-s="off" data-k="words" value="${o.words}"><output>${o.words}</output></span></label>
       <label class="f">文风<textarea id="o-style" data-s="off" data-k="style" style="min-height:70px">${esc(o.style||'')}</textarea></label>
@@ -3030,6 +3031,7 @@ const A={
   newBook(){const b={id:uid(),name:'',scope:cur()?.v==='books'&&cur().tab==='local'?'local':'global',entries:[]};S.books.push(b);save();closeSheet();go({v:'bookEdit',id:b.id})},
   importBookSheet(){fileSheet('导入世界书','*/*','impBook','')},
   impBookGo(){const ta=$('#impBookTa'),t=ta.value.trim();let d=null;try{d=JSON.parse(t)}catch(e){}try{const b=d&&typeof d==='object'?toBook(d,ta.dataset.name):textBook(t,ta.dataset.name);if(cur()?.v==='books')b.scope=cur().tab==='local'?'local':'global';S.books.push(b);save();closeSheet();go({v:'bookEdit',id:b.id});toast('导入了 '+b.entries.length+' 条')}catch(e){toast(e.message||'不是有效的 JSON')}},
+  asideSet(el){if(el.dataset.v)S.chat.noAside=true;else delete S.chat.noAside;save();render(true)},
   bookOnSet(el){const b=S.books.find(x=>x.id===cur().id);if(!b)return;if(el.dataset.v)delete b.off;else b.off=true;save();render(true)},
   hlNav(el){const v=cur();v.o=Math.max(0,(v.o||0)+ +el.dataset.n);render(true)},
   editBook(el){go({v:'bookEdit',id:el.dataset.id})},
