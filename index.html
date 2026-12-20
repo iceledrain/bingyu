@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.50';</script>
+<script>window.BYJ_VER='2026.12.20.51';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -794,7 +794,7 @@ const def=()=>({v:4,loc:null,wx:{},
   api:{active:'a1',profiles:[API_BLANK('a1')]},
   look:{fs:15,wallpaper:'',photo:''},
   chat:CHAT_DEF(),
-  masks:[{id:'m1',name:'user',avatar:'',bday:'',persona:''}],activeMask:'m1',
+  masks:[{id:'m1',name:'user',avatar:'',persona:''}],activeMask:'m1',
   chars:[],books:[],
   presets:[{id:'p1',name:'默认',items:DEFAULT_ITEMS()}],activePreset:'p1',rx:[],loreV:1,coreV:1,
   offline:{words:1000,evRate:10,books:[]},
@@ -823,7 +823,7 @@ function mergeState(d){
   s.cal=s.cal&&typeof s.cal==='object'?s.cal:{};if(!Array.isArray(s.cal.per))s.cal.per=[];delete s.cal.bills;
   if(!s.cal.oV){s.cal.oV=1;const t=ds(new Date());s.cal.per.forEach(p=>{if(p.s<=t&&p.e>t)p.o=1})}
   s.wx=s.wx&&typeof s.wx==='object'?s.wx:{};s.hol=s.hol&&typeof s.hol==='object'?s.hol:{};
-  delete s.offStyles;s.chars.forEach(c=>delete c.bday);s.books=s.books.filter(b=>b.id!=='bk-yan'&&b.id!=='bk-live');delete s.liveV;delete s.scr;(s.presets||[]).forEach(p=>(p.items||[]).forEach(i=>{i.mode='both'}));s.chars.forEach(c=>{if(Array.isArray(c.books))c.books=c.books.filter(x=>x!=='bk-yan')});delete s.personaTpls;delete s.yanV;delete s.tplV;delete s.notes;delete s.caps;delete s.health;
+  delete s.offStyles;s.chars.forEach(c=>delete c.bday);(s.masks||[]).forEach(m=>delete m.bday);s.books=s.books.filter(b=>b.id!=='bk-yan'&&b.id!=='bk-live');delete s.liveV;delete s.scr;(s.presets||[]).forEach(p=>(p.items||[]).forEach(i=>{i.mode='both'}));s.chars.forEach(c=>{if(Array.isArray(c.books))c.books=c.books.filter(x=>x!=='bk-yan')});delete s.personaTpls;delete s.yanV;delete s.tplV;delete s.notes;delete s.caps;delete s.health;
   {const seen=new Set();(s.chars||[]).forEach(c=>{c.books=(c.books||[]).filter(id=>{const b=(s.books||[]).find(x=>x.id===id);if(!b||b.scope==='global'||seen.has(id))return false;seen.add(id);return true})})}
   delete s.chat.thinkSrc;delete s.chat.deep;for(const k of['casual','love','chase','away','autoPost'])delete s.chat[k];delete s.chat.web;delete s.webV;s.chars.forEach(c=>{delete c.postT;delete c.postDay;delete c.postWait});delete s.look.shell;delete s.look.night;delete s.look.hide;for(const k of['effort','think','inner','thinkName','thinkStyle','innerName','innerStyle','innerOpen','onMax','onLen','lean'])delete s.chat[k];s.chars.forEach(c=>{delete c.innerStyle;delete c.now});
   if(!d.coreV){s.coreV=1;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>!OLD_ITEM(i));for(const k of['ov','ord','gone','core'])delete p[k]})}for(const k of['presetV','catchV','thinkOnV'])delete s[k];
@@ -1032,7 +1032,7 @@ function upcomingFest(n=7){const out=[],t=locNow();for(let i=0;i<=n;i++){const d
 function mdOf(s){const m=String(s||'').trim().match(/(\d{1,2})[-/.月](\d{1,2})日?$/);return m&&+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=31?[+m[1],+m[2]]:null}
 function daysUntil(md){const t=locNow();const t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());let d=new Date(t0.getFullYear(),md[0]-1,md[1]);if(d<t0)d=new Date(t0.getFullYear()+1,md[0]-1,md[1]);return Math.round((d-t0)/864e5)}
 function daysSince(s){const p=String(s||'').split('-').map(Number);if(p.length<3||!p[0])return null;const d=new Date(p[0],p[1]-1,p[2]),t=locNow();t.setHours(0,0,0,0);return Math.round((t-d)/864e5)}
-function myDays(me=mask()){const L=[];if(me.bday)L.push({name:me.name+'的生日',md:mdOf(me.bday),who:null});
+function myDays(me=mask()){const L=[];
   (S.days||[]).forEach(x=>L.push({id:x.id,name:x.name,md:mdOf(x.date),date:x.date,who:x.charId||null,since:daysSince(x.date)}));
   return L.filter(x=>x.md).map(x=>({...x,in:daysUntil(x.md)})).sort((a,b)=>a.in-b.in)}
 function worldFor(chars){const me=mask(chars.length===1?chars[0]:null),L=[];
@@ -2459,7 +2459,7 @@ charEdit(v){
 maskEdit(v){
   const m=maskById(v.id);if(!m)return{title:'不见了',body:''};
   return{title:m.name==='user'?'':m.name,sub:'面具',body:`<div class="panel"><div class="inline">${av(m,76)}${fileBtn('换头像','accept="image/*" data-img="mask"')}</div>
-    <div class="grid2"><label class="f">名字<input type="text" id="m-name" data-s="mask" data-k="name" value="${esc(m.name==='user'?'':m.name)}"></label><label class="f">生日<input type="text" id="m-bday" data-s="mask" data-k="bday" value="${esc(m.bday||'')}"></label></div>
+    <label class="f">名字<input type="text" id="m-name" data-s="mask" data-k="name" value="${esc(m.name==='user'?'':m.name)}"></label>
     <label class="f">人设<textarea class="tall" id="m-persona" data-s="mask" data-k="persona">${esc(noLead(m.persona))}</textarea></label></div>
   ${S.chars.length?`<div class="panel"><div class="f">给谁用<div class="chips">${S.chars.map(c=>`<button class="${c.mask===m.id?'on':''}" data-a="maskChar" data-id="${c.id}">${esc(dn(c))}</button>`).join('')}</div></div></div>`:''}
     <div class="btns">${m.id===S.activeMask?'<span class="pill fill">正戴着</span>':`<button class="btn" data-a="useMask" data-id="${m.id}">戴上</button>`}${S.masks.length>1?'<button class="btn red" data-a="delMask">删除</button>':''}</div>`};
@@ -2954,7 +2954,7 @@ const A={
   clrWall(){S.look.wallpaper='';save();applyLook();render(true)},
   useMask(el){S.activeMask=el.dataset.id;save();closeSheet();render(true);toast('现在戴着：'+mask().name)},
   editMask(el){closeSheet();go({v:'maskEdit',id:el.dataset.id})},
-  newMask(){const m={id:uid(),name:'user',avatar:'',bday:'',persona:''};S.masks.push(m);save();closeSheet();go({v:'maskEdit',id:m.id})},
+  newMask(){const m={id:uid(),name:'user',avatar:'',persona:''};S.masks.push(m);save();closeSheet();go({v:'maskEdit',id:m.id})},
   maskChar(el){const c=charById(el.dataset.id),id=cur().id;if(!c)return;if(c.mask===id)delete c.mask;else c.mask=id;save();render(true)},
   delMask(el){confirmTap(el,()=>{const id=cur().id;S.masks=S.masks.filter(m=>m.id!==id);S.chars.forEach(c=>{if(c.mask===id)delete c.mask});if(S.activeMask===id)S.activeMask=S.masks[0].id;save();back()})},
   newCharSheet(el){popMenu(el,[['newChar','新建'],['impPerSheet','导入','data-new="1"']])},
