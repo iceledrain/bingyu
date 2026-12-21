@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.20.52';</script>
+<script>window.BYJ_VER='2026.12.21.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2607,7 +2607,7 @@ settings(v){
       </div>
     <div class="panel"><h2>夜间</h2><div class="chips">${[['auto',S.loc?'跟'+esc(S.loc.name)+'时间':'跟时间'],['off','日间'],['on','夜间']].map(([k,n])=>`<button class="${(L.theme||'auto')===k?'on':''}" data-a="lookTheme" data-v="${k}">${n}</button>`).join('')}</div></div><div class="panel"><h2>主题</h2><div class="chips">${[['old','WeChat'],['new','Muse']].map(([k,n])=>`<button class="${(S.look.cs||'old')===k?'on':''}" data-a="lookCs" data-v="${k}">${n}</button>`).join('')}</div></div>`}}
   if(tab==='chat'){
-    const card=p=>`<div class="row apic${p.id===S.api.active?' on':''}"><span class="pv">${esc((p.name||'?')[0])}</span><button class="meta" data-a="editApi" data-id="${p.id}"${p.id===S.api.active?'':' style="opacity:.45"'}><b>${esc(p.name)}</b><small>${esc(p.model||'没填模型')}${hostOf(p.base)?' · '+esc(hostOf(p.base)):''}${p.key?'':' · 没填 Key'}</small></button><span class="side h"><button class="tb ion${p.id===S.api.active?' on':''}" data-a="useApiId" data-id="${p.id}">${p.id===S.api.active?'开':'关'}</button>${(n=>n?`<small class="pill">${n} 个角色在用</small>`:'')(S.chars.filter(c=>c.api===p.id).length)}</span></div>`;
+    const card=p=>`<div class="row apic${p.id===S.api.active?' on':''}"><span class="pv">${esc((p.name||'?')[0])}</span><button class="meta" data-a="editApi" data-id="${p.id}"${p.id===S.api.active?'':' style="opacity:.45"'}><b>${esc(p.name)}${(b=>b.length?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(b.join('、'))}</span>`:'')(S.chars.filter(c=>c.api===p.id).map(dn))}</b><small>${esc(p.model||'没填模型')}${hostOf(p.base)?' · '+esc(hostOf(p.base)):''}${p.key?'':' · 没填 Key'}</small></button><span class="side h"><button class="tb ion${p.id===S.api.active?' on':''}" data-a="useApiId" data-id="${p.id}">${p.id===S.api.active?'开':'关'}</button></span></div>`;
     return{title:'设置',body:head+`
     <div class="sec apih"><b>聊天模型</b><button class="tb" data-a="newApi">＋ 新预设</button></div>
     <div class="grp">${S.api.profiles.map(card).join('')}</div>`}}
