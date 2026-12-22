@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.22.8';</script>
+<script>window.BYJ_VER='2026.12.22.9';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1551,8 +1551,8 @@ function buildCtx(t,o={}){
     if(kn.length)ctxs.push(`【认识的人】${kn.join('；')}。`)}
   if(mode==='call'){const video=o.kind==='video';
     rules.push(video
-      ?`视频电话，${me.name}看得见你。第一行用（）写镜头里你此刻的样子，20到50字，每次不一样；下面写你说的话，一两句，一句一行。要挂就最后一行写 [挂断]。`
-      :`语音电话，只写你说出口的话，一两句，一句一行。要挂就最后一行写 [挂断]。`);
+      ?`视频电话。第一行用（）写镜头里你的样子，下面写你说的话，一句一行。要挂就写 [挂断]。`
+      :`语音电话，只写你说出口的话，一句一行。要挂就写 [挂断]。`);
   }else if(mode==='offline'){
     rules.push(`${group?cname:'你'}和${me.name}现在面对面。`,`写成小说，${cname}用第三人称，${me.name}用「你」。`,`${me.name}的部分留给${me.name}写。`);
     if(group)rules.push(`${cname}都在场，各说各的话，各做各的事。`);
@@ -2050,7 +2050,7 @@ function incomingCall(t,kind){if(call)return;muA.pause();const c=charById(t.char
 function callOn(){call.status='on';call.start=Date.now();clearInterval(callTimer);callTimer=setInterval(()=>{const st=$('#callSt');if(st&&call)st.textContent=callStatus()},1000);renderCall()}
 async function callTurn(){if(!call)return;const t=thread(call.tid),c=charById(t.chars[0]),k=call.kind==='video'?'视频':'语音';call.wait=true;updCall();
   try{const ctx=buildCtx(t,{mode:'call',kind:call.kind,lines:call.lines.map(l=>({role:l.me?'user':'assistant',content:l.text}))}),msgs=ctx.msgs;
-    const v=call.kind==='video';if(call.status==='out')msgs.push({role:'user',content:`（${mask(c).name}给你打来${k}通话。愿意接就${v?'先用（）写接起来时屏幕里的你，再':'直接'}说你接起来的第一句话；如果真的不方便或者不想接，只写 [拒接]，下一行写一句原因，会作为消息发给${mask(c).name}。）`});
+    const v=call.kind==='video';if(call.status==='out')msgs.push({role:'user',content:`（${mask(c).name}给你打来${k}通话。接就${v?'先用（）写镜头里的你，再':'直接'}说话；不想接，写 [拒接]，下一行写原因。）`});
     else if(!call.lines.length)msgs.push({role:'user',content:`（你给${mask(c).name}打的${k}通话，TA接起来了。${v?'先用（）写TA屏幕里的你，再':''}说第一句话。）`});
     const out=await callAI(ctx.system,msgs,{max:1024,cache:1});if(!call||call.tid!==t.id)return;
     const ex=extractExtras(out,true,!!langOf(c));applyMood(ctx,ex);
