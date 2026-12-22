@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.22.1';</script>
+<script>window.BYJ_VER='2026.12.22.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1504,20 +1504,13 @@ function buildCtx(t,o={}){
       const lastBg=ph[ph.length-1];if(lastBg&&lastBg.type!=='narr'&&!curNarr.some(m=>m.from!=='me'))tail.push(`【刚见面】接着手机上聊到的地方往下写。${old?'这是新的一次见面。':''}`);
       if(ph.length)late.push((old?`【这次见面之前】（按先后排：之前的见面已经结束，后来在手机上聊，现在是新的一次见面。只是背景）\n`:`【见面前在手机上聊的】（只是背景）\n`)+ph.map(line).filter(Boolean).join('\n'))}
   }else{
-    rules.push(group?`这是手机群聊，只写${cname}发的，谁有话谁开口。待不下去写 名字：[退群]；想拉人写 名字：[邀请:名字]${(o=>o.length?'（能拉：'+o.join('、')+'）':'')(S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id)).map(c=>c.name))}。`
+    rules.push(group?`这是手机群聊，只写${cname}发的，谁有话谁开口。一行一个气泡，每行前面写 名字：`
       :`你在手机上跟${me.name}发消息，一行一个气泡。`);
-    if(group)rules.push('回复1-6句，每句几个字到十几个字，长短自然不要太整齐，单字单标点也行，还可发emoji/颜文字/表情包');
-    if(group)rules.push('群聊：每条前面写发的人的名字加冒号');
     if(!group&&chars[0]&&mode==='online'){const lg=leftGroups(chars[0]);if(lg.length)ctxs.push(`【退过的群】你退了${lg.map(g=>'「'+threadTitle(g)+'」').join('、')}，想回去就写 [回群]。`)}
     {const lastReal=[...t.msgs].reverse().find(m=>m.type!=='sys');if(lastReal?.type==='narr')tail.push(`【刚分开】刚见过面，现在回到手机上。带着那时的情绪，照聊天的样子发消息。`)}
-    const sp=['发图片 [图片:拍到了什么]','发语音 [语音:说的话]'];
-    if(!group)sp.push('查TA手机 [查手机]',`拍一拍${me.name} [拍一拍]`);
-    if(!group)sp.push('转账 [转账:金额:备注]');
-    sp.push('发定位 [定位:地点]');
-    const hs=n=>[...n].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),st=allStickers().map(s=>s.name).filter(Boolean).sort((x,y)=>hs(x)-hs(y)||(x<y?-1:1)).slice(0,300);if(st.length)sp.push('发表情包 [表情:表情名]（有：'+st.join('、')+'）');
-    if(!group)sp.push('打语音电话 [语音通话]','打视频电话 [视频通话]');
-    if(!group)rules.push('能用的，单独占一行：[图片:内容] [语音:内容] '+(st.length?'[表情:名字]（有：'+st.join('、')+'） ':'')+'[查手机] [拍一拍] [转账:金额:备注] [定位:地点] [语音通话] [视频通话]');
-    else rules.push('下面这些单独占一行，方括号照写，冒号后面填自己的：\n'+sp.join('\n')+'\n想用就用。拍照写清拍到了什么，自拍写清长相、神态、穿着。'+(group?'':`${me.name}说想看你、要照片，就当场拍一张发过去。`));
+    const hs=n=>[...n].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),st=allStickers().map(s=>s.name).filter(Boolean).sort((x,y)=>hs(x)-hs(y)||(x<y?-1:1)).slice(0,300);
+    const inv=group?S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id)).map(c=>c.name):[];
+    rules.push('能用的，单独占一行：[图片:内容] [语音:内容] '+(st.length?'[表情:名字]（有：'+st.join('、')+'） ':'')+(group?'[定位:地点] [退群]'+(inv.length?' [邀请:名字]（能拉：'+inv.join('、')+'）':''):'[查手机] [拍一拍] [转账:金额:备注] [定位:地点] [语音通话] [视频通话]'));
     if(!group&&webOk(api(t.id)))rules.push(`${WEB_SAY}想知道的、拿不准的，就去查。查到的只是参考，对不对、有没有用你自己判断，再用你自己的话讲给${me.name}。`);
   }
   if(!group&&mode!=='call')rules.push('最后写一行 [心情:词]'+(mode==='online'?'，一行 [心声:内容]':''));
@@ -1661,7 +1654,7 @@ function parseReply(out,ctx){
     for(let n;(n=res[i+1])&&n.from===v.from&&n.type==='text';){const a=nk(v.content),b=nk(n.content);
       if(a&&b&&(a.includes(b)||b.includes(a))){if(b.length>a.length)v.content=n.content}else break;res.splice(i+1,1)}
     v.dur=voiceDur(v.content)}
-  return ctx.mode==='online'&&ctx.group?capBubbles(res):res.map(p=>(delete p._g,p));
+  return res.map(p=>(delete p._g,p));
 }
 const recentStk=(t,id)=>new Set((t?.msgs||[]).slice(-30).filter(m=>m.type==='sticker'&&(!id||m.from===id)).slice(-4).map(m=>m.content));
 const BUBBLE_MAX=6,CALL_MAX=3;
