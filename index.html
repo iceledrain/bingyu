@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.22.7';</script>
+<script>window.BYJ_VER='2026.12.22.8';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -852,7 +852,7 @@ const def=()=>({v:4,loc:null,wx:{},
   masks:[{id:'m1',name:'user',avatar:'',persona:''}],activeMask:'m1',
   chars:[],books:[],
   presets:[{id:'p1',name:'默认',items:DEFAULT_ITEMS()}],activePreset:'p1',loreV:1,coreV:1,
-  offline:{words:1000,evRate:10,books:[]},
+  offline:{words:1000,books:[]},
   threads:[],feed:[],days:[],cal:{per:[]},
   stickers:{groups:[{id:'g1',name:'默认',items:[]}]},
   lastTick:0,events:[],evWipe:{},memWipe:{},evGone:[],bkKey:false,lastSeen:0,
@@ -898,7 +898,6 @@ function mergeState(d){
     for(const k of['wallet','orders','wlog','shop','cards'])delete s[k]}
   if(typeof s.wallet!=='number')s.wallet=520;if(!Array.isArray(s.wlog))s.wlog=[];
   if(!s.offV){s.offV=1;const L=s.threads.filter(t=>t.offline).sort((a,b)=>(b.t||0)-(a.t||0));if(L[0])s.offline={...s.offline,...L[0].offline,books:[...(L[0].offline.books||[])]};s.threads.forEach(t=>{delete t.offline})}
-  if(!s.evV2){s.evV2=1;for(const o of [s.offline,...s.threads.map(t=>t.offline).filter(Boolean)])if(+o.evRate===30)o.evRate=10}
 for(const K of['evWipe','memWipe'])if(!s[K]||typeof s[K]!=='object')s[K]={};if(!Array.isArray(s.evGone))s.evGone=[];evWipeApply(s);
   const w6=!s.offW6;s.offW6=1;delete s.offW5;
   for(const o of [s.offline,...s.threads.map(t=>t.offline).filter(Boolean)]){delete o.style;if(o.words===undefined||o.words===''||(w6&&+o.words===500))o.words=1000;
@@ -1507,16 +1506,6 @@ async function memRoll(c){if(memBusy.has(c.id))return;const lim=Date.now()-30*86
   try{const txt=await callAI(`你在帮${c.name}整理很久以前的记忆。`,[{role:'user',content:`${c.name}原来记得的很久以前的事：${c.longMem||'（没有）'}\n\n又有这些事情变成了很久以前：\n${old.map(e=>'· '+new Date(e.t).toLocaleDateString()+' '+e.text).join('\n')}\n\n把它们合并成一段${c.name}第一人称「我」写的长期记忆，保留重要的人、事、感受和约定，500字以内。只输出这段记忆。`}],{max:1024,side:true,who:c.id});
     if(txt&&(c.memAt||0)<cut){c.longMem=txt.trim().slice(0,700);c.memT=Date.now();c.memAt=cut}save()}catch(e){}finally{memBusy.delete(c.id)}}
 const wholeText=(x,n)=>{x=String(x||'').trim();if(x.length<=n)return x;const h=x.slice(0,n),i=Math.max(...[...'。！？!?…~～\n'].map(k=>h.lastIndexOf(k)));return i>n/3?h.slice(0,i+1).trim():h};
-const OFF_EV={
-  good:['天突然放晴了，或者天边出了很好看的晚霞','一只很亲人的猫或狗凑过来蹭腿，赖着不走','路边有人在弹唱，唱的正好是一首很应景的歌','路过的小店在搞活动，白送了一样小东西','老板看两人顺眼，多送了一份','误打误撞发现一家很好吃、没什么人知道的小店','有陌生人把两人当成一对，说了句好听的话','从口袋里摸到一张早就忘了的钱或者票','刚好赶上了最后一班车，或者最后一份','随手一拍，拍到一张特别好看的照片','收到一个好消息（工作、学业或者朋友那边的）','排了很久的队突然轮到了，或者有人让了个座','远处有人放烟花，或者看见了很亮的星星','抽奖、刮刮乐或者夹娃娃中了'],
-  bad:['突然下起雨来，谁都没带伞','手机快没电了，或者突然没信号','鞋磨脚，或者鞋带断了','被路过的车溅了一身水','想去的店今天关门了，或者排着巨长的队','撞见一个不太想见的熟人（前任、同事或者亲戚）','不小心撞到人，手里的东西洒了','钥匙或者钱包一下子找不着了（后面可以找到）','一阵冷风吹过来，有人打了好几个喷嚏，好像要感冒','点的东西上错了，或者特别难吃','路上堵得动不了，或者走错路迷路了','突然停电，或者电梯坏了','一通电话打进来，有急事打断了正在做的事','一点小磕碰：崴了脚、划破手指之类','饮料或者咖啡洒在了衣服上','被突然窜出来的狗或者虫子吓了一跳'],
-  odd:['碰到一个认识其中一个人的人，说漏了一件事','有小孩跑过来问路或者搭话','某样东西勾起了一段很久以前的回忆','旁边一桌或者路人在吵架，动静很大','自己想一件谁都没料到的小意外，可好可坏']};
-function offEvent(t,off){const p=num(off.evRate)??10;t.evGap=(t.evGap||0)+1;
-  if(p<=0||t.evGap<4||Math.random()*100>=p)return'';
-  const r=Math.random(),k=r<.42?'good':r<.84?'bad':'odd',L=OFF_EV[k],last=t.evLast||[];
-  let i,n=0;do i=Math.floor(Math.random()*L.length);while(last.includes(k+i)&&++n<9);
-  t.evGap=0;t.evLast=[...last,k+i].slice(-10);
-  return`【意外】这一段里发生一件${{good:'好事',bad:'不太顺的事',odd:'意想不到的事'}[k]}：${L[i]}。是件小事，正在亲热就当没这条。`}
 const saidGone=(c,t)=>(c.said||[]).filter(x=>Date.now()-x.t<36*3600e3&&!(t&&t.msgs.some(m=>m.from===c.id&&String(m.content||'').slice(0,60)===x.s)));
 const langOf=c=>String(c?.voice?.lang||'').trim();
 const LINK=new Map(),linksOf=t=>[...new Set(t.msgs.slice(-6).filter(m=>m.from==='me'&&!m.recalled&&typeof m.content==='string').flatMap(m=>m.content.match(/https?:\/\/[^\s<>"'，。）】]+/g)||[]))].slice(-2);
@@ -1565,11 +1554,9 @@ function buildCtx(t,o={}){
       ?`视频电话，${me.name}看得见你。第一行用（）写镜头里你此刻的样子，20到50字，每次不一样；下面写你说的话，一两句，一句一行。要挂就最后一行写 [挂断]。`
       :`语音电话，只写你说出口的话，一两句，一句一行。要挂就最后一行写 [挂断]。`);
   }else if(mode==='offline'){
-    rules.push(`旁白里${cname}用名字或第三人称，${me.name}用「你」。`,`${group?cname:'你'}和${me.name}现在面对面。`,`接下来做什么，${group?cname:'你'}自己拿主意。`,`不替${me.name}说话、做动作、做决定，${me.name}的部分留给${me.name}写。`);
+    rules.push(`${group?cname:'你'}和${me.name}现在面对面。`,`写成小说，${cname}用第三人称，${me.name}用「你」。`,`${me.name}的部分留给${me.name}写。`);
     if(group)rules.push(`${cname}都在场，各说各的话，各做各的事。`);
     {      const ln=curNarr[curNarr.length-1];if(ln&&ln.from!=='me')tail.push(`【接着写】${me.name}这轮没写，接着往后写。`)}
-    rules.push('写成小说。');
-    if(o.ev){const e=offEvent(t,off);if(e)tail.push(e)}
     {const phAll=t.msgs.filter((m,i)=>!m.recalled&&!isMark(m)&&(m.type!=='narr'||i<=curAt));let ph=phAll.filter(m=>hist.includes(m));if(ph.length<30)ph=phAll.slice(-30);
       const old=ph.some(m=>m.type==='narr'),who1=m=>m.from==='me'?me.name:charById(m.from)?.name||'?';let seg='';
       const seen=new Set(),line=m=>{const sk=m.type==='narr'?sumOf(t.msgs.indexOf(m)):null;if(sk&&seen.has(sk))return'';const k=m.type==='narr'?'之前见面时，已经结束':'手机上',h=old&&k!==seg?`（—— ${k} ——）\n`:'';seg=k;if(sk){seen.add(sk);return h+sk.sum}return h+(m.type==='narr'?who1(m)+'：'+wholeText(m.content,800):line1(m))};
@@ -2915,8 +2902,7 @@ chatPrefs(){const C=S.chat,o=S.offline;
       <label class="f">读最近几条<span class="inline"><input type="range" id="ch-ctx" min="6" max="200" step="2" data-s="chat" data-k="ctx" value="${C.ctx}"><output>${C.ctx}</output></span></label>
       <label class="f">每几条总结一次<span class="inline"><input type="range" id="ch-every" min="10" max="100" step="5" data-s="chat" data-k="sumEvery" value="${C.sumEvery}"><output>${C.sumEvery}</output></span></label></div>
     <div class="panel"><h2>见面</h2>
-      <label class="f">字数<input type="number" id="o-words" min="1" step="1" inputmode="numeric" data-s="off" data-k="words" data-null="1" value="${num(o.words)>0?o.words:''}"></label>
-      <label class="f">随机事件<span class="inline"><input type="range" id="o-ev" min="0" max="100" step="5" data-s="off" data-k="evRate" value="${o.evRate??10}"><output>${o.evRate??10}</output></span></label></div>
+      <label class="f">字数<input type="number" id="o-words" min="1" step="1" inputmode="numeric" data-s="off" data-k="words" data-null="1" value="${num(o.words)>0?o.words:''}"></label></div>
     <div class="panel"><h2>朋友圈</h2>
       <label class="f">几天一条<span class="inline"><input type="range" id="ch-post" min="1" max="30" step="1" data-s="chat" data-k="postDays" value="${C.postDays||4}"><output>${C.postDays||4}</output></span></label></div>`}},
 stickers(v){const G=S.stickers.groups,g=G.find(x=>x.id===v.gid)||G[0];v.gid=g?.id;
