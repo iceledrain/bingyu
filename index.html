@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.22.3';</script>
+<script>window.BYJ_VER='2026.12.22.4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -702,6 +702,36 @@ html:root.wp .pi .ic{box-shadow:none!important}
 .app:has(.mnp){--sky0:#5a5e66;--sky1:#a9acb3;--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.7);--line:rgba(255,255,255,.24)}html.dark .app:has(.mnp){--sky0:#15161a;--sky1:#3b3d44}.content.mnp{gap:0;padding:0}.mnp .sk{display:block;width:100%;height:auto;flex:none}
 .mnp text{fill:#fff;text-anchor:middle;font-size:11.5px;opacity:.72;font-variant-numeric:tabular-nums}.mnp text.n{font-size:42px;font-weight:200;opacity:1;font-variant-numeric:normal}.mnp .u{font-size:15px;font-weight:400}.mnp text.s{font-size:14px;opacity:.86}.mnp .ln{stroke:#fff;stroke-opacity:.26}.mnp text.l{text-anchor:start;font-size:14px;opacity:.95}.mnp text.e{text-anchor:end;font-size:14px;opacity:.95}.mnp text.q{font-size:10px;opacity:.6}.mnp .on text{opacity:1}
 .mnp .sp{flex:1 1 0;min-height:10px}.mnp .go{display:flex;justify-content:center;flex:none;padding:6px 0 max(26px,calc(var(--sab) + 6px))}.mnp .go button{background:none;border:0;border-bottom:1px solid currentColor;padding:3px 0 3px .2em;font:inherit;font-size:17px;color:inherit;letter-spacing:.2em;text-shadow:inherit}
+[data-a]{cursor:pointer}
+/* 论坛 */
+.fmh{display:inline-flex;gap:26px}.fmh button{background:none;border:0;padding:4px 2px;font:inherit;color:var(--muted);text-shadow:inherit}.fmh .on{color:var(--ink)}
+.fa{flex:none;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);box-sizing:border-box}.fa svg{width:66%;height:66%;fill:none;stroke:var(--deep);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+:is(.nws-c,.fds,.thr) p,:is(.nws-c,.fds,.thr) :is(h2,h3,h4){margin:0}:is(.nws-c,.fds,.thr) .none{text-align:center;color:var(--muted);padding:70px 0;font-size:14px}
+/* 报纸 */
+.content.nws-c{gap:0;padding:18px 22px max(26px,calc(var(--sab) + 6px))}.nws{flex:none}.nws,.nws h2,.nws h3,.nws h4,.clip,.clip h2{font-family:byjSong,"Songti SC",STSong,"Noto Serif CJK SC",serif}.nws-c .sp{flex:1 1 0;min-height:16px}
+.nws header{text-align:center;border-top:3px solid var(--ink);padding-top:3px}.nws header h2{border-top:1px solid var(--ink);padding:15px 0 11px .28em;font-size:41px;font-weight:700;letter-spacing:.28em;line-height:1.1}.nws header p{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);height:28px;padding:0 1px;font-size:11.5px;line-height:1;white-space:nowrap}
+.nws .no{display:flex;align-items:center}.nws .no button{background:none;border:0;padding:0 9px;height:28px;font:inherit;font-size:17px;line-height:1;color:inherit;text-shadow:inherit}
+.nws .ld{padding:18px 0 14px}.nws .ld h3{font-weight:700;line-height:1.34;letter-spacing:.02em;text-wrap:balance}.nws .ld h4{font-size:14px;font-weight:400;line-height:1.5;color:var(--deep);margin-top:9px}.nws .two{columns:2;column-gap:23px;column-rule:1px solid var(--line);margin-top:13px}.nws section p{font-size:13px;line-height:1.78;text-align:justify;overflow-wrap:anywhere}.nws .two p+p{text-indent:2em}
+.nws small{display:block;font-size:11.5px;line-height:1.5;color:var(--muted);margin-top:10px}.nws .cols{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}.nws .cols.one{grid-template-columns:1fr}.nws .cols section{min-width:0;padding:14px 11px 13px 0;display:flex;flex-direction:column}.nws .cols section+section{padding:14px 0 13px 11px;border-left:1px solid var(--line)}.nws .cols small{margin-top:auto;padding-top:10px}
+.nws .cols h3{font-size:16px;font-weight:700;line-height:1.42;margin-bottom:7px;text-wrap:balance}.nws .hole h3{letter-spacing:.3em}.nws .hole p{font-size:14.5px;line-height:1.8}.nws .hole .by{text-align:right;font-size:12px;color:var(--muted)}
+.nws .ad{padding-top:12px}.nws .ad p{font-size:12.5px;line-height:1.7;padding:7px 0}.nws .ad p+p{border-top:1px dotted var(--muted)}.nws .ad b{font-weight:700;margin-right:1em}.nws .ad i{font-style:normal;color:var(--muted);margin-left:.8em}
+.nws-c .go{display:flex;justify-content:center;align-items:center;min-height:44px;flex:none}.nws-c .go button{background:none;border:0;border-bottom:1px solid currentColor;padding:3px 0 3px .2em;font:inherit;font-size:16px;color:inherit;letter-spacing:.2em;text-shadow:inherit}
+/* 广场 */
+.content.fds{gap:0;padding:0 0 calc(30px + var(--sab))}.fds .ft{display:flex;justify-content:center;gap:34px;padding:12px 0 0;border-bottom:1px solid var(--line);flex:none}.fds .ft button{background:none;border:0;border-bottom:1px solid transparent;margin-bottom:-1px;padding:4px 2px 9px;font:inherit;font-size:15px;color:var(--muted);text-shadow:inherit}.fds .ft .on{color:var(--ink);border-color:var(--ink)}
+.fr{display:flex;justify-content:center;align-items:center;flex:none;width:100%;height:44px;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--muted);text-shadow:inherit}.fds .ls{flex:none;border-top:1px solid var(--line)}
+.fds article{display:flex;gap:12px;padding:15px 18px 6px;border-bottom:1px solid var(--line)}.fds article>.av{border-radius:50%;overflow:hidden}.fds article>div{flex:1;min-width:0}.fds .h{display:flex;align-items:baseline;gap:7px;font-size:14.5px;line-height:1.3}.fds .h b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(.fds,.thr) .h i{flex:none;font-style:normal;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;align-self:center;line-height:1.5}.fds .h span{flex:none;color:var(--muted);font-size:12.5px;margin-left:auto}
+.fds .x{font-size:15px;line-height:1.62;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}.fds .c{font-size:13px;line-height:1.5;color:var(--deep);margin-top:8px;padding-left:10px;border-left:1.5px solid var(--line);overflow-wrap:anywhere}.fds .c b{font-weight:400;color:var(--muted);margin-right:.7em}
+.fds .a{display:flex;margin-top:3px;color:var(--muted);font-size:12px}.fds .a>*{flex:0 0 92px;display:flex;align-items:center;gap:5px;height:34px;background:none;border:0;padding:0;font:inherit;color:inherit;text-shadow:inherit}.fds .a svg{width:17px;height:17px;stroke-width:1.4}.fds .a .on{color:var(--ink)}.fds .a .on svg{fill:currentColor}
+/* 楼 */
+.content.thr{gap:0;padding:0 22px 20px}.clip{flex:none;padding:20px 0 18px;border-bottom:3px double var(--ink)}.clip small{font-size:12px;color:var(--muted)}.clip h2{font-size:22px;font-weight:700;line-height:1.42;padding:6px 0 4px;text-wrap:balance}.thr .clip p{font-size:14.5px;line-height:1.85;text-align:justify;margin-top:6px;overflow-wrap:anywhere}
+.thr section{display:flex;padding:13px 0 14px;border-top:1px solid var(--line);flex:none;position:relative}.thr section:first-child,.clip+section{border-top:0}.thr em{flex:none;width:34px;font-style:normal;font-size:19px;font-weight:200;line-height:1.15;color:var(--muted)}.thr section>div{flex:1;min-width:0}.thr .h{display:flex;align-items:baseline;gap:7px;font-size:12.5px;color:var(--muted);line-height:1.4}.thr .h b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thr .h span{flex:none;margin-left:auto}.thr .x{font-size:15px;line-height:1.65;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere}.thr .x u{text-decoration:none;color:var(--muted);font-size:13px;margin-right:.6em}
+.thr .an::before{content:'';position:absolute;inset:0 -22px;background:var(--panel);opacity:.8}.thr .an>*{position:relative}.thr .an em{color:var(--ink)}.thr>.fr{border-top:1px solid var(--line)}.foot .alt{flex:none;background:none;border:0;padding:0;display:block;line-height:0}.foot .alt .av{border-radius:50%;overflow:hidden}
+/* 发帖 */
+.content.fcp{gap:18px}.fcp .who{display:flex;flex:none;justify-content:center;gap:34px;padding-top:10px}.fcp .who>div{display:flex;flex-direction:column;align-items:center;gap:6px;width:120px;opacity:.38;font-size:14px}.fcp .who>.on{opacity:1}.fcp .who .av{border-radius:50%;overflow:hidden}.fcp .who small{font-size:11px;color:var(--muted)}.fcp .who span:not(.av):not(.fa){line-height:24px}.content.fcp .who input{width:100%;height:24px;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:center;font:inherit;box-shadow:none;color:inherit}.fcp .who>div:not(.on) input{pointer-events:none}.content.fcp textarea{flex:none;min-height:180px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;padding:16px 4px;font-size:16px;line-height:1.7;resize:none}.content.fcp :is(input,textarea):focus-visible{outline:0}
+/* 有壁纸时跟别处一样垫一层玻璃 */
+html:root.wp :is(.nws,.fds,.thr,.fcp){--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.7);--line:rgba(255,255,255,.3);color:#fff;text-shadow:var(--gt)}html.wp .content.nws-c{padding:10px 8px max(20px,var(--sab));color:#fff;text-shadow:var(--gt)}html.wp .nws{background:var(--gl);border:1px solid var(--gr);border-radius:8px;box-shadow:var(--ge);padding:16px 15px 12px}html.wp :is(.fds,.thr) .fa,html.wp .foot .fa{background:rgba(255,255,255,.12)}html.wp .thr .an::before{background:rgba(255,255,255,.14);opacity:1}html.wp :is(.fds,.thr){background:var(--gl)}
+/* 桌面分页 */
+.pgw{flex:none;position:relative}.pgs{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:-8px -22px -22px;padding:8px 0 22px;overscroll-behavior-x:contain}.pgs::-webkit-scrollbar{display:none}.pgs .icons{flex:0 0 100%;box-sizing:border-box;padding-left:22px;padding-right:22px;scroll-snap-align:start;scroll-snap-stop:always;align-content:start}.pgd{position:absolute;left:0;right:0;bottom:-9px;display:flex;justify-content:center;gap:7px;pointer-events:none}.pgd i{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.2}.pgd .on{opacity:.6}html.wp .pgd i{background:#fff;opacity:.4}html.wp .pgd .on{opacity:.95}
 </style>
 </head>
 <body>
@@ -808,7 +838,7 @@ function mergeState(d){
   s.api=d.api&&Array.isArray(d.api.profiles)&&d.api.profiles.length?d.api:def().api;
   s.offline=Object.assign(def().offline,d.offline||{});
   for(const k of ['chars','books','presets','masks','threads','feed','events','days'])if(!Array.isArray(s[k]))s[k]=def()[k];
-  delete s.soc;delete s.qw;delete s.regex;if(!Array.isArray(s.rx))s.rx=[];if(s.tw){const P=new Set((s.tw.posts||[]).map(p=>p.id));if(Array.isArray(s.events))s.events=s.events.filter(e=>!P.has(e.pid));delete s.tw}(s.chars||[]).forEach(c=>delete c.twAt);delete s.memo;delete s.memoF;if(!Array.isArray(s.bill))s.bill=[];if(!Array.isArray(s.sleep))s.sleep=[];(s.chars||[]).forEach(c=>delete c.toy);if(s.billV===1){s.billV=2;const B2={'穿':'穿搭','房租水电':'居住'};for(const b of s.bill)if(B2[b.c])b.c=B2[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>B2[x]||x))]}
+  delete s.soc;delete s.qw;delete s.regex;if(!Array.isArray(s.rx))s.rx=[];if(s.tw){const P=new Set((s.tw.posts||[]).map(p=>p.id));if(Array.isArray(s.events))s.events=s.events.filter(e=>!P.has(e.pid));delete s.tw}(s.chars||[]).forEach(c=>delete c.twAt);delete s.memo;delete s.memoF;if(!Array.isArray(s.bill))s.bill=[];if(!Array.isArray(s.sleep))s.sleep=[];if(s.fm&&!(Array.isArray(s.fm.iss)&&Array.isArray(s.fm.posts)))delete s.fm;(s.chars||[]).forEach(c=>delete c.toy);if(s.billV===1){s.billV=2;const B2={'穿':'穿搭','房租水电':'居住'};for(const b of s.bill)if(B2[b.c])b.c=B2[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>B2[x]||x))]}
   if(!s.billV){s.billV=2;const BM={'食品烟酒':'吃喝','衣着':'穿搭','居住':'居住','生活用品及服务':'日用','交通通信':'交通','教育文化娱乐':'娱乐','医疗保健':'医疗','护肤':'日用','订阅':'娱乐','其他用品及服务':'其他','工资性收入':'工资','经营净收入':'奖金','财产净收入':'其他','转移净收入':'其他'};for(const b of s.bill)if(BM[b.c])b.c=BM[b.c];if(s.billC)for(const k of['out','in'])if(s.billC[k])s.billC[k]=[...new Set(s.billC[k].map(x=>BM[x]||x))]}if(s.look)delete s.look.memoList;
   
   delete s.music;
@@ -943,6 +973,8 @@ const ICONS={
   pin:SV('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
   weather:SV('<path d="M7.5 19h9.2a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.7-1A4.1 4.1 0 0 0 7.5 19z"/><path d="M4.6 4.8l1 1M9.2 2.8v1.4M2.4 9.2h1.4"/>'),
   preset:SV('<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="1.8" fill="currentColor"/><circle cx="15" cy="12" r="1.8" fill="currentColor"/><circle cx="8" cy="18" r="1.8" fill="currentColor"/>'),
+  forum:SV('<path d="M4.5 5.500h11.500v11.800a2.200 2.200 0 0 0 2.200 2.200H6.700a2.200 2.200 0 0 1-2.200-2.200z"/><path d="M16 9.500h3.500v7.800a2.200 2.200 0 0 1-1.800 2.200"/><path d="M7.600 9h5.300M7.600 12.200h5.300M7.600 15.400h3"/>'),
+  fmR:SV('<path d="M4.5 11.6a7 7 0 0 1 7-6.8h1a7 7 0 0 1 0 13.8H8.6l-3.7 2.2.7-3.8a6.7 6.700 0 0 1-1.100-5.400z"/>'),fmL:SV('<path d="M12 19.6S4.8 15.4 4.8 9.900A3.900 3.900 0 0 1 12 7.800a3.900 3.900 0 0 1 7.200 2.100c0 5.500-7.200 9.700-7.200 9.700z"/>'),fmS:SV('<path d="M12 15.500V4.200M8 8l4-3.900L16 8M5 13.500v5A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500v-5"/>'),
   sleep:SV('<path d="M19.5 14.3A8 8 0 0 1 9.7 4.5a8 8 0 1 0 9.8 9.8z"/>'),
   wallet:SV('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h1.5"/>'),
   gift:SV('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3.5-5-4-5-1.5S10 9 12 9zm0 0c1.5-3.5 5-4 5-1.5S14 9 12 9z"/>'),
@@ -952,7 +984,8 @@ const ICONS={
   cal:SV('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.7-2.6-3.3a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.3-2.6 3.3z" fill="currentColor" stroke="none"/>'),
 };
 const APPS=[
-  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'作息',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'settings',name:'设置',v:'settings'}];
+  {id:'messages',name:'聊天',v:'threads'},{id:'weather',name:'天气',v:'weather'},{id:'cal',name:'日历',v:'cal'},{id:'sleep',name:'作息',v:'sleep'},{id:'bill',name:'记账',v:'bill'},{id:'library',name:'世界书',v:'books'},{id:'preset',name:'预设',v:'presets'},{id:'settings',name:'设置',v:'settings'},
+  {id:'forum',name:'论坛',v:'forum'}];
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):0;
   return`<button class="ic-app" data-a="open" data-v="${a.v}" aria-label="${a.name}"><span class="ic-g">${ICONS[a.id]}${n?`<span class="badge">${n>99?'99+':n}</span>`:''}</span><span class="ic-n">${a.name}</span></button>`}
 
@@ -1110,8 +1143,8 @@ function sfx(k){if(!k||k==='off')return;try{sfxAC=sfxAC||new (window.AudioContex
   if(k==='drop'){tone('sine',520,1500,.09,.28);tone('sine',760,1900,.07,.07,.1)}
   else if(k==='ice'){tone('triangle',2650,2550,.26,.12);tone('sine',3950,3850,.18,.05);tone('triangle',2300,2220,.2,.07,.07)}
   else{tone('sine',280,900,.12,.26);tone('sine',420,1150,.1,.1,.09)}}
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('#home .ic-app,#home .hav,#home .hl2 button');if(!el||S.look.sfx==='off')return;
-  sfx(!el.classList.contains('ic-app')?'bubble':S.look.sfx||'drop')},{passive:true});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#home .hav,#home .hl2 button')&&S.look.sfx!=='off')sfx('bubble')},{passive:true});
+document.addEventListener('click',e=>{if(e.target.closest('#home .ic-app')&&S.look.sfx!=='off')sfx(S.look.sfx||'drop')},true);
 
 function fitHome(){document.querySelectorAll('#home .hm').forEach(hm=>{const kids=[...hm.children];kids.forEach(c=>c.style.zoom='');
   for(let i=0;i<4&&hm.scrollHeight>hm.clientHeight;i++){
@@ -1181,12 +1214,15 @@ function homeMid(){const c=moodChar()||S.chars.find(visible),t=c&&S.threads.find
 function homeWx(){const L=S.loc,w=L&&wxNow(L);if(!w)return'';const hr=t=>+(t||'').slice(0,2),nt=h=>w.rise&&w.set?(h<hr(w.rise)||h>hr(w.set)):(h<6||h>=18);
   return`<button class="hwx" data-a="open" data-v="weather" aria-label="天气"><span class="hw-l"><b>${w.temp}°</b><small>${esc(L.name)} · ${esc(w.desc)}</small></span><span class="hw-h">${wxHours(L,13).filter((x,i)=>i&&i%3===0).map(x=>`<i><small>${x.h}点</small>${WXI(x.d,nt(x.h))}<em>${x.t}°</em></i>`).join('')}</span></button>`}
 let homeDay='';
+// 一页八个，多了往左滑
+let homePg=0;const PG=[];for(let i=0;i<APPS.length;i+=8)PG.push(APPS.slice(i,i+8));
 function renderHome(){
   const d=locNow(),L=S.look,sc=$('#hm')?.scrollTop||0;homeDay=ds(d);
   homeEl.innerHTML=`<div class="hm" id="hm">
   <div class="hclock"><div class="hc-t">${pad(d.getHours())}:${pad(d.getMinutes())}</div><div class="hc-d"><span>${d.getMonth()+1}月${d.getDate()}日 周${WK[d.getDay()]}</span><i></i><span>${lunarText(d)}</span></div></div>
   ${homeMid()}
-  <nav class="icons" aria-label="应用">${APPS.map(appIcon).join('')}</nav></div>`;
+  <div class="pgw"><nav class="pgs" id="pgs" aria-label="应用">${PG.map(a=>`<div class="icons">${a.map(appIcon).join('')}</div>`).join('')}</nav>${PG.length>1?`<div class="pgd">${PG.map((_,i)=>`<i${i===homePg?' class="on"':''}></i>`).join('')}</div>`:''}</div></div>`;
+  {const g=$('#pgs');g.scrollLeft=homePg*g.clientWidth;g.addEventListener('scroll',()=>{const n=Math.round(g.scrollLeft/(g.clientWidth||1));if(n===homePg)return;homePg=n;homeEl.querySelectorAll('.pgd i').forEach((x,i)=>x.classList.toggle('on',i===n))},{passive:true})}
   const hmEl=$('#hm');if(hmEl)hmEl.scrollTop=sc;fitHome();paintCanvas();
   if(S.loc){const k=wxKey(S.loc),t0=(S.wx||{})[k]?.t;ensureWx(S.loc).then(()=>{if((S.wx||{})[k]?.t!==t0&&!isOpen())renderHome()})}
 }
@@ -1395,7 +1431,7 @@ function bodyText(m){switch(m.type){
   case'aside':return`[旁白:${m.content}]`;case'html':return m.src||'```html\n'+m.content+'\n```';case'loc':return`[定位:${m.content}${m.sub?' · '+m.sub:''}]`;case'hb':return`[红包:${m.amt}:${m.content||''}]（${HBS[m.state]||'还没收'}）`;case'tf':return`[转账:${m.amt}:${m.content||''}]（${HBS[m.state]||'还没收'}）`;case'candy':return`[给骨头:${m.amt}:${m.content||''}]`;
   case'img':return(m.vid?`[视频 ${m.dur||1}秒，按顺序截了${1+(m.frames||[]).length}张图]`:'[照片]')+(m.content?' '+m.content:'');case'pic':return`[图片:${m.content}]`;case'voice':return`[语音:${m.content}]`;
   case'call':return`[${m.kind==='video'?'视频':'语音'}通话 ${fmt(m.dur||0)}]\n${m.content}`;
-  case'share':return`[分享了一${m.kind==='song'?'首歌':'条朋友圈'}]《${m.title}》${m.sub?'（'+m.sub+'）':''}${m.text?'\n'+m.text:''}`;
+  case'share':return`[分享了一${m.kind==='song'?'首歌':m.kind==='fm'?m.np?'篇报道':'条论坛的帖子':'条朋友圈'}]《${m.title}》${m.sub?'（'+m.sub+'）':''}${m.text?'\n'+m.text:''}`;
   case'narr':return'[线下] '+m.content;
   case'fwd':return`[转发了一段聊天记录]《${m.title}》\n${(m.items||[]).map(x=>`${x.n}：${x.x}`).join('\n')}`;
   case'file':return`[文件:${m.name}${m.text!=null?'':'，打不开'}]`;
@@ -1741,7 +1777,7 @@ function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
     case'loc':return`<button class="locc" ${tap}><b>${esc(m.content)}</b>${m.sub?`<small>${esc(m.sub)}</small>`:''}<span class="lmap">${ICONS.pin}</span></button>`;
     case'voice':return`<button class="bub voice${m.open?' open':''}" data-a="voice" data-i="${i}"><span class="vrow">${ICONS.wave}<b>${m.dur||voiceDur(m.content)}″</b></span><span class="vtx">${esc(m.content)}</span></button>`;
     case'call':return`<details class="callcard"><summary>${m.kind==='video'?ICONS.video:ICONS.phone}<span>${m.kind==='video'?'视频':'语音'}通话 ${fmt(m.dur||0)}</span></summary><div>${esc(m.content||'（没说什么）')}</div></details>`;
-    case'share':{const K={song:['music','首歌'],post:['plaza','条朋友圈']}[m.kind]||['music','个东西'];
+    case'share':{const K={song:['music','首歌'],post:['plaza','条朋友圈'],fm:['forum',m.np?'篇报道':'条帖子']}[m.kind]||['music','个东西'];
       return`<button class="scard" data-a="shareOpen" data-i="${i}"><small>${ICONS[K[0]]}分享了一${K[1]}</small><b>${esc(m.title)}</b>${m.sub?`<span class="ss">${esc(m.sub)}</span>`:''}${m.text?`<p>${esc(m.text)}</p>`:''}</button>`}
     default:return`<button class="bub" ${tap}>${esc(m.content)}${mine?'':zhHTML(m)}</button>${m.q?`<span class="qt">↪ ${esc(m.q.who)}：${esc(m.q.text)}</span>`:''}`}}
 function msgsHTML(t){
@@ -2333,6 +2369,113 @@ const stkLines=t=>t.split('\n').map(l=>{const m=l.match(/(https?:\/\/[^\s"'，,|
 const fileBtn=(label,attrs)=>`<span class="btn o filebtn">${label}<input type="file" ${attrs}></span>`;
 const ROLE={system:'系统',user:'用户',assistant:'角色'},MODE={both:'线上+线下',online:'仅线上',offline:'仅线下'},LG={any:'含任意',all:'含全部',notAny:'不含任意',notAll:'不含全部'};
 
+// ===== 论坛：报纸、广场、楼 =====
+// S.fm：no 出到第几期，iss 每期报纸，posts 广场的帖子，me 用大号(me)还是小号(alt)，alt 小号的名字
+const FM=()=>S.fm||(S.fm={no:0,iss:[],posts:[],me:'alt',alt:''}),FMALT='路过一下',fmBusy=new Set();
+// 网友头像：照名字挑一个小图
+const FG={ghost:'<path d="M6 19.6V11a6 6 0 0 1 12 0v8.6l-2-1.7-2 1.7-2-1.7-2 1.7-2-1.7z"/><path d="M10 11v.01M14 11v.01" stroke-width="2"/>',
+cat:'<path d="M5.2 10.5V4.8l4 2.6h5.6l4-2.6v5.7a6.8 6.8 0 1 1-13.6 0z"/><path d="M9.3 11.4v.01M14.7 11.4v.01" stroke-width="2"/><path d="M10.8 14.2q.6.7 1.2 0q.6.7 1.2 0"/>',
+daikon:'<path d="M12 21c-3.2-2.6-4.6-6-4.2-9 .3-2.2 2-3.2 4.2-3.2s3.9 1 4.2 3.2c.4 3-1 6.4-4.2 9z"/><path d="M12 8.6V4.4M12 8.4c-.6-2-2-3-3.800-3.200M12 8.400c.6-2 2-3 3.800-3.200M9.400 13.400h2M12.800 16h1.600"/>',
+cup:'<path d="M5 9.400h11v4.800a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.600h1.300a2.400 2.400 0 0 1 0 4.800h-1.500M8.400 6.600V4.400M12.400 6.600V4.400"/>',
+clock:'<circle cx="12" cy="13" r="6.600"/><path d="M12 9.600V13l2.300 1.600M4.600 7.400 7.400 5M19.400 7.400 16.600 5M8 18.600l-1.400 1.800M16 18.600l1.400 1.800"/>',
+bear:'<circle cx="12" cy="13" r="6.600"/><path d="M7 8.600A2.400 2.400 0 1 1 10 6.700M17 8.600a2.400 2.400 0 1 0-3-1.900"/><path d="M9.600 12.400v.01M14.400 12.400v.01" stroke-width="2"/><path d="M11 15.400q1 .9 2 0"/>',
+rabbit:'<circle cx="12" cy="15" r="5.400"/><path d="M9.200 10.400C7.600 7 7.800 3.200 9.300 3.200s2 3.200 1.900 6.500M14.800 10.400c1.600-3.400 1.400-7.200-.1-7.200s-2 3.200-1.900 6.500"/><path d="M10.200 14.500v.01M13.800 14.500v.01" stroke-width="2"/>',
+umb:'<path d="M4 12.200a8 8 0 0 1 16 0zM12 12.200v5.600a2 2 0 0 1-4 0M12 4.200V2.800"/>',
+fish:'<path d="M3.400 12c3-5 8.800-5.600 12.600-1.200l4.200-3v8.400l-4.200-3C12.200 17.600 6.400 17 3.400 12z"/><path d="M7.600 11.200v.01" stroke-width="2"/>',
+mush:'<path d="M4 12a8 7.200 0 0 1 16 0zM9.600 12v5.200a2.400 2.400 0 0 0 4.800 0V12"/><path d="M9 8.600v.01M14 7.600v.01" stroke-width="2"/>',
+rice:'<path d="M12 4.200c2.400 0 7.800 8.600 7.800 11.600a3 3 0 0 1-3 3H7.200a3 3 0 0 1-3-3c0-3 5.400-11.600 7.800-11.600z"/><path d="M9 18.800v-4.600h6v4.600"/>',
+leaf:'<path d="M5 19C5 10.500 10 5 19 5c0 9-5.500 14-14 14zM5 19l7.500-7.500"/>',
+cactus:'<path d="M10 20V7a2 2 0 0 1 4 0v13M10 14.500H8.200a2 2 0 0 1-2-2V10.500M14 12.500h1.800a2 2 0 0 0 2-2V8.500M7 20h10"/>',
+planet:'<circle cx="12" cy="12" r="5"/><path d="M7.600 14.600c-2.900 1.900-4.700 3.500-4.200 4.200.7 1 5.700-1.300 10.600-4.900s8-7.300 7.300-8.300c-.500-.700-2.700.1-5.600 1.700"/>'};
+const fav=(k,s=40)=>`<span class="fa" style="--s:${s}px"><svg viewBox="0 0 24 24">${FG[k]||FG.ghost}</svg></span>`,
+  fgOf=n=>{const K=Object.keys(FG).slice(1);return n==='匿名'?'ghost':K[[...String(n)].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7)%K.length]};
+const fmMine=a=>a==='me'||a==='alt',fmSelf=()=>{const F=FM(),m=mask(),big=F.me==='me';return{au:big?'me':'alt',nm:big?(m.name==='user'?'我':m.name):F.alt||FMALT}};
+const fmFace=(p,s)=>p.au==='me'?av(mask(),s):fav(p.au==='alt'?'ghost':fgOf(p.nm),s);
+const fmDm=c=>S.threads.find(t=>t.type==='dm'&&t.chars[0]===c.id);
+// 跟拍谁：最近聊得最近的那个
+const fmCast=()=>{const at=c=>{const M=fmDm(c)?.msgs;return M?.length?M[M.length-1].t:0};return S.chars.filter(visible).sort((a,b)=>at(b)-at(a)).sort((a,b)=>!!String(b.persona||'').trim()-!!String(a.persona||'').trim())[0]};
+const fmU=c=>{const n=mask(c).name;return n==='user'?'和'+c.name+'聊天的人':n};
+const fmPieces=x=>[x.lead,x.side,x.hole].filter(Boolean),fmFind=id=>FM().posts.find(p=>p.id===id)||FM().iss.flatMap(fmPieces).find(p=>p.id===id),fmIssOf=id=>FM().iss.find(x=>fmPieces(x).some(p=>p.id===id));
+const fmRef=()=>{if(/^(forum|fmPost)$/.test(cur()?.v||''))render(true)};
+let fmFt=0;const fmFont=()=>{if(fmFt++)return;const l=document.createElement('link');l.rel='stylesheet';l.href='song/song.css';document.head.appendChild(l)};
+function fmRecent(c){const t=fmDm(c);if(!t)return'（还没聊过）';const me=fmU(c),L=t.msgs.filter(m=>m.type!=='sys'&&!m.recalled).slice(-20).map(m=>(m.from==='me'?me:c.name)+'：'+wholeText(pv(m).replace(/\s+/g,' '),160));
+  return[t.summary?'以前：'+wholeText(t.summary.replace(/\s+/g,' '),300):'',...L].filter(Boolean).join('\n')||'（还没聊过）'}
+function fmSys(c,scan){const me=mask(c),f=x=>macOf(x,c),L=loreBlock(loreHit(booksFor([c]),scan+' '+c.name).map(loreTx),f);
+  return whoTag(`【${c.name}】\n${f(c.persona)}\n\n【${fmU(c)}】\n${f(me.persona)||'没写。'}${L?'\n\n'+L:''}`,c.id)}
+// [标题] 开一块，> 昵称：话 是回复，别的是正文
+function fmParse(txt){const B=[];let b=null;txt=String(txt||'').replace(/[\[【](?:图片|照片|图)\s*[:：]\s*([^\]】]+)[\]】]/g,'（图：$1）');const cl=s=>String(s).replace(/^["“「『《]|["”」』》]$/g,'').trim();
+  for(let l of String(txt||'').replace(/\*\*|__/g,'').replace(/```\w*/g,'').split('\n')){l=l.trim();if(!l||/^[-—=*_·.。\s]{2,}$/.test(l)||/^[（(](?!图：)[^）)]*[）)]$/.test(l))continue;
+    const h=l.match(/^#*\s*[\[【]\s*([^\]】]{1,24}?)\s*[\]】]\s*[:：]?\s*(.*)$/);
+    if(h&&!/^(图片|照片|图|语音|表情)([:：]|$)|^本报/.test(h[1])){B.push(b={k:h[1],hd:h[2].trim(),tx:[],rp:[]});continue}
+    const h2=l.match(/^#*\s*(头条|二条|树洞|寻物|启事|招领|道歉)\s*[:：]\s*(.*)$/);if(h2){B.push(b={k:h2[1],hd:h2[2].trim(),tx:[],rp:[]});continue}
+    if(!b)continue;
+    const q=l.match(/^(?:[>＞》]+|[-–•·*])\s*(.+)$/),r=(q?q[1]:l).replace(/^\d+\s*[.、楼)）]\s*/,'').match(/^([^：:\s][^：:]{0,19}?)\s*[:：]\s*(.+)$/);
+    if((q||/^\d+\s*[.、楼]/.test(l))&&r)b.rp.push({nm:cl(r[1]).replace(/^@/,''),text:r[2].trim()});else if(q&&b.rp.length)b.rp[b.rp.length-1].text+='\n'+q[1];else b.tx.push(q?q[1]:l)}
+  return B}
+const fmReps=(L,c,alt,t0)=>{const n=L.length,now=Date.now(),t=t0||now-60e3*(n*7+5);return L.map((r,i)=>({id:uid(),nm:r.nm.slice(0,20),au:c&&(r.nm==='匿名'||r.nm===alt)?c.id:'n',text:r.text.slice(0,500),t:Math.round(t+(now-t)*(i+1)/(n+.2))}))};
+async function fmRun(k,f){if(fmBusy.has(k))return;fmBusy.add(k);fmRef();
+  try{await f();save()}catch(e){if(e.message)toast(e.message,5000)}finally{fmBusy.delete(k);fmRef()}}
+// 出一期报纸
+const fmIssue=()=>fmRun('iss',async()=>{const F=FM(),c=fmCast();if(!c)throw new Error('先加一个 TA');const n=F.no+1,U=fmU(c),rec=fmRecent(c),past=F.iss.slice(-3).map(x=>x.lead?.h).filter(Boolean).map(h=>'· '+h).join('\n');
+  const txt=await callAI(fmSys(c,rec),[{role:'user',content:`${c.name}和${U}最近的事：
+${rec}
+${past?`\n前几期的头条：\n${past}\n`:''}${F.mail?`\n有读者来信：\n${F.mail}\n`:''}
+你是《冰雨晚报》的编辑，出第${n}期。记者和读者都不认识他们，只是在外面碰巧看见了其中一个，或者两个都看见了，文章里叫「一名男子」「一名女子」这样。
+照这个样子写：
+
+[头条] 标题 | 副题
+碰见他们的事，写成一本正经的新闻，两三段，每段两三句。
+> 昵称：来信
+（来信写6封，其中一封是${c.name}自己寄的，昵称写「匿名」）
+[二条] 标题
+城里的另一件小事，一段。
+> 昵称：来信
+（写3封）
+[树洞]
+${c.name}匿名投的一两句心里话，没想过${U}会看到。
+> 昵称：来信
+（写3封）
+[寻物] 一句话
+[启事] 一句话`}],{max:3000,side:true});
+  const B=fmParse(txt),x={id:uid(),n,t:Date.now(),cid:c.id,ads:[],mine:[]},mk=(b,o)=>({id:uid(),t:x.t,cid:c.id,au:'n',text:b.tx.join('\n').slice(0,1600),rp:fmReps(b.rp,c),...o});
+  for(const b of B){const hd=()=>{let[h,...r]=b.hd.split(/\s*[|｜]\s*/);if(!h&&b.tx.length>1)h=b.tx.shift();const s=r.join(' ')||(/^副题[:：]/.test(b.tx[0]||'')?b.tx.shift().replace(/^副题[:：]\s*/,''):'');return{h:h.replace(/^标题[:：]\s*/,'').slice(0,60),sub:s.slice(0,60)}};
+    if(/头条/.test(b.k)&&!x.lead)x.lead=mk(b,hd());else if(/二条|要闻|社会/.test(b.k)&&!x.side)x.side=mk(b,hd());
+    else if(/树洞/.test(b.k)&&!x.hole){if(b.hd)b.tx.unshift(b.hd);x.hole=mk(b,{au:c.id,nm:'匿名',hole:1})}
+    else if(x.ads.length<4){const s=[b.hd,...b.tx].filter(Boolean).join(' ');if(s)x.ads.push({k:b.k.slice(0,6),text:s.slice(0,120)})}}
+  if(!x.lead?.text)throw new Error('这期没排出来，再试一次');
+  F.no=n;F.mail='';F.iss.push(x);if(F.iss.length>12)F.iss.splice(0,F.iss.length-12);
+  const v=cur();if(v?.v==='forum')delete v.i;else toast('新的一期印好了')});
+// 广场刷新
+const fmFeed=()=>fmRun('feed',async()=>{const F=FM(),c=fmCast();if(!c)throw new Error('先加一个 TA');const U=fmU(c),rec=fmRecent(c),old=F.posts.slice(-8).map(p=>`· ${p.nm}：${wholeText(p.text.replace(/\s+/g,' '),60)}`).join('\n');
+  const txt=await callAI(fmSys(c,rec),[{role:'user',content:`${c.name}和${U}最近的事：
+${rec}
+${old?`\n论坛上已经有的帖子：\n${old}\n`:''}
+写论坛上刚发的7条帖子，口语，长短不一。
+6条是陌生网友，各过各的日子，有的接着上面的帖子往下说。其中1条碰见了${c.name}或者${U}，不知道是谁。
+1条是${c.name}用小号${c.fmAlt?`「${c.fmAlt}」`:''}发的${c.fmAlt?'':'，网名自己起'}，以为${U}不知道这个号。
+每条这样写，回复0到3条：
+[昵称] 正文
+> 昵称：回复
+${c.name}那条这样写：
+[小号:网名] 正文`}],{max:2400,side:true});
+  const now=Date.now(),B=fmParse(txt),P=[];
+  for(const b of B){const a=b.k.match(/^小号\s*[:：]?\s*(.*)$/),nm=(a?a[1]||c.fmAlt||'匿名':b.k).slice(0,20),text=[b.hd,...b.tx].filter(Boolean).join('\n').slice(0,800);if(!text)continue;if(a&&a[1]&&!c.fmAlt)c.fmAlt=nm;P.push({id:uid(),cid:c.id,au:a?c.id:'n',nm:a?c.fmAlt||nm:nm,text,rp:b.rp})}
+  if(!P.length)throw new Error('没刷出来，再试一次');
+  let t=now;P.forEach(p=>{t-=Math.round((2+Math.random()*14)*60e3);p.t=t;p.lk=Math.floor(Math.random()**3*2400)+3;p.rp=fmReps(p.rp,c,c.fmAlt,t)});
+  F.posts.push(...P);F.posts.sort((a,b)=>a.t-b.t);if(F.posts.length>120)F.posts.splice(0,F.posts.length-120);
+  if(cur()?.v!=='forum')toast('广场有新帖子')});
+// 有人接话：q 是我刚说的那句
+const fmTalk=(id,q,n=3)=>fmRun(id,async()=>{const F=FM(),p=fmFind(id);if(!p)return;const c=charById(p.cid)||fmCast(),U=c?fmU(c):'',x=fmIssOf(id),his=c&&p.au===c.id,hn=his?p.nm:'匿名';
+  const fl=(q?p.rp.slice(0,-1):p.rp).slice(-14).map(r=>r.nm+'：'+r.text).join('\n'),sig=q?.nm||(fmMine(p.au)?p.nm:''),au=q?.au||p.au;
+  const ask=`${x?`《冰雨晚报》第${x.n}期${p.hole?'的树洞':''}`:'论坛上的一条帖子，发帖的叫「'+p.nm+'」'}：
+${p.h?p.h+'\n':''}${p.text}
+${fl?`\n${x?'读者来信':'回复'}：\n${fl}\n`:''}${q?`\n刚刚，「${q.nm}」${q.to?`回复「${q.tn}」`:''}：${q.text}\n`:''}
+${sig&&c?au==='me'?`「${sig}」就是${U}本人。\n`:`「${sig}」是${U}的小号，没有人知道，${c.name}也不知道。\n`:''}${c?his?`这是${c.name}写的，昵称「${hn}」，别人不知道是谁。${q?`${c.name}会回这句。`:''}\n`:`${c.name}也在看，想说话就用「匿名」。\n`:''}接着写${n}条新的，一行一条${q?'，有人接刚刚那句':''}。
+> 昵称：内容`;
+  const B=fmParse('[x]\n'+(await callAI(c?fmSys(c,ask):'',[{role:'user',content:ask}],{max:1200,side:true})).split('\n').map(l=>/^\s*[>＞》\-•·]/.test(l)||!/[:：]/.test(l)||/^\s*\*/.test(l)?l:'> '+l).join('\n'));
+  const L=(B[0]?.rp||[]).filter(r=>r.nm!==sig&&r.nm!=='昵称').slice(0,n+2);if(!L.length)throw new Error('没人回，再试一次');
+  p.rp.push(...fmReps(L,c,his?p.nm:c?.fmAlt,q?.t||(p.rp.length?p.rp[p.rp.length-1].t:p.t)));if(p.rp.length>80)p.rp.splice(0,p.rp.length-80)});
+addEventListener('touchend',()=>{const v=cur();if(v?.v==='forum'&&v.p==='f'&&isOpen()&&$('#content')?.scrollTop<-64)fmFeed()},{passive:true});
 const VIEWS={
 threads(v){dropBlank();
   const tab=['dm','people','find','me'].includes(v.tab)?v.tab:'dm',un=S.threads.reduce((n,t)=>n+(t.unread||0),0);
@@ -2465,6 +2608,22 @@ sleep(v){v.k=Math.floor(Date.now()/60e3);const N=nights(),now=Date.now(),td=ds(l
   return{title:'作息',cls:'wxbg mnp',right:`<button class="tb" data-a="slMore" aria-label="更多">${ICONS.plus}</button>`,body:`<svg class="sk" viewBox="0 0 393 628"><defs><clipPath id="mnC"><circle r="1"/></clipPath><g id="mnI"><image href="${MOON}" x="-1.012" y="-1.012" width="2.024" height="2.024" clip-path="url(#mnC)"/></g><radialGradient id="mh"><stop offset="0" stop-color="#fff" stop-opacity=".46"/><stop offset=".6" stop-color="#fff" stop-opacity=".21"/><stop offset=".78" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
     <g fill="#fff">${stars}</g><circle cx="196.5" cy="164" r="163" fill="url(#mh)" opacity="${F2(.35+.65*Math.max(0,Math.min(1,FL(n.m))))}"/><g${x?` data-a="slEdit" data-id="${x.id}"`:''}>${moonG('b',196.5,164,100,FL(n.m),13)}${x?`<text x="196.5" y="342" class="n">${big}</text><text x="196.5" y="371" class="s">${slHm(x.s)} 睡下${x.e?`　${slHm(x.e)} 醒`:''}</text>`:`<text x="196.5" y="350" class="s">${S.sleep.length?'没记':'睡前点一下「睡了」'}</text>`}</g>
     ${wk}<path d="M24 538H369" class="ln"/><text x="24" y="570" class="l">${u===td?'今天':'周'+WK[dOf(u).getDay()]}在冰雨机</text><text x="369" y="570" class="e">${slHs(um)}</text><g fill="#fff">${hr}</g>${[0,6,12,18,24].map(h=>`<text x="${F2(30+h*14.48-(h===24?15:0))}" y="622" class="q">${h}</text>`).join('')}</svg><i class="sp"></i><div class="go"><button data-a="${on?'slWake':'slGo'}">${on?'醒了':'睡了'}</button></div>`}},
+forum(v){fmFont();const F=FM(),p=v.p||(v.p=F.tab||'n'),D='<span class="dots"><i></i><i></i><i></i></span>',head=`<span class="fmh">${[['n','报纸'],['f','广场']].map(([k,l])=>`<button class="${p===k?'on':''}" data-a="fmTab" data-v="${k}">${l}</button>`).join('')}</span>`,right=`<button class="tb" data-a="fmNew" aria-label="发帖">${ICONS.plus}</button>`;
+  if(p==='n'){const i=Math.min(v.i??F.iss.length-1,F.iss.length-1),x=F.iss[i],d=locDate(x?.t||Date.now()),busyI=fmBusy.has('iss'),nl=n=>`<small>读者来信${n?` ${n} 封`:''}</small>`,ps=t=>String(t||'').split('\n').map(l=>`<p>${esc(l)}</p>`).join('');
+    const my=(x?.mine||[]).map(id=>F.posts.find(q=>q.id===id)).filter(Boolean),hl=h=>h.length>30?20:h.length>22?23:27,br=h=>{const a=h.split(/[\s　]+/);return a.length===2&&a.every(s=>s.length<=10)?a.map(esc).join('<br>'):esc(h)};
+    return{title:'论坛',head,right,cls:'nws-c',body:`<div class="nws"><header><h2>冰雨晚报</h2><p><span>${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}</span><span class="no">${i>0?`<button data-a="fmGoI" data-i="${i-1}" aria-label="上一期">‹</button>`:''}第 ${x?x.n:F.no+1} 期${i<F.iss.length-1?`<button data-a="fmGoI" data-i="${i+1}" aria-label="下一期">›</button>`:''}</span><span>售价一颗欢乐豆</span></p></header>
+      ${x?`<section class="ld" data-a="fmOpen" data-id="${x.lead.id}"><h3 style="font-size:${hl(x.lead.h)}px">${esc(x.lead.h)}</h3>${x.lead.sub?`<h4>${esc(x.lead.sub)}</h4>`:''}<div class="two">${ps(x.lead.text)}</div>${nl(x.lead.rp.length)}</section>
+      ${x.side||x.hole?`<div class="cols${x.side&&x.hole?'':' one'}">${x.side?`<section data-a="fmOpen" data-id="${x.side.id}"><h3>${br(x.side.h)}</h3>${ps(x.side.text)}${nl(x.side.rp.length)}</section>`:''}${x.hole?`<section class="hole" data-a="fmOpen" data-id="${x.hole.id}"><h3>树洞</h3>${ps(x.hole.text)}<p class="by">匿名</p>${nl(x.hole.rp.length)}</section>`:''}</div>`:''}
+      ${x.ads.length||my.length?`<section class="ad">${x.ads.map(a=>`<p><b>${esc(a.k)}</b>${esc(a.text)}</p>`).join('')}${my.map(q=>`<p data-a="fmOpen" data-id="${q.id}"><b>来稿</b>${esc(q.text)}<i>${esc(q.nm)}</i></p>`).join('')}</section>`:''}`:`<p class="none">${busyI?'第一期正在排版':'还没出过报'}</p>`}</div>
+      <i class="sp"></i><div class="go">${busyI?D:`<button data-a="fmIssue">${x?'出下一期':'出第一期'}</button>`}</div>`}}
+  const fo=v.fo,L=(fo?[...F.posts.filter(q=>charById(q.au)),...F.iss.map(x=>x.hole).filter(Boolean)]:F.posts).slice().sort((a,b)=>b.t-a.t),many=S.chars.filter(visible).length>1;
+  return{title:'论坛',head,right,cls:'fds',body:`<div class="ft"><button class="${fo?'':'on'}" data-a="fmFo">推荐</button><button class="${fo?'on':''}" data-a="fmFo" data-v="1">关注</button></div>${fmBusy.has('feed')?`<div class="fr">${D}</div>`:`<button class="fr" data-a="fmFeed">刷新</button>`}<div class="ls">${L.map(q=>{const c=charById(q.au),r=q.rp[0];return`<article data-a="fmOpen" data-id="${q.id}">${fmFace(q,40)}<div><p class="h"><b>${esc(q.nm)}</b>${c?`<i>${many?esc(dn(c))+'的':''}${q.hole?'树洞':'小号'}</i>`:fmMine(q.au)?'<i>我</i>':''}<span>${ago(q.t)}</span></p><p class="x">${esc(q.text)}</p>${r?`<p class="c"><b>${esc(r.nm)}</b>${esc(r.text)}</p>`:''}<p class="a"><span>${ICONS.fmR}${q.rp.length||''}</span><button class="${q.me?'on':''}" data-a="fmLike" data-id="${q.id}" aria-label="赞">${ICONS.fmL}${(q.lk||0)+(q.me?1:0)||''}</button><button data-a="fmShare" data-id="${q.id}" aria-label="分享">${ICONS.fmS}</button></p></div></article>`}).join('')}</div>${L.length?'':`<p class="none">${fo?'小号还没发过东西':'这里还没人'}</p>`}`}},
+fmPost(v){fmFont();const p=fmFind(v.id);if(!p)return{title:'不见了',body:''};const F=FM(),x=fmIssOf(p.id),big=F.me==='me',wait=fmBusy.has(p.id),op=r=>!x&&r.au===p.au&&r.nm===p.nm||p.hole&&r.au===p.au;
+  const fl=(r,k,o)=>{const c=charById(r.au);return`<section class="${c?'an':''}"${k>1||x?` data-a="fmRq" data-r="${r.id}" data-n="${k}"`:''}><em>${k}</em><div><p class="h"><b>${esc(r.nm)}</b>${o?'<i>楼主</i>':''}${fmMine(r.au)?'<i>我</i>':''}<span>${ago(r.t)}</span></p><p class="x">${r.to?`<u>回 ${r.to} 楼</u>`:''}${esc(r.text)}</p></div></section>`},b=x?1:2;
+  return{title:x?'读者来信':'帖子',cls:'thr',right:`<button class="tb" data-a="fmMenu" data-id="${p.id}" aria-label="更多">···</button>`,body:`${x?`<div class="clip"><small>冰雨晚报 第 ${x.n} 期${p.hole?' 树洞':''}</small>${p.h?`<h2>${esc(p.h)}</h2>`:''}${p.text.split('\n').map(l=>`<p>${esc(l)}</p>`).join('')}</div>`:fl(p,1,1)}${p.rp.map((r,i)=>fl(r,i+b,op(r))).join('')}${wait?`<div class="fr"><span class="dots"><i></i><i></i><i></i></span></div>`:`<button class="fr" data-a="fmMore">${x?'更多来信':'更多回复'}</button>`}`,
+    footCls:v.rq?'wrap':'',foot:(v.rq?`<div class="qbar"><span>↪ 回 ${v.rq.n} 楼 ${esc(v.rq.nm)}</span><button data-a="fmUnq" aria-label="取消">×</button></div>`:'')+`<button class="alt" data-a="fmMe" aria-label="换大号小号">${big?av(mask(),38):fav('ghost',38)}</button><textarea id="replyIn" rows="1" placeholder="用${big?'大号':'小号'}回" aria-label="回复"></textarea><button class="sq go" data-a="fmSend" aria-label="发">${ICONS.send}</button>`}},
+fmNew(v){const F=FM(),m=mask(),big=F.me==='me';return{title:'发帖',cls:'fcp',right:'<button class="tb" data-a="fmGo">发</button>',body:`<div class="who"><div class="${big?'on':''}" data-a="fmWho" data-v="me">${av(m,40)}<span>${esc(m.name==='user'?'我':m.name)}</span><small>大号</small></div><div class="${big?'':'on'}" data-a="fmWho" data-v="alt">${fav('ghost',40)}<input type="text" id="fmAlt" value="${esc(F.alt||FMALT)}" maxlength="16" aria-label="小号叫什么"><small>小号</small></div></div><textarea id="postIn" aria-label="写点什么"></textarea>`,
+  after(){const a=$('#fmAlt');a.addEventListener('input',()=>{F.alt=a.value.trim();save()});if(!v.k){v.k=1;$('#postIn').focus()}}}},
 bill(v){const td=ds(locNow()),p=['d','m','y'].includes(v.p)?v.p:'m';v.at||=td;const A=dOf(v.at),Y=A.getFullYear(),M=A.getMonth(),Q=Math.floor(M/3),p2=n=>String(n).padStart(2,'0'),sum=a=>a.reduce((s,b)=>s+b.amt,0),f2=n=>(Math.round(n*100)/100).toFixed(2);
   const [s0,s1]=p==='d'?[v.at,v.at]:p==='m'?[ds(new Date(Y,M,1)),ds(new Date(Y,M+1,0))]:p==='q'?[ds(new Date(Y,Q*3,1)),ds(new Date(Y,Q*3+3,0))]:[Y+'-01-01',Y+'-12-31'],e1=s1>td&&s0<=td?td:s1;
   const lab=p==='d'?`${Y}年${M+1}月${A.getDate()}日 周${WK[A.getDay()]}`:p==='m'?`${Y}年${M+1}月`:p==='q'?`${Y}年 第${'一二三四'[Q]}季度`:`${Y}年`;
@@ -2677,7 +2836,7 @@ const A={
     const t=dmFor(c.id);closeSheet();
     if(pushMine(t,{...pendShare})){pendShare=null;stack=[{v:'threads'}];go({v:'chat',id:t.id})}},
   shareOpen(el){const t=thread(cur().id),m=t?.msgs[+el.dataset.i];if(!m)return;const r=m.ref||{};
-    if(r.post&&S.feed.some(x=>x.id===r.post)){go({v:'post',id:r.post});return}
+    if(r.post&&S.feed.some(x=>x.id===r.post)){go({v:'post',id:r.post});return}if(r.fm&&fmFind(r.fm)){go({v:'fmPost',id:r.fm});return}
     sheet(`<h3>${esc(m.title)}</h3>${m.sub?`<p class="hint" style="text-align:center">${esc(m.sub)}</p>`:''}<div class="letter"><p>${esc(m.text||'（没有内容）')}</p></div>${CANCEL}`)},
   tab(el){const v=cur();v.tab=el.dataset.t||null;v.err=0;render()},
   tideOpen(el){const t=dmFor(el.dataset.id);stack=[{v:'threads'}];go({v:'chat',id:t.id})},
@@ -2946,6 +3105,19 @@ const A={
   slPick(el){const v=cur(),k=+el.dataset.i;v.i=v.i===k?undefined:k;render(true)},
   slMore(){const R=rest(),o=(a,l,x)=>`<button class="opt l" data-a="${a}"><span>${l}</span>${x===undefined?'':`<i>${x}</i>`}</button>`;sheet(o('slAdd','补一晚')+o('restBed','几点提醒睡觉',R.bed||'关')+o('restMax','每天玩多久提醒',R.max?slHs(R.max):'关')+CANCEL)},
   restBed(){sheet(`<label class="f">几点提醒睡觉<input type="time" id="rsB" value="${rest().bed||''}"></label><div class="btns"><button class="btn" data-a="restOk">好</button><button class="btn" data-a="restOff">关</button></div>${CANCEL}`)},
+  fmTab(el){const v=cur();v.p=FM().tab=el.dataset.v;save();render()},fmFo(el){cur().fo=!!el.dataset.v;render()},fmGoI(el){cur().i=+el.dataset.i;render()},
+  fmIssue(){fmIssue()},fmFeed(){fmFeed()},fmOpen(el){go({v:'fmPost',id:el.dataset.id})},fmNew(){go({v:'fmNew'})},
+  fmLike(el){const p=fmFind(el.dataset.id);if(!p)return;p.me=!p.me;save();render(true)},
+  fmShare(el){const p=fmFind(el.dataset.id);if(!p)return;const x=fmIssOf(p.id);closeSheet();shareSheet({type:'share',kind:'fm',np:x?1:0,title:p.h||(p.hole?'树洞':wholeText(p.text.replace(/\s+/g,' '),24)),sub:x?`冰雨晚报 第${x.n}期`:p.nm,text:[p.text,...p.rp.slice(0,4).map(r=>r.nm+'：'+r.text)].join('\n').slice(0,700),content:'',ref:{fm:p.id}})},
+  fmMenu(el){const id=el.dataset.id;sheet(`<button class="opt" data-a="fmShare" data-id="${id}">分享到聊天</button>${FM().posts.some(p=>p.id===id)?`<button class="opt" data-a="fmDel" data-id="${id}">删掉</button>`:''}${CANCEL}`)},
+  fmDel(el){const F=FM(),id=el.dataset.id;F.posts=F.posts.filter(p=>p.id!==id);F.iss.forEach(x=>x.mine=(x.mine||[]).filter(i=>i!==id));save();closeSheet();back()},
+  fmMe(){const F=FM();F.me=F.me==='me'?'alt':'me';save();render(true)},fmWho(el){const F=FM(),k=el.dataset.v;if(F.me===k)return;F.me=k;save();render(true)},
+  fmRq(el){const v=cur(),r=fmFind(v.id)?.rp.find(r=>r.id===el.dataset.r);if(!r)return;v.rq={id:r.id,n:+el.dataset.n,nm:r.nm};render(true);$('#replyIn')?.focus()},fmUnq(){delete cur().rq;render(true)},
+  fmMore(){fmTalk(cur().id,null,4)},
+  fmSend(){const v=cur(),p=fmFind(v.id),tx=$('#replyIn').value.trim();if(!p||!tx)return;if(fmBusy.has(p.id)){toast('等上一句回完');return}const q={id:uid(),...fmSelf(),text:tx.slice(0,500),t:Date.now(),...(v.rq?{to:v.rq.n,tn:v.rq.nm}:{})};
+    p.rp.push(q);FM().mail=`${q.nm}：${q.text}`;delete v.rq;$('#replyIn').value='';save();render(true);const c=$('#content');c.scrollTop=c.scrollHeight;fmTalk(p.id,q)},
+  fmGo(){const F=FM(),tx=$('#postIn').value.trim();if(!tx){toast('写点什么');return}const s=fmSelf(),p={id:uid(),cid:fmCast()?.id,...s,text:tx.slice(0,800),t:Date.now(),lk:0,rp:[]};
+    F.posts.push(p);F.mail=`${s.nm}：${p.text}`;const x=F.iss[F.iss.length-1];if(x)(x.mine||=[]).push(p.id);save();$('#postIn').value='';stack.pop();render(true);fmTalk(p.id,null,5)},
   restMax(){const R=rest();sheet(`<label class="f">每天玩几小时提醒<input type="number" id="rsM" min="0" step="0.5" inputmode="decimal" value="${R.max?R.max/60:''}"></label><div class="btns"><button class="btn" data-a="restOk">好</button><button class="btn" data-a="restOff">关</button></div>${CANCEL}`)},
   restOk(){const R=rest(),b=$('#rsB'),m=$('#rsM');if(b){if(R.bed!==b.value)delete R.bs;R.bed=b.value}if(m){const n=Math.max(0,Math.round((parseFloat(m.value)||0)*60));if(R.max!==n)delete R.ms;R.max=n}save();closeSheet();render(true)},
   restOff(){const R=rest();if($('#rsB'))R.bed='';else R.max=0;save();closeSheet();render(true)},
