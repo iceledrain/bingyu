@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.22.12';</script>
+<script>window.BYJ_VER='2026.12.22.13';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1537,7 +1537,7 @@ function buildCtx(t,o={}){
     late.push(`【上次见面】（${md.getMonth()+1}月${md.getDate()}日 ${pad(md.getHours())}:${pad(md.getMinutes())}，已结束）\n${txt.length>3000?'…'+txt.slice(-3000):txt}`)}
   {const ms=t.msgs.filter(m=>m.type!=='sys'),g=ms.length>1?(o.pro?Date.now():ms[ms.length-1].t)-ms[ms.length-(o.pro?1:2)].t:0;
     let j=ms.length-1;while(j>0&&ms[j].from==='me')j--;const dd=ms[j]?dayDiff(ms[j].t):0;
-    tail.push('【现在】'+nowText()+(ms.length>1?(g<60e3?'，上一条是刚刚发的':`，距上一条${gapText(g)}`):'')+(dd>0?(Date.now()-ms[j].t<4*3600e3?`\n刚过零点，日期变成${dayLabel(Date.now())}了。`:`\n上次聊是${dayWord(dd)}（${dayLabel(ms[j].t)}），已经是新的一天。记录里的「今天」「明天」是按那天说的；现在的今天是${dayLabel(Date.now())}。`):''));
+    tail.push('【现在】'+nowText()+(ms.length>1?(g<60e3?'，上一条是刚刚发的':`，距上一条${gapText(g)}`):'')+(dd>0?(Date.now()-ms[j].t<4*3600e3?`\n刚过零点，日期变成${dayLabel(Date.now())}了。`:`\n上次聊是${dayWord(dd)}（${dayLabel(ms[j].t)}），今天是${dayLabel(Date.now())}。`):''));
     const wd=worldFor(chars);if(wd)tail.push(wd);
     if(!group){const pn=perNote(me.name);if(pn&&t.perAt!==ds(locNow())){tail.push(pn);perSaid=1}}
     if(!group&&mode==='online'){const bl=billNote(me.name);if(bl)tail.push(bl);const pend=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(pend)tail.push(`${me.name}给你发了${pend.type==='hb'?'红包':'转账'} ¥${pend.amt}${pend.content?'：'+pend.content:''}，还没收。收就写 [收下]，不收写 [退回]。`)}
@@ -1545,8 +1545,8 @@ function buildCtx(t,o={}){
     const d0=ds(locNow());if(myDays(me).some(x=>x.in===0&&chars.some(c=>c.id===x.who))&&t.msgs.some(m=>m.from==='me'&&ds(locDate(m.t))===d0&&/生日快乐|happy birthday/i.test(m.content||'')))tail.push(`【生日】${me.name}今天说过生日快乐了。`);
     }
   const el=[...new Set(chars.flatMap(c=>elsewhere(c,t.id)))];const others=group?[]:[...new Set(S.threads.filter(x=>x.type==='group'&&chars[0]&&x.chars.includes(chars[0].id)).flatMap(x=>x.chars).filter(id=>id!==chars[0].id).map(id=>charById(id)?.name).filter(Boolean))];
-  if(el.length)tail.push('【最近别处的事】'+(others.length?'（群里的事你都看见了，想提就提，这里只回这里的话）':'')+'\n'+el.join('\n'));
-  if(others.length)ctxs.push(mode==='offline'?`【只有两个人】在场的只有${cname}和${me.name}。${others.join('、')}在别处，只在话里提起，${me.name}写了他们来才出场。`:`【这是私聊】只有${cname}和${me.name}两个人，${others.join('、')}看不到这里。`);
+  if(el.length)tail.push('【最近别处的事】\n'+el.join('\n'));
+  if(others.length)ctxs.push(mode==='offline'?`【只有两个人】在场的只有${cname}和${me.name}。${others.join('、')}在别处。`:`【这是私聊】只有${cname}和${me.name}两个人，${others.join('、')}看不到这里。`);
   {const kn=chars.map(x=>{const o=S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id||y.name===c.name)&&knows(x,c)).map(c=>c.name).slice(0,8);return o.length?`${x.name}认识${o.join('、')}`:''}).filter(Boolean);
     if(kn.length)ctxs.push(`【认识的人】${kn.join('；')}。`)}
   if(mode==='call'){const video=o.kind==='video';
@@ -1555,19 +1555,18 @@ function buildCtx(t,o={}){
       :`语音电话，只写你说出口的话，一句一行。要挂就写 [挂断]。`);
   }else if(mode==='offline'){
     rules.push(`${group?cname:'你'}和${me.name}现在面对面。`,`写成小说，${cname}用第三人称，${me.name}用「你」。`,`${me.name}的部分留给${me.name}写。`);
-    if(group)rules.push(`${cname}都在场，各说各的话，各做各的事。`);
     {      const ln=curNarr[curNarr.length-1];if(ln&&ln.from!=='me')tail.push(`【接着写】${me.name}这轮没写，接着往后写。`)}
     {const phAll=t.msgs.filter((m,i)=>!m.recalled&&!isPeek(m)&&!isMark(m)&&(m.type!=='narr'||i<=curAt));let ph=phAll.filter(m=>hist.includes(m));if(ph.length<30)ph=phAll.slice(-30);
       const old=ph.some(m=>m.type==='narr'),who1=m=>m.from==='me'?me.name:charById(m.from)?.name||'?';let seg='';
       const seen=new Set(),line=m=>{const sk=m.type==='narr'?sumOf(t.msgs.indexOf(m)):null;if(sk&&seen.has(sk))return'';const k=m.type==='narr'?'之前见面时，已经结束':'手机上',h=old&&k!==seg?`（—— ${k} ——）\n`:'';seg=k;if(sk){seen.add(sk);return h+sk.sum}return h+(m.type==='narr'?who1(m)+'：'+wholeText(m.content,800):line1(m))};
       const line1=m=>m.type==='sys'?`（${sysAI(m.content,me.name)}）`:(m.from==='me'?me.name:charById(m.from)?.name||'?')+'：'+(m.type==='call'?`[${m.kind==='video'?'视频':'语音'}通话] ${String(m.content||'').replace(/\n/g,' / ')}`:pv(m));
-      const lastBg=ph[ph.length-1];if(lastBg&&lastBg.type!=='narr'&&!curNarr.some(m=>m.from!=='me'))tail.push(`【刚见面】接着手机上聊到的地方往下写。${old?'这是新的一次见面。':''}`);
-      if(ph.length)late.push((old?`【这次见面之前】（按先后排：之前的见面已经结束，后来在手机上聊，现在是新的一次见面。只是背景）\n`:`【见面前在手机上聊的】（只是背景）\n`)+ph.map(line).filter(Boolean).join('\n'))}
+      const lastBg=ph[ph.length-1];if(lastBg&&lastBg.type!=='narr'&&!curNarr.some(m=>m.from!=='me'))tail.push(`【刚见面】接着手机上聊到的地方往下写。`);
+      if(ph.length)late.push((old?`【这次见面之前】（只是背景）\n`:`【见面前在手机上聊的】（只是背景）\n`)+ph.map(line).filter(Boolean).join('\n'))}
   }else{
     rules.push(group?`这是手机群聊，只写${cname}发的，谁有话谁开口。一行一个气泡，每行前面写 名字：`
       :`你在手机上跟${me.name}发消息，一行一个气泡。`);
     if(!group&&chars[0]&&mode==='online'){const lg=leftGroups(chars[0]);if(lg.length)ctxs.push(`【退过的群】你退了${lg.map(g=>'「'+threadTitle(g)+'」').join('、')}，想回去就写 [回群]。`)}
-    {const lastReal=[...t.msgs].reverse().find(m=>m.type!=='sys');if(lastReal?.type==='narr')tail.push(`【刚分开】刚见过面，现在回到手机上。带着那时的情绪，照聊天的样子发消息。`)}
+    {const lastReal=[...t.msgs].reverse().find(m=>m.type!=='sys');if(lastReal?.type==='narr')tail.push(`【刚分开】刚见过面，现在回到手机上。`)}
     const hs=n=>[...n].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),st=allStickers().map(s=>s.name).filter(Boolean).sort((x,y)=>hs(x)-hs(y)||(x<y?-1:1)).slice(0,300);
     const inv=group?S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id)).map(c=>c.name):[];
     rules.push('能用的，单独占一行：[图片:内容] [语音:内容] '+(st.length?'[表情:名字]（有：'+st.join('、')+'） ':'')+(group?'[定位:地点] [退群]'+(inv.length?' [邀请:名字]（能拉：'+inv.join('、')+'）':''):'[拍一拍] [转账:金额:备注] [定位:地点] [语音通话] [视频通话]'));
@@ -1591,7 +1590,7 @@ function buildCtx(t,o={}){
   [...items.filter(inChat),...LH.filter(e=>e.pos==='depth').map(e=>({depth:+e.depth||0,content:'【世界书】\n'+loreTx(e)}))].map(i=>({i,d:Math.max(0,Math.floor(+i.depth))})).sort((a,b)=>b.d-a.d).forEach(({i})=>{const x=mac(i.content);if(String(x).trim())late.push(x)});
   {const L=chars.filter(langOf);if(L.length)rules.push(`语言：${L.map(c=>`${c.name}开口只说${langOf(c)}`).join('，')}，方括号里的标签名照写`)}
   if(tail.length){let k=msgs.length;while(k>0&&(msgs[k-1].dep||msgs[k-1].role==='user'&&!msgs[k-1].bg)&&k>pre.length)k--;const last=msgs.slice(k).some(x=>!x.dep);
-    msgs.splice(k,0,{role:'user',content:`（此刻的情况，系统告诉你的）\n`+tail.join('\n\n')+(last?`\n\n（下面是${me.name}${mode==='online'?'刚发的':'发的'}）`:'')})}
+    msgs.splice(k,0,{role:'user',content:`（此刻的情况）\n`+tail.join('\n\n')+(last?`\n\n（下面是${me.name}${mode==='online'?'刚发的':'发的'}）`:'')})}
   if(mode==='offline'&&num(off.words)>0){const w=num(off.words),note=`（${w}字左右）`,last=msgs[msgs.length-1];
     if(last&&last.role==='user')last.content+='\n\n'+note;else msgs.push({role:'user',content:note})}
   const tx=a=>a.map(o=>o.x).filter(Boolean);
@@ -1876,8 +1875,8 @@ async function reply(t,extra,stamps,free){
     await linkLoad(t);if(sc.off)return;const ctx=buildCtx(t,{ev:1,pro:!!extra}),at=t.msgs.length,tg=extra?{tag:'auto'}:{};if(extra)ctx.msgs.push({role:'user',content:extra});
     const offMax=ctx.mode==='offline'&&num(S.offline.words)>0?{max:Math.max((num(api()?.maxTokens)||2048)-4096,Math.round((num(S.offline.words)||1000)*3)+2000)}:{};
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off||blockedT(t))return;
-    if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。开口，照原来的格式回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
-    for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（上面写到一半断了。从断掉的那个字接着把这一段写完，不重复前面，不另起开头。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
+    if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
+    for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（写到一半断了，从断的那个字接着写。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
     if(sc.off||blockedT(t))return;const ak=[],hk=[];if(ctx.mode==='online')r.text=fxCards(r.text,hk);ctx.hk=hk;if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】]+)[\]】][ \t]*$/gm,(_,x)=>S.chat.noAside?'':`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
     applyMood(ctx,ex);applyActs(ctx,ex);
     if(t.type==='dm'&&ctx.chars[0])for(const a of ex.acts){if(a!=='收下'&&a!=='退回')continue;const m=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(!m)break;m.state=a==='收下'?'got':'back';if(a==='退回')S.wallet=Math.round(((+S.wallet||0)+m.amt)*100)/100;sysMsg(t,`${dn(ctx.chars[0])}${a==='收下'?'收下了':'退回了'}你的${m.type==='hb'?'红包':'转账'}`)}
@@ -1958,7 +1957,7 @@ async function charReply(p,c,toWhat,toId,toName){
   const thr=(p.replies||[]).slice(-10).map(r=>authorOf(r.author,r).name+'：'+r.text).join('\n');
   const imgs=postPics(p).filter(x=>!x.desc&&/^data:image/.test(x.img||'')).slice(0,3).map(x=>x.img);
   const ask=`${p.author===c.id?'你自己':a.name}发的朋友圈：「${postDesc(p)}」${imgs.length?'（照片附在后面）':''}\n${thr?'评论区：\n'+thr+'\n':''}${toId?`${who}的评论：「${toWhat}」\n写${c.name}回复${who}的评论`:`${toWhat?`${who}刚刚评论：「${toWhat}」\n`:''}写${c.name}的一条评论`}。只输出内容。`;
-  const sys=sysFor(c,charLore(c,postDesc(p)+'\n'+thr+'\n'+(toWhat||''))+'你在刷微信朋友圈。'+extraFor(c));
+  const sys=sysFor(c,charLore(c,postDesc(p)+'\n'+thr+'\n'+(toWhat||''))+extraFor(c).trimStart());
   let txt;try{txt=await callAI(sys,[{role:'user',content:ask,...(imgs.length?{imgs}:{})}],{max:1024,side:true})}catch(e){if(!imgs.length)throw e;txt=await callAI(sys,[{role:'user',content:ask}],{max:1024,side:true})}
   const line=(String(txt).split('\n').map(s=>s.trim()).filter(Boolean)[0]||'').replace(new RegExp('^'+c.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:：]\\s*'),'').replace(/^["“「]|["”」]$/g,'');if(!line)return;
   const rr={id:uid(),author:c.id,text:line,t:Date.now(),likes:[],...(toId?{to:toId}:{})};(p.replies||=[]).push(rr);
@@ -1971,7 +1970,7 @@ async function charPost(c){
   const recent=t?t.msgs.filter(m=>!isPeek(m)).slice(-12).map(m=>m.type==='sys'?`（${sysAI(m.content,me.name)}）`:(m.from==='me'?me.name:c.name)+'：'+pv(m)).join('\n'):'';
   const before=S.feed.filter(p=>p.author===c.id).slice(-4).map(postDesc);
   const st=statusOf(c),wd=worldFor([c]);
-  const txt=await callAI(sysFor(c,charLore(c,recent)+'你在发微信朋友圈。'+extraFor(c)+(st==='sleep'?'':`，${c.name}${STATUS_TXT[st]}`)+(wd?'\n\n'+wd:'')),[{role:'user',content:(recent?`最近和${me.name}的聊天（只是背景）：\n${recent}\n\n`:'')+(before.length?`你最近发过的朋友圈：\n${before.join('\n')}\n\n`:'')+
+  const txt=await callAI(sysFor(c,charLore(c,recent)+extraFor(c).trimStart()+(st==='sleep'?'':`，${c.name}${STATUS_TXT[st]}`)+(wd?'\n\n'+wd:'')),[{role:'user',content:(before.length?`你最近发过的朋友圈：\n${before.join('\n')}\n\n`:'')+
     `${c.name}发一条朋友圈。要配图就写 [图片:内容]。`}],{max:1024,side:true,temp:1.05});
   const pics=[],lines=[];
   for(const l of String(txt).split('\n')){let rest=l;for(const m of l.matchAll(/\[(?:图片|照片|图)[:：]\s*([^\]]+)\]/g)){pics.push({desc:m[1].trim()});rest=rest.replace(m[0],'')}rest=rest.trim();if(rest)lines.push(rest)}
