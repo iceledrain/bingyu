@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.23.8';</script>
+<script>window.BYJ_VER='2026.12.23.9';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -944,7 +944,8 @@ for(const K of['evWipe','memWipe'])if(!s[K]||typeof s[K]!=='object')s[K]={};if(!
   return s;
 }
 // 旧存档里少了哪样就补成空的，别让一处缺口把整页卡住
-function fillGap(s){const ob=x=>x&&typeof x==='object',ar=(o,k)=>o[k]=Array.isArray(o[k])?o[k].filter(x=>x!=null):[],st=(o,...K)=>K.forEach(k=>{if(typeof o[k]!=='string')o[k]=o[k]==null?'':String(o[k])});
+function fillGap(s){for(const t of s.threads)for(const k of['summary','big','todo','wish','keep','sumUpTo'])if(t)delete t[k];for(const c of s.chars)if(c)for(const k of['longMem','memT','memAt'])delete c[k];
+  const ob=x=>x&&typeof x==='object',ar=(o,k)=>o[k]=Array.isArray(o[k])?o[k].filter(x=>x!=null):[],st=(o,...K)=>K.forEach(k=>{if(typeof o[k]!=='string')o[k]=o[k]==null?'':String(o[k])});
   for(const k of['chars','books','presets','masks','threads','feed','events','days'])s[k]=s[k].filter(ob);
   s.threads.forEach(t=>{ar(t,'chars');t.msgs=ar(t,'msgs').filter(ob)});s.books.forEach(b=>ar(b,'entries'));
   s.stickers.groups=s.stickers.groups.filter(ob);s.stickers.groups.forEach(g=>ar(g,'items').forEach(x=>st(x,'name')));
@@ -1524,11 +1525,6 @@ function elsewhere(c,exceptId,lo=0,hi=Infinity){const me=mask(c),from=Math.max((
   const out=[...ev,...gl,...dl].sort((a,b)=>a.t-b.t).slice(-20).map(x=>x.s);
   if(lo)return out;
   if(dm?.summary)out.unshift('· 你们私聊的前情：'+dm.summary.replace(/\s+/g,' ').slice(0,300));if(c.longMem)out.unshift('· 很久以前：'+c.longMem);return out}
-const memBusy=new Set();
-async function memRoll(c){if(memBusy.has(c.id))return;const lim=Date.now()-30*864e5,old=eventsFor(c,0).filter(e=>e.t<=lim&&e.t>(c.memAt||0));
-  if(old.length<8||!api(c)?.key)return;const cut=old[old.length-1].t;memBusy.add(c.id);
-  try{const txt=await callAI(`你在帮${c.name}整理很久以前的记忆。`,[{role:'user',content:`${c.name}原来记得的很久以前的事：${c.longMem||'（没有）'}\n\n又有这些事情变成了很久以前：\n${old.map(e=>'· '+new Date(e.t).toLocaleDateString()+' '+e.text).join('\n')}\n\n把它们合并成一段${c.name}第一人称「我」写的长期记忆，保留重要的人、事、感受和约定，500字以内。只输出这段记忆。`}],{max:1024,side:true,who:c.id});
-    if(txt&&(c.memAt||0)<cut){c.longMem=txt.trim().slice(0,700);c.memT=Date.now();c.memAt=cut}save()}catch(e){}finally{memBusy.delete(c.id)}}
 const wholeText=(x,n)=>{x=String(x||'').trim();if(x.length<=n)return x;const h=x.slice(0,n),i=Math.max(...[...'。！？!?…~～\n'].map(k=>h.lastIndexOf(k)));return i>n/3?h.slice(0,i+1).trim():h};
 const langOf=c=>String(c?.voice?.lang||'').trim();
 const LINK=new Map(),linksOf=t=>[...new Set(t.msgs.slice(-6).filter(m=>m.from==='me'&&!m.recalled&&typeof m.content==='string').flatMap(m=>m.content.match(/https?:\/\/[^\s<>"'，。）】]+/g)||[]))].slice(-2);
@@ -1537,7 +1533,7 @@ function buildCtx(t,o={}){
   const chars=t.chars.map(charById).filter(Boolean),me=mask(t),P=presetOf(t.type==='group'?[]:chars),mode=o.mode||t.mode||'online',group=t.type==='group',C=S.chat,im=mode==='call'?'online':mode;
   const cname=chars.length===1?chars[0].name:chars.map(c=>c.name).join('、');
   const mac=s=>String(s||'').replaceAll('{{char}}',cname).replaceAll('{{user}}',me.name);
-  const n=Math.max(4,num(C.ctx)||40),every=Math.max(10,num(C.sumEvery)||30);
+  const n=Math.max(4,num(C.ctx)||40),every=20;
   const hist=t.msgs.slice(Math.floor(Math.max(0,t.msgs.length-n-every,Math.min(t.sumUpTo||0,t.msgs.length-n))/20)*20);
   const meetAt=(()=>{for(let i=t.msgs.length-1;i>=0;i--){const m=t.msgs[i];if(isMark(m)&&/见面|线下$/.test(m.content||''))return i}return -1})();
   const lastMeet=meetAt<0?[]:t.msgs.slice(meetAt+1).filter(m=>m.type==='narr'),histStart=t.msgs.length-hist.length;
@@ -1825,7 +1821,7 @@ function richBody(t,m,i,mine){const tap=`data-a="msg" data-i="${i}"`;
 function msgsHTML(t){
   let h='',last=0,run=0;const lim=(cur()?.id===t.id&&cur().more)||120,st=Math.max(0,t.msgs.length-lim),off=t.mode==='offline';
   const flush=()=>{if(run)h+=`<button class="stamp" data-a="meetGo">${tr(`见面 · ${run} 段`,`Met up · ${run}`)}</button>`;run=0};
-  if(hasSum(t))h+=`<button class="sumcard" data-a="editSummary">${ICONS.drop.replace('<svg','<svg width="12" height="12"')} ${tr('前情总结','Summary')}</button>`;
+
   if(st)h+=`<button class="more" data-a="moreMsgs">${tr(`看更早的 ${st} 条`,`Load ${st} Earlier`)}</button>`;
   t.msgs.forEach((m,i)=>{if(i<st)return;
     if(off){if(m.type!=='narr'&&!isMark(m))return;if(isMark(m)){if(m.content!=='回到线上'&&!/线上$/.test(m.content))h+=`<div class="stamp">${ago(m.t)} · ${hm(m.t)}</div>`;last=m.t;return}}
@@ -1929,32 +1925,12 @@ async function reply(t,extra,stamps,free){
     if(t.type==='dm'&&cur()?.id===t.id&&cur().v==='chat')render(true);
     if(!isOpen())renderHome();
     if(callAct&&!ctx.group&&!call)setTimeout(()=>incomingCall(t,callAct==='视频通话'?'video':'voice'),1500);
-    maybeSummarize(t);
   }catch(e){if(!sc.off)toast(e.message,5600)}
   finally{if(STOP.get(t.id)===sc)STOP.delete(t.id);busy.delete(t.id);onThreadUpdate(t)}
 }
 
 
-let summing=false;
 const sumBlock=t=>[t.summary?'【前情】\n'+t.summary:'',t.big?'【一起经历的大事】\n'+t.big:'',t.todo?'【答应了还没做的】\n'+t.todo:'',t.wish?'【心愿】\n'+t.wish:''].filter(Boolean).join('\n');
-const hasSum=t=>!!(t.summary||t.big||t.todo||t.wish);
-async function summarize(t,manual){
-  const n=Math.max(4,num(S.chat.ctx)||40);const from=t.sumUpTo||0;const to=Math.max(from,t.msgs.length-(manual?Math.min(n,10):n));
-  const chunk=t.msgs.slice(from,to);if(!chunk.length){if(manual)toast('还没有需要总结的旧消息');return}
-  const me=mask(t),c=t.type==='dm'?charById(t.chars[0]):null,log=(()=>{let k0='';return chunk.filter(m=>!isPeek(m)).map(m=>{const k=m.t?dayLabel(m.t):'';const h=k&&k!==k0?`（${k}）\n`:'';if(k)k0=k;return h+(m.type==='sys'?`（${sysAI(m.content,me.name)}）`:(m.from==='me'?me.name:(charById(m.from)?.name||'?'))+'：'+pv(m))}).join('\n')})();
-  const voice=c?`用${c.name}自己的口吻、第一人称「我」写`:'用旁白的口吻写',who=c?`${c.name}和${me.name}`:'大家';
-  const prev=[t.summary,t.big,t.todo,t.wish].filter(Boolean).join('\n');
-  const txt=String(await callAI(c?sysFor(c,''):'你在整理一段群聊的记录。',[{role:'user',content:(prev?`之前记下的：\n${prev}\n`:'')+`\n新的聊天记录：\n${log}\n\n把之前记下的和新的合成一段前情，${voice}：${who}现在什么关系、发生过的要紧事、约好还没做的，日期写几月几日。一两句话，80字内，只输出这段。`}],{max:1024,temp:.4,side:true})).replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
-  if(!txt)throw new Error('总结没写出来，再点一次');
-  if(t.msgs.length<to||(t.sumUpTo||0)!==from)return;
-  t.summary=wholeText(txt,120);t.big='';t.todo='';t.wish='';
-  t.sumUpTo=to;save();
-}
-async function maybeSummarize(t){
-  if(summing)return;const every=Math.max(10,num(S.chat.sumEvery)||30);
-  if(t.msgs.length-Math.max(4,num(S.chat.ctx)||40)-(t.sumUpTo||0)<every)return;
-  summing=true;try{await summarize(t,false);toast('已自动总结前情')}catch(e){}finally{summing=false}
-}
 
 function authorOf(a,r){if(a==='me'){const m=mask();return{name:m.name,handle:m.handle,avatar:m.avatar}}const c=charById(a);return c?{name:dn(c),handle:c.handle||c.name,avatar:c.avatar}:{name:'（已删除）',handle:'deleted',avatar:''}}
 const XI={reply:'<svg viewBox="0 0 24 24"><path d="M4 12a7 7 0 0 1 7-7h2a7 7 0 0 1 0 14H8l-4 3z"/></svg>',rt:'<svg viewBox="0 0 24 24"><path d="M7 7h10l-3-3M17 17H7l3 3M7 7v6M17 17v-6"/></svg>',
@@ -2140,7 +2116,7 @@ async function askBack(t,c){if(frBusy)return;frBusy=true;const dm=()=>S.threads.
 function unblockDo(t,c){const r=rel(c),sent=r.frSent;r.youBlocked=false;for(const k of['blockBy','blockAt','frN','frAt','frJ','frSent'])delete r[k];if(t)bkMsg(t,`你解除了对 ${dn(c)} 的拉黑`);if(t&&sent)t.pending=0;save();
   if(t&&sent&&(t.mode||'online')==='online'&&api()?.key&&!busy.has(t.id)&&!call)setTimeout(()=>{if(!rel(c).youBlocked&&S.threads.includes(t))reply(t,`（${mask(t).name}通过了你的好友申请。）`,null,1)},1200)}
 function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(d.getFullYear());if(d.getMonth()===11)ensureHolidays(d.getFullYear()+1)}
-  if(memDay!==dayKey()&&api()?.key){memDay=dayKey();S.chars.forEach(c=>{if(!visible(c))return;memRoll(c)})}
+  if(memDay!==dayKey()&&api()?.key){memDay=dayKey();}
   for(const t of S.threads){if(t.pending&&now>=t.pending&&!busy.has(t.id)&&!call&&!blockedT(t)){const g=now-(t.msgs.filter(m=>m.from==='me').slice(-1)[0]?.t||now);const why=g>90e3?`（你刚才在忙，过了${gapText(g)}才看到消息。）`:'';t.pending=0;save();reply(t,why);return}}
   if(api()?.key&&!document.hidden&&!postBusy){const gap=(+S.chat.postDays||4)*864e5,c=S.chars.filter(visible).find(c=>{const t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);let l=0;for(const p of S.feed)if(p.author===c.id&&p.t>l)l=p.t;return now-l>gap&&now>(postWait.get(c.id)||0)&&statusOf(c)!=='sleep'&&now-(t?.msgs?.[0]?.t||now)>12*3600e3});
     if(c&&Math.random()<1-Math.pow(1-1/120,mins)){postBusy=true;charPost(c).then(()=>{if(onFeed())render(true)}).catch(()=>postWait.set(c.id,Date.now()+3600e3)).finally(()=>postBusy=false)}}
@@ -2761,15 +2737,9 @@ chat(v){
 },
 summaryEdit(v){
   const t=thread(v.id);if(!t)return{title:'不见了',body:''};const cs=t.chars.map(charById).filter(Boolean);
-  const ev=[...new Map(cs.flatMap(c=>eventsFor(c)).map(e=>[e.id,e])).values()].sort((a,b)=>b.t-a.t),old=cs.filter(c=>c.longMem);
-  return{title:'记忆',sub:threadTitle(t),body:(ev.length||old.length?`<div class="panel"><h2>近事<button class="tb red" data-a="evClr">清空</button></h2>
-    ${ev.map(e=>`<div class="wrow"><span><b style="font-weight:400">${esc(e.text)}</b><small>${ago(e.t)}</small></span><button class="tb" data-a="evDel" data-id="${e.id}" aria-label="删除">×</button></div>`).join('')}
-    ${old.map(c=>`<div class="wrow"><span><b style="font-weight:400">${esc(c.longMem)}</b><small>${esc(c.name)} · 很久以前</small></span><button class="tb" data-a="memDel" data-id="${c.id}" aria-label="删除">×</button></div>`).join('')}</div>`:'')+`<div class="panel">
-    <label class="f">前情<textarea id="sum-ta" data-s="thread" data-k="summary">${esc(t.summary||'')}</textarea></label>
-    ${t.big?`<label class="f">大事<textarea id="sum-big" data-s="thread" data-k="big">${esc(t.big)}</textarea></label>`:''}
-    ${t.todo?`<label class="f">待办<textarea id="sum-todo" data-s="thread" data-k="todo">${esc(t.todo)}</textarea></label>`:''}
-    ${t.wish?`<label class="f">心愿<textarea id="sum-wish" data-s="thread" data-k="wish">${esc(t.wish)}</textarea></label>`:''}
-    <div class="btns"><button class="btn" data-a="sumNow">总结</button><button class="btn red" data-a="sumClear">清空</button></div></div>`};
+  const ev=[...new Map(cs.flatMap(c=>eventsFor(c)).map(e=>[e.id,e])).values()].sort((a,b)=>b.t-a.t);
+  return{title:'记忆',sub:threadTitle(t),body:(ev.length?`<div class="panel"><h2>近事<button class="tb red" data-a="evClr">清空</button></h2>
+    ${ev.map(e=>`<div class="wrow"><span><b style="font-weight:400">${esc(e.text)}</b><small>${ago(e.t)}</small></span><button class="tb" data-a="evDel" data-id="${e.id}" aria-label="删除">×</button></div>`).join('')}</div>`:'<div class="empty">没有</div>')};
 },
 groupEdit(v){
   const t=thread(v.id);
@@ -3045,7 +3015,7 @@ settings(v){
 chatPrefs(){const C=S.chat,o=S.offline;
   return{title:'聊天设置',body:`<div class="panel"><h2>记忆</h2>
       <label class="f">读最近几条<span class="inline"><input type="range" id="ch-ctx" min="6" max="200" step="2" data-s="chat" data-k="ctx" value="${C.ctx}"><output>${C.ctx}</output></span></label>
-      <label class="f">每几条总结一次<span class="inline"><input type="range" id="ch-every" min="10" max="100" step="5" data-s="chat" data-k="sumEvery" value="${C.sumEvery}"><output>${C.sumEvery}</output></span></label></div>
+</div>
     <div class="panel"><h2>见面</h2>
       <label class="f">字数<input type="number" id="o-words" min="1" step="1" inputmode="numeric" data-s="off" data-k="words" data-null="1" value="${num(o.words)>0?o.words:''}"></label></div>
     <div class="panel"><h2>朋友圈</h2>
@@ -3201,12 +3171,12 @@ const A={
   meetEnd(){const id=cur().id;closeSheet();if(cur().v==='offline')stack.pop();const v=cur();if(v?.v==='chat'&&v.id===id){v.off=0;render()}else go({v:'chat',id,off:0});toast('回到线上了')},
   gavClear(){const t=thread(cur().id);if(!t)return;delete t.avatar;save();render(true)},
   openSummary(){closeSheet();go({v:'summaryEdit',id:cur().id})},
-  editSummary(){go({v:'summaryEdit',id:cur().id})},
-  async sumNow(el){const t=thread(cur().id);el.disabled=true;el.textContent='总结中…';try{await summarize(t,true);render(true);toast('总结好了')}catch(e){toast(e.message,5600)}finally{if(el.isConnected){el.disabled=false;el.textContent='总结'}}},
+
+
   evDel(el){const id=el.dataset.id;S.events=(S.events||[]).filter(e=>e.id!==id);(S.evGone||=[]).push(id);if(S.evGone.length>3000)S.evGone.splice(0,S.evGone.length-3000);save();render(true)},
-  memDel(el){const c=charById(el.dataset.id);if(c){c.longMem='';c.memAt=Date.now();c.memT=0;(S.memWipe||={})[c.id]=Date.now()}save();render(true)},
+
   evClr(el){confirmTap(el,()=>{const t=thread(cur().id);if(!t)return;forgetEv(t);save();render(true);toast('忘掉了')})},
-  sumClear(el){confirmTap(el,()=>{const t=thread(cur().id);t.summary='';t.big='';t.todo='';t.wish='';t.keep='';t.sumUpTo=0;save();render()})},
+
   openGroupEdit(){closeSheet();go({v:'groupEdit',id:cur().id})},
   openCharFromChat(){const t=thread(cur().id);closeSheet();go({v:'charEdit',id:t.chars[0]})},
   delThread(el){confirmTap(el,()=>{const id=cur().id,t=thread(id);forgetChat(t);if(t?.type==='dm')forgetEv(t);if(t&&t.type==='dm'){const c=charById(t.chars[0]);if(c)delete c.mood}S.threads=S.threads.filter(t=>t.id!==id);save();closeSheet();back()})},
