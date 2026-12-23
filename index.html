@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.23.1';</script>
+<script>window.BYJ_VER='2026.12.23.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2548,10 +2548,10 @@ const thDeal=()=>{const F=TH(),seen=new Set(F.plays.map(p=>p.title)),mix=a=>a.ma
 const thImg=()=>thImg.p||(thImg.p=Promise.race([Promise.all(['in','poc','fd','fu','seal','posy','sheet','face','tie'].map(n=>{const i=new Image();i.src=`img/l-${n}.webp`;return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,5000))]));
 const thWho=v=>charById(v?.cid)||fmCast(),thMe=c=>{const n=c?mask(c).name:'';return!n||n==='user'?'':n};
 // 摆位置：信封合着、拆开、在看其中一封。尺寸都按 393 宽算，再整个放大缩小
-function thLay(slow){const R=$('#ltr'),v=cur(),C=$('#content');if(!R||v?.v!=='theater')return;const F=TH(),z=Math.min(1.18,C.clientWidth/393),H=C.clientHeight/z,op=!!F.op,rd=op&&v.k!=null,bun=!!R.querySelector('.bun'),E=[...R.querySelectorAll('.lt')],P=(k,x)=>R.style.setProperty(k,x);
+function thLay(slow){const R=$('#ltr'),v=cur(),C=$('#content');if(!R||v?.v!=='theater')return;const F=TH(),z=Math.min(1.18,C.clientWidth/393,C.clientHeight/520),H=C.clientHeight/z,op=!!F.op,rd=op&&v.k!=null,bun=!!R.querySelector('.bun'),E=[...R.querySelectorAll('.lt')],P=(k,x)=>R.style.setProperty(k,x);
   const y0=!op?Math.max(24,H/2-(bun?208:130)):H-(rd?Math.min(206,H*.27):240);let n=E.length,st=0;
   while(n>1&&(st=Math.min(114,(H-240-24-84)/(n-1)))<84)n--;
-  P('--z',z);P('--h',H+'px');P('--ey',y0+'px');P('--td',(slow||0)+'ms');R.classList.toggle('bk',R.dataset.s==='read');R.dataset.s=rd?'read':op?'open':'shut';
+  P('--z',z);R.style.left=Math.max(0,(C.clientWidth-393*z)/2)+'px';P('--h',H+'px');P('--ey',y0+'px');P('--td',(slow||0)+'ms');R.classList.toggle('bk',R.dataset.s==='read');R.dataset.s=rd?'read':op?'open':'shut';
   E.forEach((e,i)=>{const on=rd&&e.dataset.k===String(v.k),r=on?-.5:[-2.9,2.5,-1.7,3,-2.3,1.7][i%6];let y=op&&!rd&&i<n?22+(5-Math.min(5,n))*8+i*st-y0:on?14-y0:150;e.classList.toggle('on',on);e.classList.toggle('gone',i>=n);
     e.style.setProperty('--y',F2(y)+'px');e.style.setProperty('--r',r+'deg');e.style.setProperty('--x',F2((y<80?(80-y)*Math.sin(r*Math.PI/180):0)+(on?0:[-7,9,-4,7,-5,4][i%6]))+'px')})}
 addEventListener('resize',()=>thLay());
