@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.23.7';</script>
+<script>window.BYJ_VER='2026.12.23.8';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -697,9 +697,9 @@ html:root.wp :is(.nws,.fds,.thr,.fcp){--ink:#fff;--deep:rgba(255,255,255,.92);--
 .env{position:absolute;left:0;top:0;width:330px;height:226px;transform:translate(31.5px,var(--ey)) rotate(-3deg);transition:transform .85s cubic-bezier(.3,.85,.25,1) .42s}.ltr.op .env{transform:translate(31.5px,var(--ey)) rotate(0);transition-delay:.12s}.ltr.op.bk .env{transition-delay:0s}.ltr[data-s=wait] .env{visibility:hidden}.ltr.fly .env{transform:translate(120px,-420px) rotate(16deg);transition:transform .8s cubic-bezier(.55,0,.85,.6)}
 .env::before{content:"";position:absolute;inset:1px;border-radius:4px;background:#e4e5e9;filter:var(--pf);box-shadow:0 20px 38px rgba(104,106,118,.25),0 5px 12px rgba(104,106,118,.13)}html.dark .env::before{box-shadow:0 20px 38px rgba(0,0,0,.9)}
 .env>i{position:absolute;background-repeat:no-repeat;background-size:100% 100%;filter:var(--pf)}
-.env .fu,.env .fd{left:-34px;width:398px;height:228px}.env .fu{top:-194px;background-image:url(img/l-fu.webp);transform-origin:50% 194px;transform:perspective(800px) rotateX(-90deg);transition:transform .24s ease-in .3s;pointer-events:none}.ltr.op .fu{transform:perspective(800px) rotateX(0);transition:transform .34s ease-out .5s}
+.env .fu,.env .fd{left:-34px;width:398px;height:228px}.env .fu{top:-194px;background-image:url(img/l-fu.webp);transform-origin:50% 194px;transform:perspective(800px) rotateX(-90deg);visibility:hidden;transition:transform .24s ease-in .3s,visibility 0s .54s;pointer-events:none}.ltr.op .fu{transform:perspective(800px) rotateX(0);visibility:visible;transition:transform .34s ease-out .5s,visibility 0s .5s}
 .env .ins{inset:0;background-image:url(img/l-in.webp)}.env .poc{left:0;top:-16px;width:330px;height:242px;background-image:url(img/l-poc.webp)}
-.env .fd{top:-34px;background-image:url(img/l-fd.webp);transform-origin:50% 34px;transform:perspective(800px) rotateX(0);transition:transform .3s ease-out .54s}.ltr.op .fd{transform:perspective(800px) rotateX(90deg);transition:transform .26s ease-in .24s;pointer-events:none}
+.env .fd{top:-34px;background-image:url(img/l-fd.webp);transform-origin:50% 34px;transform:perspective(800px) rotateX(0);transition:transform .3s ease-out .54s,visibility 0s .54s}.ltr.op .fd{transform:perspective(800px) rotateX(90deg);visibility:hidden;transition:transform .26s ease-in .24s,visibility 0s .5s;pointer-events:none}
 .env .cov{inset:0;cursor:pointer;filter:none}.ltr.op .cov{display:none}
 .env .posy{left:77px;top:10px;width:256px;height:204px;background-image:url(img/l-posy.webp);pointer-events:none;filter:var(--ff);transition:transform .8s cubic-bezier(.3,.85,.25,1) .2s}.ltr.op .posy{transform:translate(-14px,46px) rotate(20deg) scale(.74)}
 .env .sl{left:115px;top:96px;width:100px;height:100px;background-image:url(img/l-ice.webp);pointer-events:none;filter:var(--ff)}.env .l,.env .r{opacity:0}.env .l{clip-path:polygon(0 0,53% 0,47% 20%,54% 37%,45% 55%,53% 76%,47% 100%,0 100%)}.env .r{clip-path:polygon(53% 0,100% 0,100% 100%,47% 100%,53% 76%,45% 55%,54% 37%,47% 20%)}
@@ -940,9 +940,16 @@ for(const K of['evWipe','memWipe'])if(!s[K]||typeof s[K]!=='object')s[K]={};if(!
   s.feed.forEach(p=>(Array.isArray(p.pics)?p.pics:[]).forEach(x=>delete x.dev));s.chars.forEach(c=>{if(c.mood&&!isKao(c.mood))c.mood=softMood(c.mood);delete c.tide;delete c.tideLog;if(c.rel)for(const k of['theyBlocked','theyDeleted','at'])delete c.rel[k]});delete s.api.side;s.threads.forEach(t=>{delete t.clock;delete t.pc;delete t.pendWhy});s.books.forEach(b=>{delete b.scan;delete b.maxTok;delete b.maxN;(b.entries||[]).forEach(e=>{delete e.noRec;delete e.stopRec;delete e.was;if(e.pos==='after')delete e.pos})});
   s.chars.forEach(c=>{if(c.voice)delete c.voice.off;delete c.postAt;delete c.postNext;delete c.routine;delete c.sched;delete c.sign;delete c.today;delete c.past;delete c.phone;delete c.pphoto});s.masks.forEach(m=>{delete m.handle;delete m.bio;delete m.follow;delete m.fans;delete m.likes});
   s.stickers.groups.forEach(g=>(g.items||[]).forEach(x=>{x.name=stkName(x.name)||x.name}));
-  delete s.lock;delete s.bubble;delete s.cycle;s.v=4;
+  delete s.lock;delete s.bubble;delete s.cycle;s.v=4;fillGap(s);
   return s;
 }
+// 旧存档里少了哪样就补成空的，别让一处缺口把整页卡住
+function fillGap(s){const ob=x=>x&&typeof x==='object',ar=(o,k)=>o[k]=Array.isArray(o[k])?o[k].filter(x=>x!=null):[],st=(o,...K)=>K.forEach(k=>{if(typeof o[k]!=='string')o[k]=o[k]==null?'':String(o[k])});
+  for(const k of['chars','books','presets','masks','threads','feed','events','days'])s[k]=s[k].filter(ob);
+  s.threads.forEach(t=>{ar(t,'chars');t.msgs=ar(t,'msgs').filter(ob)});s.books.forEach(b=>ar(b,'entries'));
+  s.stickers.groups=s.stickers.groups.filter(ob);s.stickers.groups.forEach(g=>ar(g,'items').forEach(x=>st(x,'name')));
+  if(s.lt)ar(s.lt,'L').forEach(x=>st(x,'x'));if(s.th)(s.th.plays=s.th.plays.filter(ob)).forEach(p=>ar(p,'acts').forEach(a=>st(a,'text')));
+  if(s.fm){s.fm.iss=s.fm.iss.filter(i=>ob(i)&&ob(i.lead));s.fm.iss.forEach(i=>{ar(i,'ads');for(const k of['lead','side','hole'])if(i[k]){ar(i[k],'rp');st(i[k],'text');if(k!=='hole')st(i[k],'h')}});s.fm.posts=s.fm.posts.filter(ob);s.fm.posts.forEach(p=>{ar(p,'rp');st(p,'text')})}}
 let S=def();
 const charById=id=>S.chars.find(c=>c.id===id);
 const dn=c=>c?(c.remark||c.name||''):'（已删除）';
@@ -1263,13 +1270,13 @@ function billNote(n){const td=ds(locNow()),m=td.slice(0,7),L=S.bill.filter(b=>b.
 function homeMid(){const c=moodChar()||S.chars.find(visible),t=c&&S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id),L=S.loc,w=L&&wxNow(L),hr=x=>+(x||'').slice(0,2),h0=w&&wxHours(L,1)[0],nt=w&&h0?(w.rise&&w.set?(h0.h<hr(w.rise)||h0.h>hr(w.set)):(h0.h<6||h0.h>=18)):false;
   const A=c?`data-a="tideOpen" data-id="${c.id}" aria-label="和${esc(dn(c))}聊天"`:`data-a="open" data-v="threads" data-t="people" aria-label="添加 TA"`;
   return`<div class="hmid"><button class="hav" ${A}>${c?av(c,76):'<span class="av" style="--s:76px">+</span>'}</button><div class="hl2">${c?`<button ${A}><span>${esc(dn(c))}</span><span>${esc(kaoOf(c.mood,t?t.msgs.length:0))}</span></button>`:''}${typeof muA!=='undefined'&&muOn()?`<button data-a="open" data-v="music" aria-label="正在放">${ICONS.tape}<span>${esc(wholeText(muCur()?.n||'',14))}</span></button>`:''}${w?`<button data-a="open" data-v="weather" aria-label="天气">${WXI(w.desc,nt)}<span>${esc(L.name)}</span><span>${w.temp}°</span><span>${esc(w.desc)}</span></button>`:''}</div></div>`}
-let homeDay='';
+let homeDay='';const safe=f=>{try{return f()}catch(e){console.error(e);return''}};
 function renderHome(){
   const d=locNow(),L=S.look,sc=$('#hm')?.scrollTop||0;homeDay=ds(d);
   homeEl.innerHTML=`<div class="hm" id="hm">
   <div class="hclock"><div class="hc-t">${pad(d.getHours())}:${pad(d.getMinutes())}</div><div class="hc-d"><span>${d.getMonth()+1}月${d.getDate()}日 周${WK[d.getDay()]}</span><i></i><span>${lunarText(d)}</span></div></div>
-  ${homeMid()}
-  <nav class="icons" aria-label="应用">${APPS.map(appIcon).join('')}</nav></div>`;
+  ${safe(homeMid)}
+  <nav class="icons" aria-label="应用">${APPS.map(a=>safe(()=>appIcon(a))).join('')}</nav></div>`;
   fitHome();$('#hm').scrollTop=sc;paintCanvas();
   if(S.loc){const k=wxKey(S.loc),t0=(S.wx||{})[k]?.t;ensureWx(S.loc).then(()=>{if((S.wx||{})[k]?.t!==t0&&!isOpen())renderHome()})}
 }
@@ -1671,6 +1678,7 @@ function takeNote(text){const own=[],mid=[],keep=[];
     if(rest.replace(/[\s*。.，,、；;！!]/g,''))L.splice(i+1,0,rest)}
   return{out:keep.join('\n'),nt:pick(own)||pick(mid)}}
 function extractExtras(out,chat=true,keep=false,ask=false){
+  if(chat)out=String(out).replace(/\*\*\*([^*\n]+)\*\*\*/g,'$1').replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/【\s*心情\s*[:：]([^】\n]*)】/g,'[心情:$1]').replace(/^([ \t]*\[心情[:：][^\]\n]*)$/gm,'$1]').replace(/(\[(?:红包|转账)[:：][^\]\n]*\])\s*（[^（）\n]{1,14}）/g,'$1').replace(/\[引用[^\]\n]*\]\s*/g,'');
   const tks=[];
   out=String(out).replace(/<心声>([\s\S]*?)<\/心声>|<心声>([^<\n]*)|[\[【]\s*心声\s*[:：]\s*([^\]】\[【\n]*)[\]】]|[(（]\s*心声\s*[:：]\s*((?:[^()（）\n]|[(（][^()（）\n]*[)）])*)[)）]|[\[【(（]\s*心声\s*[:：]\s*([^\]】)）\n]*)[\]】)）]|^[ \t]*心声\s*[:：][ \t]*(.+)$/gm,'');
   const tk=(x,first)=>{x=String(x||'').replace(/<\/?[a-z]{1,10}>/gi,' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');if(x)first?tks.unshift(x):tks.push(x);return''};
@@ -1701,8 +1709,10 @@ const demd=x=>String(x)
   .replace(/__([^_\n]+)__/g,'$1')
   .replace(/^\s{0,3}#{1,6}\s+/gm,'');
 const noTail=y=>String(y||'').trim().replace(/(?<=[\p{L}\p{N}])[。．.，,、；;：:！!～~…—\s]+$/u,'');
-function casual(line){if(/\[/.test(line)||/^[\p{P}\p{S}\s]+$/u.test(line))return[line];
-  return line.split(/(?<=(?<!。)。)(?!。|$)|\s*，\s*|\s*,\s*(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff！？!?~～…])\s+(?=[\u3400-\u9fff])/).map(x=>(x||'').replace(/[\s，,、；;。．.：:]+$/,'').trim()).filter(Boolean)}
+// 引号、括号里的不拆
+function casual(line){if(/\[/.test(line)||/^[\p{P}\p{S}\s]+$/u.test(line))return[line];const K=[];
+  line=line.replace(/「[^「」]*」|『[^『』]*』|“[^“”]*”|《[^《》]*》|（[^（）]*）|\([^()]*\)|【[^【】]*】|"[^"]*"/g,x=>K.length<99?(K.push(x.replace(/([^。])。(?=[」』”"]$)/,'$1')),'\uF8E0'+String.fromCharCode(0xF7FF+K.length)+'\uF8E1'):x);
+  return line.split(/(?<=(?<!。)。)(?!。|$)|\s*，\s*|\s*,\s*(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff！？!?~～…])\s+(?=[\u3400-\u9fff])/).map(x=>(x||'').replace(/[\s，,、；;。．.：:]+$/,'').trim()).filter(Boolean).map(x=>x.replace(/\uF8E0([\uF800-\uF8DF])\uF8E1/g,(_,c)=>K[c.charCodeAt(0)-0xF800]))}
 function offFix(out){return String(out||'').replace(/“([^”\n]*)”/g,'「$1」').replace(/"([^"\n]*)"/g,'「$1」')}
 const VTONE=/声音|嗓音|语气|语调|低沉|沙哑|低低|轻声|闷闷|带笑|含笑|带着|哑着/,VT0=new RegExp('^(?:'+VTONE.source+')'),VT1=new RegExp('(?:'+VTONE.source+')[的地]?(?:说话?|说道|道|开口)?$'),isTone=x=>String(x).split(/[，,、。；;！!？?\s]+/).some(c=>VT0.test(c)||VT1.test(c)&&!/[我你]/.test(c));
 function parseReply(out,ctx){
@@ -1906,7 +1916,7 @@ async function reply(t,extra,stamps,free){
       if(parts[i].type==='gact'){grpAct(t,parts[i]);save();onThreadUpdate(t);continue}
       if(i)await sleep(ctx.mode==='offline'||stamps?0:Math.min(1400,350+String(parts[i].content||'').length*25));if(sc.off||blockedT(t))break;
       const si=stamps?Math.min(stamps.length-1,marked?sAt[i]||0:Math.floor(i*stamps.length/parts.length)):0,nth=marked?sAt.slice(0,i).filter(s=>s===sAt[i]).length:i;
-      const pm={id:uid(),...parts[i],...(stamps?{aw:1}:{}),...(!posted.length&&ex.think&&!ctx.group?{th:ex.think}:{}),t:stamps?Math.min(Date.now(),stamps[si]+nth*20e3):Date.now()};if(stamps)t.msgs.splice(at+so+posted.length,0,pm);else t.msgs.push(pm);posted.push(pm);t.t=Date.now();
+      const pm={id:uid(),...parts[i],...(stamps?{aw:1}:{}),t:stamps?Math.min(Date.now(),stamps[si]+nth*20e3):Date.now()};if(stamps)t.msgs.splice(at+so+posted.length,0,pm);else t.msgs.push(pm);posted.push(pm);t.t=Date.now();
       if(!viewing(t)){t.unread=(t.unread||0)+1;}
       if(i===parts.length-1)busy.delete(t.id);save();onThreadUpdate(t);
     }
@@ -1936,6 +1946,7 @@ async function summarize(t,manual){
   const prev=[t.summary,t.big,t.todo,t.wish].filter(Boolean).join('\n');
   const txt=String(await callAI(c?sysFor(c,''):'你在整理一段群聊的记录。',[{role:'user',content:(prev?`之前记下的：\n${prev}\n`:'')+`\n新的聊天记录：\n${log}\n\n把之前记下的和新的合成一段前情，${voice}：${who}现在什么关系、发生过的要紧事、约好还没做的，日期写几月几日。一两句话，80字内，只输出这段。`}],{max:1024,temp:.4,side:true})).replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
   if(!txt)throw new Error('总结没写出来，再点一次');
+  if(t.msgs.length<to||(t.sumUpTo||0)!==from)return;
   t.summary=wholeText(txt,120);t.big='';t.todo='';t.wish='';
   t.sumUpTo=to;save();
 }
@@ -3084,6 +3095,9 @@ function unsay(t,ms){if(t?.type!=='dm')return;const c=charById(t.chars[0]);if(!c
   c.said=c.said.filter(x=>!hit(x))}
 function forgetEv(t){const ids=new Set(t.chars),now=Date.now();S.events=(S.events||[]).filter(e=>!ids.has(e.who));const W=S.evWipe||={};t.chars.map(charById).filter(Boolean).forEach(c=>{c.evFrom=now;c.longMem='';c.memT=0;c.memAt=now;W[c.id]=now})}
 function forgetChat(t){if(!t)return;t.summary='';t.big='';t.todo='';t.wish='';t.keep='';t.sumUpTo=0;delete t.pending;t.unread=0;unsay(t)}
+// 删过消息之后：删空了就全忘；前情里只剩删掉的事，前情也不留
+function afterCut(t,out,redo){unsay(t,out);if(!t.msgs.some(m=>m.type!=='sys')){forgetChat(t);if(t.type==='dm'){forgetEv(t);const c=charById(t.chars[0]);if(c)delete c.mood}}
+  else if(redo||!(t.sumUpTo>0)){t.summary='';t.big='';t.todo='';t.wish='';t.sumUpTo=0}}
 function pickChar(title,act){if(!S.chars.length){toast('先在通讯录添加角色');return}
   sheet(`<h3>${title}</h3>`+S.chars.map(c=>`<button class="opt l" data-a="${act}" data-id="${c.id}">${av(c,32)}<span>${esc(dn(c))}</span></button>`).join('')+`${CANCEL}`)}
 function fileSheet(title,accept,id){closeSheet();$('#fsh')?.remove();const d=document.createElement('div');d.id='fsh';d.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0';
@@ -3144,7 +3158,7 @@ const A={
   fwdTo(el){if(!pendFwd)return;const t=el.dataset.t?thread(el.dataset.t):dmFor(el.dataset.c);if(!t)return;closeSheet();if(pushMine(t,{...pendFwd})){pendFwd=null;delete cur().sel;stack=[{v:'threads'}];go({v:'chat',id:t.id})}},
   fwdOpen(el){if(cur().sel)return A.msg(el);const m=thread(cur().id)?.msgs[+el.dataset.i];if(!m?.items)return;sheet(`<h3>${esc(m.title)}</h3><div class="fwl">${m.items.map(x=>`<div class="fwr"><b>${esc(fwdWho(x))}</b>${x.img?`<img ${picAttr(x.img)} alt="">`:''}${x.img&&x.p==='[照片]'?'':`<p>${esc(x.p)}</p>`}</div>`).join('')}</div><button class="opt" data-a="closeSheet">${tr('关闭','Close')}</button>`);fillPics()},
   selCopy(){const t=thread(cur().id),L=[...(cur().sel||[])].sort((a,b)=>a-b).map(i=>t.msgs[i]).filter(Boolean);if(!L.length)return;copy(L.map(m=>m.type==='text'?m.content:pv(m)).join('\n'),tr('复制好了','Copied'));delete cur().sel;render(true)},
-  selDel(el){const L=cur().sel||[];if(!L.length)return;confirmTap(el,()=>{const t=thread(cur().id),out=[];let below=0;[...L].sort((a,b)=>b-a).forEach(i=>{if(!t.msgs[i])return;if(i<(t.sumUpTo||0))below++;out.push(...t.msgs.splice(i,1))});if(below)t.sumUpTo=Math.max(0,t.sumUpTo-below);unsay(t,out);delete cur().sel;save();render(true)})},
+  selDel(el){const L=cur().sel||[];if(!L.length)return;confirmTap(el,()=>{const t=thread(cur().id),out=[];let below=0;[...L].sort((a,b)=>b-a).forEach(i=>{if(!t.msgs[i])return;if(i<(t.sumUpTo||0))below++;out.push(...t.msgs.splice(i,1))});if(below)t.sumUpTo=Math.max(0,t.sumUpTo-below);afterCut(t,out);delete cur().sel;save();render(true)})},
   stopGen(){const t=thread(cur()?.id),sc=t&&STOP.get(t.id);if(!sc)return;sc.off=1;sc.ctl?.abort()},
   pvClose(){pvGone()},
   pvMore(){const v=$('#pv');if(!v||v.querySelector('.pvm'))return;const i=+v.dataset.i,m=thread(cur().id)?.msgs[i];if(!m)return;const q=(a,ic,l,cls='')=>`<button class="${cls}" data-a="${a}">${ICONS[ic]}${l}</button>`;
@@ -3167,15 +3181,15 @@ const A={
   mCopy(el){copy(thread(cur().id).msgs[+el.dataset.i].content,'复制好了');closeSheet()},
   mEdit(el){const m=thread(cur().id).msgs[+el.dataset.i];sheet(`<h3>编辑</h3><textarea id="editTa" class="tall" aria-label="编辑消息">${esc(m.content)}</textarea><button class="btn" data-a="mSave" data-i="${el.dataset.i}">保存</button>${CANCEL}`)},
   mSave(el){const m=thread(cur().id).msgs[+el.dataset.i];const v=$('#editTa').value;if(v!==m.content){delete m.zh;delete m.zo}m.content=v;save();closeSheet();refreshChat()},
-  mDel(el){const t=thread(cur().id);unsay(t,t.msgs.splice(+el.dataset.i,1));save();closeSheet();refreshChat()},
-  mDelAfter(el){confirmTap(el,()=>{const t=thread(cur().id);unsay(t,t.msgs.splice(+el.dataset.i));if((t.sumUpTo||0)>t.msgs.length)t.sumUpTo=t.msgs.length;save();closeSheet();refreshChat()})},
+  mDel(el){const t=thread(cur().id);const i=+el.dataset.i,out=t.msgs.splice(i,1);if(i<(t.sumUpTo||0))t.sumUpTo--;afterCut(t,out);save();closeSheet();refreshChat()},
+  mDelAfter(el){confirmTap(el,()=>{const t=thread(cur().id);const out=t.msgs.splice(+el.dataset.i);afterCut(t,out,(t.sumUpTo||0)>t.msgs.length);save();closeSheet();refreshChat()})},
   mRegen(){const t=thread(cur().id);closeSheet();if(blockedT(t))return;if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}while(t.msgs.length){const L=t.msgs[t.msgs.length-1];if(L.from==='me'||isMark(L)||L.bk)break;t.msgs.pop()}save();reply(t)},
   chatMenu(){const t=thread(cur().id);
     const o=(a,l,x='')=>`<button class="opt l${x}" data-a="${a}"><span>${l}</span><i>›</i></button>`,dm=t.type==='dm',c=charById(t.chars[0]);
     sheet(`<h3>${esc(threadTitle(t))}</h3>
     ${cur().off?`<div class="grp">${o('meetEnd',tr('结束见面','End Meet-up'))}</div>`:''}
-    <div class="grp">${o('sentOpen',tr('提示词','Prompt'))}${o('openSummary',tr('记忆','Memory'))}${dm?o('openCharFromChat',tr('资料','Profile')):o('openGroupEdit',tr('成员','Members'))}</div>
-    <div class="grp">${dm?(rel(c).youBlocked?o('unblock',tr('解除拉黑','Unblock')):o('block',tr('拉黑','Block'),' red')):''}
+    <div class="grp">${o('sentOpen',tr('提示词','Prompt'))}${o('openSummary',tr('记忆','Memory'))}${dm?c?o('openCharFromChat',tr('资料','Profile')):'':o('openGroupEdit',tr('成员','Members'))}</div>
+    <div class="grp">${dm&&c?(rel(c).youBlocked?o('unblock',tr('解除拉黑','Unblock')):o('block',tr('拉黑','Block'),' red')):''}
     ${o('delThread',dm?tr('清空','Clear Chat'):tr('删除','Delete'),' red')}</div>
     <button class="opt" data-a="closeSheet">${tr('关闭','Close')}</button>`)},
   sentOpen(){const t=thread(cur().id);closeSheet();go({v:'sent',id:t.id})},
