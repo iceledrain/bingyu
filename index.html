@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.23.6';</script>
+<script>window.BYJ_VER='2026.12.23.7';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1782,7 +1782,7 @@ function bubble(t,m,i){if(S.fix?.length&&(m.type||'text')==='text'&&m.content&&!
   if(m.type==='sys'){const pk=peekOf(m);return`${pk?`<button class="stamp" data-mi="${i}" data-a="pkTap" data-i="${i}">${esc(m.content)}</button>${m.po?pkList(pk):''}`:`<div class="stamp${m.why!=null?' fr':''}" data-mi="${i}">${esc(m.nudge?nudgeTx(m):m.content)}${m.why?'\n「'+esc(m.why)+'」':''}</div>`}${m.letter?`<div class="letter">${esc(m.letter)}</div>`:''}`}
   const mine=m.from==='me',c=mine?null:charById(m.from),grp=t.type==='group';
   if(m.type==='aside')return`<div class="aside" data-mi="${i}" data-a="msg" data-i="${i}"><p>${esc(m.content)}</p></div>`;
-  if(m.type==='narr'){return`${th?`<div class="msg ai"><div class="col">${th}</div></div>`:''}<button class="narr${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${esc(fxSee(m.content,mine))}</button>`}
+  if(m.type==='narr'){return`<button class="narr${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${esc(fxSee(m.content,mine))}</button>`}
   const inner=m.type==='sticker'?(()=>{const s=findSticker(m.content);return`<button class="stk" data-a="msg" data-i="${i}">${s?`<img src="${esc(s.src)}" alt="${esc(m.content)}">`:`<span class="bub">[${esc(m.content)}]</span>`}</button>`})()
     :richBody(t,m,i,mine);
   const inner2=inner;
