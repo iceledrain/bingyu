@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.1';</script>
+<script>window.BYJ_VER='2026.12.24.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2691,7 +2691,7 @@ function jrPos(){const R=$('#jr'),W=$('#jo'),Z=$('#jb');if(!R||!W)return;const a
 const jrPick=()=>{const v=cur(),L=jr.B.filter(b=>!b.out&&b.m.id!==v.on);return L[Math.floor(Math.random()*L.length)]?.m.id};
 function jrUp(v,c){const R=$('#jr'),C=$('#content');if(!R)return;const H=C.clientHeight,W=C.clientWidth,k=Math.max(.6,Math.min(W/322,(H-196)/436,1.36));jr.k=k;R.style.setProperty('--k',k.toFixed(3));R.style.setProperty('--y',Math.max(0,Math.min(56,(H-450*k-158)/2.4)).toFixed(0)+'px');const dp=Math.min(3,devicePixelRatio||2),jc=$('#jc'),jh=$('#jh');jc.width=Math.round(320*k*dp);jc.height=Math.round(450*k*dp);jh.width=jh.height=Math.round(78*dp);
   const L=jyAll(c),new_=jr.cid!==c.id;if(new_){jr.B=[];v.on=null}jr.cid=c.id;jr.T=[];jr.h=null;jr.mv=0;jr.x=jr.v=jr.an=0;jr.d=null;for(const b of jr.B)b.up=0;if(v.on&&!L.some(x=>x.id===v.on))v.on=null;jrSet(L,!glCalm()&&!document.hidden);for(const b of jr.B)b.out=b.m.id===v.on?1:0;$('#jb').classList.toggle('has',jr.B.length>0);jrPos();jrSay();if(v.on){$('#js').classList.add('on');$('#jk').classList.add('on')}else $('#jk').classList.add('on');
-  if(jrSt[+jrDk()])R.classList.add('rdy');jrDraw();jrHero();jrRun();const nw=L.find(x=>x.nw);let s=0;for(const x of JY().L)if(x.nw&&L.includes(x)){delete x.nw;s=1}if(s)save();if(!v.on&&L.length)setTimeout(()=>{if(cur()===v&&!v.on&&!jr.d&&!jr.mv)jrOpen((nw||jr.B.find(b=>!b.m.v)||jr.B[0])?.m.id)},new_?1250:500);
+  if(jrSt[+jrDk()])R.classList.add('rdy');jrDraw();jrHero();jrRun();const nw=L.find(x=>x.nw);let s=0;for(const x of JY().L)if(x.nw&&L.includes(x)){delete x.nw;s=1}if(s)save();if(!v.on&&L.length)setTimeout(()=>{if(cur()===v&&!v.on&&!jr.d&&!jr.mv)jrOpen(nw?.id||(jr.B.find(b=>!b.m.v)||jr.B[0])?.m.id)},new_?1250:500);
   const Z=$('#jb');Z.onpointerdown=e=>{if(jr.d)return;jr.d={id:e.pointerId,x:e.clientX,y:e.clientY,n:0,s:0,e:e.clientX,at:Date.now()};try{Z.setPointerCapture(e.pointerId)}catch(_){}};
   Z.onpointermove=e=>{const d=jr.d;if(!d||d.id!==e.pointerId)return;const X=e.clientX;if(d.dx==null&&Math.hypot(X-d.x,e.clientY-d.y)<7)return;d.dx=X-d.x;if((X-d.e)*d.s>=0)d.e=X;if(!d.s)d.s=Math.sign(d.dx);else if(Math.abs(X-d.e)>14){d.s=-d.s;d.e=X;d.n++}jrRun()};
   Z.onpointerup=Z.onpointercancel=e=>{const d=jr.d;if(!d||d.id!==e.pointerId)return;jr.d=null;jrRun();if(e.type==='pointercancel')return;if(d.dx!=null){if(d.n>1||Math.abs(d.dx)>70)setTimeout(()=>{const i=cur()===v&&jrPick();if(i)jrOpen(i)},260);return}
