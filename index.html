@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.5';</script>
+<script>window.BYJ_VER='2026.12.24.6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -968,6 +968,8 @@ function mergeState(d){
   if(!(s.backV>=8)){s.backV=8;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>![RECALL,KEEP_OLD,BACK_ALL[2][1]].includes(i.content))})}
   if(!(s.backV>=10)){if(s.backV===9)s.presets.forEach(p=>(p.items||[]).forEach(i=>{if(i.content===BACK[0][1]&&i.mode==='online')i.mode='both'}));s.backV=10}
   if(s.relV!==3){s.relV=3;delete s.intimV;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>!REL_GONE.includes(i.content));BACK_ITEMS().forEach(i=>{if(!p.items.some(x=>x.content===i.content||x.name===i.name))p.items.push(i)})})}
+  // 桌面只摆她圈的八个，别的收着，长按能放回来
+  if(!(s.hpV>=1)){s.hpV=1;s.look.hid=['letters','jar','theater','forum','tape','shop','hts','fix']}
   if(!(s.backV>=11)){s.backV=11;s.presets.forEach(p=>{p.items=(p.items||[]).filter(i=>i.content!==BACK[0][1])})}
   if(!(s.backV>=12)){s.backV=12;s.presets.forEach(p=>{BACK_ITEMS().forEach(i=>{if(!p.items.some(x=>x.name===i.name))p.items.push({...i,id:uid()})})})}
   if(!(s.backV>=14)){s.backV=14;s.presets.forEach(p=>{BACK_ITEMS().forEach(i=>{if(!p.items.some(x=>x.name===i.name))p.items.push({...i,id:uid()})})})}
