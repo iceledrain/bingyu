@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.6';</script>
+<script>window.BYJ_VER='2026.12.24.7';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1354,7 +1354,7 @@ function billNote(n){const td=ds(locNow()),m=td.slice(0,7),L=S.bill.filter(b=>b.
   return`${n}的账本：这个月花了 ${f(so)} 元，收入 ${f(si)} 元${B?`，预算 ${f(B)} 元`:''}。`+(R.length?'最近几笔：'+R.map(b=>`${dl(b.d)} ${b.c} ${b.k==='in'?'+':''}${f(b.amt)} 元${b.n?`（${b.n}）`:''}`).join('、'):'')}
 function homeMid(){const c=moodChar()||S.chars.find(visible),t=c&&S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id),L=S.loc,w=L&&wxNow(L),hr=x=>+(x||'').slice(0,2),h0=w&&wxHours(L,1)[0],nt=w&&h0?(w.rise&&w.set?(h0.h<hr(w.rise)||h0.h>hr(w.set)):(h0.h<6||h0.h>=18)):false;
   const A=c?`data-a="tideOpen" data-id="${c.id}" aria-label="和${esc(dn(c))}聊天"`:`data-a="open" data-v="threads" data-t="people" aria-label="添加 TA"`;
-  return`<div class="hmid"><button class="hav" ${A}>${c?av(c,76):'<span class="av" style="--s:76px">+</span>'}</button><div class="hl2">${c?`<button ${A}><span>${esc(dn(c))}</span><span>${esc(kaoOf(c.mood,t?t.msgs.length:0))}</span></button>`:''}${typeof muA!=='undefined'&&muOn()?`<button data-a="open" data-v="music" aria-label="正在放">${ICONS.tape}<span>${esc(wholeText(muCur()?.n||'',14))}</span></button>`:''}${w?`<button data-a="open" data-v="weather" aria-label="天气">${WXI(w.desc,nt)}<span>${esc(L.name)}</span><span>${w.temp}°</span><span>${esc(w.desc)}</span></button>`:''}</div></div>`}
+  return`<div class="hmid"><button class="hav" ${A}>${c?av(c,76):'<span class="av" style="--s:76px">+</span>'}</button><div class="hl2">${c?`<button ${A}><span>${esc(dn(c))}</span><span>${esc(kaoOf(c.mood,t?t.msgs.length:0))}</span></button>`:''}${(()=>{const x=hpHid('letters')&&ltNew().pop(),w=x&&(charById(x.cid)?dn(charById(x.cid)):x.by);return w?`<button data-a="open" data-v="letters" aria-label="拆信">${ICONS.letters}<span>${esc(w)}的信</span></button>`:''})()}${typeof muA!=='undefined'&&muOn()?`<button data-a="open" data-v="music" aria-label="正在放">${ICONS.tape}<span>${esc(wholeText(muCur()?.n||'',14))}</span></button>`:''}${w?`<button data-a="open" data-v="weather" aria-label="天气">${WXI(w.desc,nt)}<span>${esc(L.name)}</span><span>${w.temp}°</span><span>${esc(w.desc)}</span></button>`:''}</div></div>`}
 let homeDay='';const safe=f=>{try{return f()}catch(e){console.error(e);return''}};
 function renderHome(){
   if(hpD?.on||hpD?.lp){hpD.re=1;return}
@@ -2643,10 +2643,12 @@ const ltClean=(t,c,U)=>{const L=String(t||'').replace(/<think[\s\S]*?<\/think>/g
 async function ltWrite(c,x){if(!c||ltBusy.has(c.id))return;ltBusy.add(c.id);const F=LT(),U=fmU(c);let ok=0;if(x){x.w=1;x.n=(x.n||0)+1;save()}
   try{const old=F.L.filter(y=>y.cid===c.id&&y!==x).slice(-4).map(y=>`${y.me?U:c.name}（${ltDay(y.t)}）：\n${wholeText(y.x,600)}`).join('\n\n'),t=ltClean(await callAI(fmSys(c,x?x.x:''),[{role:'user',content:`${c.name}和${U}最近的事：\n${fmRecent(c)}\n\n${old?`你们以前的信：\n${old}\n\n`:''}${x?`${U}寄来一封信：\n${x.x}\n\n${c.name}写一封回信。`:`${c.name}给${U}写一封信。`}只写正文，称呼和落款不用写。`}],{max:2600,side:true}),c,U);
     if(!t)throw new Error('没写出来，再寄一次');if(x)delete x.w;F.L.push({id:uid(),cid:c.id,me:0,x:t,t:Date.now(),rd:0});logEvent(c.id,`${c.name}写信给${U}：「${t}」`);ok=1}
-  catch(e){if(x)x.w=2;else F.at=Date.now()-5*864e5+6*36e5;if(x&&e.message)toast(e.message,5000)}
+  catch(e){if(x)x.w=2;else{F.er=Date.now();F.at=0}if(x&&e.message)toast(e.message,5000)}
   finally{ltBusy.delete(c.id);save();const v=cur();if(ltAt()&&!v.fly&&v.s!=='write'&&v.s!=='read'){v.s='';v.nid='';v.in=ok;render(true)}else if(ok&&!(ltAt()&&v.fly))toast(`${dn(c)}的信到了`);if(!isOpen())renderHome()}}
-// 聊得勤的时候，他隔几天会自己写一封来
-function ltTick(mins){const c=fmCast(),F=LT(),now=Date.now();if(!c||hpHid('letters')||ltBusy.size||document.hidden||!api(c)?.key||ltNew().length||F.L.some(x=>x.w)||statusOf(c)==='sleep')return;const M=(fmDm(c)?.msgs||[]).filter(m=>m.type!=='sys');if(M.length<20||now-M[M.length-1].t>3*864e5||now-Math.max(F.at||0,...F.L.filter(x=>x.cid===c.id).map(x=>x.t))<5*864e5)return;if(Math.random()<1-Math.pow(1-1/60,mins)){F.at=now;ltWrite(c)}}
+// 头一封聊上几句就会来，往后聊得勤，隔几天一封。图标收着也照写
+function ltTick(mins){const c=fmCast(),F=LT(),now=Date.now();if(!c||ltBusy.size||document.hidden||!api(c)?.key||ltNew().length||F.L.some(x=>x.w)||statusOf(c)==='sleep'||now-(F.er||0)<6*36e5)return;
+  const M=(fmDm(c)?.msgs||[]).filter(m=>m.type!=='sys'),his=F.L.filter(x=>x.cid===c.id&&!x.me),f=!his.length;if(M.length<(f?8:20)||now-M[M.length-1].t>3*864e5||(f?now-(F.at||0)<12*36e5:now-Math.max(...F.L.filter(x=>x.cid===c.id).map(x=>x.t))<5*864e5))return;
+  if(Math.random()<1-Math.pow(1-1/(f?10:60),mins)){F.at=now;ltWrite(c)}}
 const ltSt=[`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8v48M11 20l42 24M53 20L11 44M32 17l-6-5M32 17l6-5M32 47l-6 5M32 47l6 5M19 24.500l-8 .5M19 24.500L17 16.500M45 39.500l8-.5M45 39.500l2 8M45 24.500l8 .5M45 24.500l2-8M19 39.500l-8-.5M19 39.500l-2 8"/></svg>`,`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8c8 12 15 20 15 30a15 15 0 01-30 0C17 28 24 20 32 8z"/><path d="M25 38a7 7 0 007 7.500" stroke-width="2"/></svg>`].map(x=>x.replace(/(\.\d)00/g,'$1'));
 // ===== 小剧场 =====
 // S.th：plays 演过的（end 演完没有），ord 雪球的先后，at 上回停在哪个
