@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.12';</script>
+<script>window.BYJ_VER='2026.12.24.13';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -582,7 +582,7 @@ html.dark.cs2:not(.wp) .chat .msg.ai .bub{background:#262626}
 html.cs2 .chat .stamp{background:none!important;border:0!important;box-shadow:none!important}html:root.wp.cs2 .chat .stamp::after{display:none}
 .foot.cmp{display:block;background:none;border-top:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:6px;padding-left:max(30px,env(safe-area-inset-left,0px));padding-right:max(30px,env(safe-area-inset-right,0px))}
 .fbox{display:flex;flex-direction:column;border-radius:22px;background:rgb(var(--panel-rgb));border:1px solid var(--line);padding:3px}
-.fbox .qbar{padding:7px 8px 2px 12px}
+.foot.cmp.mtin .fbox{width:168px;margin:0 auto;transition:width .25s ease}.foot.cmp.mtin:is(:focus-within,:has(textarea:not(:placeholder-shown))) .fbox{width:266px}.foot.cmp.mtin textarea{padding-left:12px}.foot.mtin:not(.cmp){justify-content:center}.foot.mtin:not(.cmp) textarea{flex:0 1 128px;transition:flex-basis .25s ease}.foot.mtin:not(.cmp):is(:focus-within,:has(textarea:not(:placeholder-shown))) textarea{flex-basis:226px}.fbox .qbar{padding:7px 8px 2px 12px}
 .fpics{display:flex;gap:8px;padding:5px 5px 2px;overflow-x:auto}
 .fpic{flex:none;width:76px;height:76px;border-radius:14px;overflow:hidden;position:relative}.fpic img{width:100%;height:100%;object-fit:cover;display:block}
 .fpic button{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:22px}
@@ -2984,9 +2984,9 @@ chat(v){
   const t=thread(v.id);if(!t)return{title:'不见了',body:''};if(t.unread){t.unread=0;save()}
   if(v.off==null)v.off=t.mode==='offline'?1:0;
   talkMode(t,v.off?'offline':'online');
-  const right=HEART+`<button class="tb" data-a="chatMenu" aria-label="更多">···</button>`,after=()=>{const c=$('#content');c.scrollTop=c.scrollHeight;const ta=$('#msgIn');if(ta)ta.addEventListener('input',()=>{ta.style.height='40px';ta.style.height=Math.min(140,ta.scrollHeight)+'px'})};
+  const right=HEART+`<button class="tb" data-a="chatMenu" aria-label="更多">···</button>`,after=()=>{const c=$('#content');c.scrollTop=c.scrollHeight;const ta=$('#msgIn');if(ta){const fit=()=>{ta.style.height='40px';ta.style.height=Math.min(140,ta.scrollHeight)+'px'};ta.addEventListener('input',fit);if(v.off)ta.closest('.foot').addEventListener('transitionend',e=>{if(/width|basis/.test(e.propertyName))fit()})}};
   if(v.off)return{title:threadTitle(t),sub:'见面中',cls:'chat offv',right,body:msgsHTML(t),
-    ...(S.look.cs==='new'?{footCls:'cmp',foot:`<div class="fbox"><div class="frow"><textarea id="msgIn" rows="1" aria-label="你的动作和话"></textarea>${goBtn(t)}</div></div>`}:{foot:`<textarea id="msgIn" rows="1" aria-label="你的动作和话"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`}),
+    ...(S.look.cs==='new'?{footCls:'cmp mtin',foot:`<div class="fbox"><div class="frow"><textarea id="msgIn" rows="1" placeholder=" " aria-label="你的动作和话"></textarea>${goBtn(t)}</div></div>`}:{footCls:'mtin',foot:`<textarea id="msgIn" rows="1" placeholder=" " aria-label="你的动作和话"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`}),
     after};
   const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):{};
   const N=S.look.cs==='new',pics=(v.pics||[]).map((u,i)=>`<span class="fpic"><img ${picAttr(typeof u==='string'?u:u.frames[0])} alt="">${typeof u==='string'?'':`<i class="vdu">${fmt(u.dur)}</i>`}<button data-a="picUnstage" data-i="${i}" aria-label="不发这张">×</button></span>`).join('');
