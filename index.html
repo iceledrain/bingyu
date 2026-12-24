@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.14';</script>
+<script>window.BYJ_VER='2026.12.24.15';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -582,7 +582,7 @@ html.dark.cs2:not(.wp) .chat .msg.ai .bub{background:#262626}
 html.cs2 .chat .stamp{background:none!important;border:0!important;box-shadow:none!important}html:root.wp.cs2 .chat .stamp::after{display:none}
 .foot.cmp{display:block;background:none;border-top:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:6px;padding-left:max(30px,env(safe-area-inset-left,0px));padding-right:max(30px,env(safe-area-inset-right,0px))}
 .fbox{display:flex;flex-direction:column;border-radius:22px;background:rgb(var(--panel-rgb));border:1px solid var(--line);padding:3px}
-.foot.cmp.mtin .fbox{width:270px;max-width:100%;box-sizing:border-box;margin:0 auto;transition:width .25s ease}.foot.cmp.mtin:is(:focus-within,:has(textarea:not(:placeholder-shown))) .fbox{width:318px}.foot.cmp.mtin textarea{padding-left:12px}.foot.mtin:not(.cmp){justify-content:center}.foot.mtin:not(.cmp) textarea{flex:0 1 222px;transition:flex-basis .25s ease}.foot.mtin:not(.cmp):is(:focus-within,:has(textarea:not(:placeholder-shown))) textarea{flex-basis:270px}.fbox .qbar{padding:7px 8px 2px 12px}
+.fbox .qbar{padding:7px 8px 2px 12px}
 .fpics{display:flex;gap:8px;padding:5px 5px 2px;overflow-x:auto}
 .fpic{flex:none;width:76px;height:76px;border-radius:14px;overflow:hidden;position:relative}.fpic img{width:100%;height:100%;object-fit:cover;display:block}
 .fpic button{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:22px}
@@ -1103,6 +1103,7 @@ const ICONS={
   tape:SV('<rect x="5.500" y="2.800" width="13" height="18.400" rx="2.600"/><rect x="8.300" y="5.600" width="7.400" height="5" rx="1"/><circle cx="12" cy="15.700" r="2.700"/>'),
   hts:SV('<path d="M4.6 7.2l13.4-1.500 1.500 12.600-13.400 1.500z"/><path d="M8.900 13l7.200-.8M9.300 16.200l4.400-.5"/><path fill="var(--icbg,#fbfbfb)" d="M11.300 9.700c-2-1.400-3.200-2.500-3.200-3.900 0-1.100.8-1.900 1.800-1.900.6 0 1.100.3 1.400.8.3-.5.8-.8 1.400-.8 1 0 1.800.8 1.800 1.900 0 1.400-1.200 2.500-3.200 3.900z"/>'),
   fix:SV('<path d="M4.4 14.6l8.3-8.3a2.1 2.1 0 0 1 3 0l3.5 3.5a2.1 2.1 0 0 1 0 3l-6.7 6.7H8.900l-4.5-1.9a2.1 2.1 0 0 1 0-3z"/><path d="M9.3 9.700l6.5 6.500M12.5 19.500h7"/>'),
+  deck:SV('<rect x="9" y="3.500" width="10.500" height="15" rx="2"/><path d="M9 6.100l-3.100 1a2 2 0 0 0-1.300 2.500l3 9.300a2 2 0 0 0 2.500 1.300l4.400-1.700"/>'),
   fmR:SV('<path d="M4.5 11.6a7 7 0 0 1 7-6.8h1a7 7 0 0 1 0 13.8H8.6l-3.7 2.2.7-3.8a6.7 6.700 0 0 1-1.100-5.400z"/>'),fmL:SV('<path d="M12 19.6S4.8 15.4 4.8 9.900A3.900 3.900 0 0 1 12 7.800a3.900 3.900 0 0 1 7.200 2.100c0 5.500-7.200 9.700-7.200 9.700z"/>'),fmS:SV('<path d="M12 15.500V4.200M8 8l4-3.900L16 8M5 13.500v5A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500v-5"/>'),
   sleep:SV('<path d="M19.5 14.3A8 8 0 0 1 9.7 4.5a8 8 0 1 0 9.8 9.8z"/>'),
   gift:SV('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3.5-5-4-5-1.5S10 9 12 9zm0 0c1.5-3.5 5-4 5-1.5S14 9 12 9z"/>'),
@@ -2984,9 +2985,9 @@ chat(v){
   const t=thread(v.id);if(!t)return{title:'不见了',body:''};if(t.unread){t.unread=0;save()}
   if(v.off==null)v.off=t.mode==='offline'?1:0;
   talkMode(t,v.off?'offline':'online');
-  const right=HEART+`<button class="tb" data-a="chatMenu" aria-label="更多">···</button>`,after=()=>{const c=$('#content');c.scrollTop=c.scrollHeight;const ta=$('#msgIn');if(ta){const fit=()=>{ta.style.height='40px';ta.style.height=Math.min(140,ta.scrollHeight)+'px'};ta.addEventListener('input',fit);if(v.off)ta.closest('.foot').addEventListener('transitionend',e=>{if(/width|basis/.test(e.propertyName))fit()})}};
+  const right=HEART+`<button class="tb" data-a="chatMenu" aria-label="更多">···</button>`,after=()=>{const c=$('#content');c.scrollTop=c.scrollHeight;const ta=$('#msgIn');if(ta)ta.addEventListener('input',()=>{ta.style.height='40px';ta.style.height=Math.min(140,ta.scrollHeight)+'px'})};
   if(v.off)return{title:threadTitle(t),sub:'见面中',cls:'chat offv',right,body:msgsHTML(t),
-    ...(S.look.cs==='new'?{footCls:'cmp mtin',foot:`<div class="fbox"><div class="frow"><textarea id="msgIn" rows="1" placeholder=" " aria-label="你的动作和话"></textarea>${goBtn(t)}</div></div>`}:{footCls:'mtin',foot:`<textarea id="msgIn" rows="1" placeholder=" " aria-label="你的动作和话"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`}),
+    ...(S.look.cs==='new'?{footCls:'cmp',foot:`<div class="fbox"><div class="frow"><button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" aria-label="你的动作和话" placeholder="Message"></textarea><button class="sq mic" data-a="pVoice" aria-label="语音">${ICONS.mic}</button>${goBtn(t)}</div></div>`}:{foot:`<button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" aria-label="你的动作和话"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`}),
     after};
   const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):{};
   const N=S.look.cs==='new',pics=(v.pics||[]).map((u,i)=>`<span class="fpic"><img ${picAttr(typeof u==='string'?u:u.frames[0])} alt="">${typeof u==='string'?'':`<i class="vdu">${fmt(u.dur)}</i>`}<button data-a="picUnstage" data-i="${i}" aria-label="不发这张">×</button></span>`).join('');
@@ -3457,7 +3458,10 @@ const A={
     if(c&&!visible(c))c=null;
     try{if(c){v.wait=dn(c);render(true);try{await charReply(p,c,tx,mine.id)}finally{v.wait=0}if(cur()?.id===p.id)render(true)}}catch(e){toast(e.message,5600);if(cur()?.id===p.id)render(true)}},
   moreMsgs(){const v=cur();v.more=(v.more||120)+120;const c=$('#content');const h=c.scrollHeight;c.innerHTML=msgsHTML(thread(v.id));c.scrollTop=c.scrollHeight-h;fillPics()},
-  plus(){if(S.look.cs==='new'){plusLib();return}A.plusMore(1)},
+  plus(){if(cur().off){A.plusMeet();return}if(S.look.cs==='new'){plusLib();return}A.plusMore(1)},
+  plusMeet(){const o=SK().own.filter(x=>!x.nw),it=(a,ic,l)=>`<button class="pi" data-a="${a}"><span class="ic">${ICONS[ic]}</span>${l}</button>`,L=[o.length?it('mpDr','shop',tr('抽屉','Drawer')):'',o.some(x=>x.k===9)?it('drDeck','deck',tr('抽两张','Draw Two')):'',it('meetEnd','hang',tr('结束见面','End Meet-up'))].filter(Boolean);
+    sheet(`<div class="pgrid" style="grid-template-columns:repeat(${L.length},minmax(0,1fr))">${L.join('')}</div><button class="opt" data-a="closeSheet">${tr('关闭','Close')}</button>`)},
+  mpDr(){closeSheet();go({v:'drawer'})},
   async libPick(el){const v=cur(),u=LIB[+el.dataset.k];if(!u||v?.v!=='chat')return;const P=v.pics||=[],k=P.indexOf(LIBR.get(u)||u);if(k>=0)P.splice(k,1);else if(P.length<9){let x=u;if(u.length>9e5&&!LIBR.has(u)){try{const b=await(await fetch(u)).blob();x=await new Promise(ok=>readImg(new File([b],'p.jpg',{type:b.type}),1600,ok,'image/jpeg',()=>ok(u)))}catch(e){}LIBR.set(u,x)}x=LIBR.get(u)||x;if(cur()!==v||P.length>=9||P.includes(x))return;P.push(x)}else return;el.classList.toggle('on',k<0);render(true)},
   plusMore(all){const t=thread(cur().id),dm=t.type==='dm',nw=S.look.cs==='new';const it=(a,ic,l)=>`<button class="pi" data-a="${a}"><span class="ic">${ICONS[ic]}</span>${l}</button>`,fi=(ic,l,ex)=>`<label class="pi"><span class="ic">${ICONS[ic]}</span>${l}<input type="file" ${ex} class="vh" aria-label="${l}"></label>`;
     const L=[fi('image',tr('相册','Photos'),`accept="${nw?'image/*,video/*" multiple':'image/*"'} data-img="chatimg"`),it('pPic','tphoto',tr('文字图片','Text Photo')),all===1?it('stickerPicker','smile',tr('表情包','Stickers')):'',it('pVoice','mic',tr('语音','Voice')),dm?it('pCallPick','phone',tr('通话','Call')):'',it('meetGo','contacts',tr('见面','Meet Up')),it('pLoc','pin',tr('位置','Location')),dm?`<button class="pi" data-a="pMoney" data-k="tf"><span class="ic">${ICONS.yen}</span>${tr('转账','Transfer')}</button>`:''].filter(Boolean),n=L.length,k=n%4===0?4:n%3===0?3:n%5===0?5:4;
@@ -3487,7 +3491,7 @@ const A={
   pPicGo(el){const v=$('#picTa').value.trim();if(!v){toast('空的');return}const t=thread(cur().id);closeSheet();pushMine(t,{type:'pic',content:v})},
   pVoice(){sheet(`<h3>语音</h3><textarea id="vcTa" aria-label="语音内容"></textarea><div class="btns">${SR?'<button class="btn o" data-a="pVoiceMic">麦克风</button>':''}<button class="btn" data-a="pVoiceGo">发送</button></div>`)},
   pVoiceMic(){listen(x=>{const ta=$('#vcTa');if(ta)ta.value=(ta.value?ta.value+' ':'')+x})},
-  pVoiceGo(){const v=$('#vcTa').value.trim();if(!v){toast('空的');return}closeSheet();pushMine(thread(cur().id),{type:'voice',content:v,dur:voiceDur(v)})},
+  pVoiceGo(){const v=$('#vcTa').value.trim();if(!v){toast('空的');return}closeSheet();pushMine(thread(cur().id),cur().off?{type:'narr',content:/^[「“"]/.test(v)?v:`「${v}」`}:{type:'voice',content:v,dur:voiceDur(v)})},
   pkTap(el){const m=thread(cur().id)?.msgs[+el.dataset.i],pk=m&&peekOf(m);if(!pk)return;m.po=!m.po;save();const nx=el.nextElementSibling;if(nx?.classList.contains('pkl'))nx.remove();if(m.po)el.insertAdjacentHTML('afterend',pkList(pk))},
   voice(el){const t=thread(cur().id),m=t.msgs[+el.dataset.i];if(!m)return;m.open=!m.open;el.classList.toggle('open',m.open);save();if(m.open&&m.from!=='me')speak(m.content,charById(m.from),m.id)},
   pCall(el){closeSheet();startCall(thread(cur().id),el.dataset.k)},
