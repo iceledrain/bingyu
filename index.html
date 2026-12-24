@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.10';</script>
+<script>window.BYJ_VER='2026.12.24.11';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1221,6 +1221,9 @@ function worldFor(chars){const me=mask(chars.length===1?chars[0]:null),L=[];
     if(x.in===0)L.push(`今天是${x.name}${x.since>0?`（从${x.date}算起已经${x.since}天）`:''}`);else if(x.in<=7)L.push(`${x.in===1?'明天':x.in+'天后'}是${x.name}`);
     if(x.since>0&&x.in!==0&&x.since%100===0)L.push(`今天是「${x.name}」的第${x.since}天`)});
   return L.length?'【天气和日子】\n'+L.join('\n'):''}
+function meetNow(chars,me){const d=locNow(),h=d.getHours(),L=[h<5?'深夜':h<8?'清晨':h<11?'上午':h<13?'中午':h<17?'下午':h<19?'傍晚':h<23?'晚上':'深夜'],w=wxNow(S.loc);
+  if(w){if(/雨|雪|雷|雾|凇/.test(w.desc))L.push('外面'+w.desc);const f=w.feel;if(f!==''&&!isNaN(f)&&(f<=14||f>=28))L.push(f<=0?'很冷':f<=8?'冷':f<=14?'有点冷':f<33?'热':'很热')}
+  const D=[...festOf(d),...myDays(me).filter(x=>x.in===0&&(x.who===null||chars.some(c=>c.id===x.who))).map(x=>x.name)];return'【现在】'+(D.length?'今天是'+D.join('、')+'，':'')+L.join('，')}
 const CN_SOLAR={'1-1':'元旦','2-14':'情人节','3-8':'妇女节','3-14':'白色情人节','4-1':'愚人节','5-1':'劳动节','5-20':'520','6-1':'儿童节','9-10':'教师节','10-1':'国庆节','10-31':'万圣夜','11-11':'双十一','12-24':'平安夜','12-25':'圣诞节','12-31':'跨年夜'};
 const CN_LUNAR={'1-1':'春节','1-15':'元宵节','2-2':'龙抬头','5-5':'端午节','7-7':'七夕','7-15':'中元节','8-15':'中秋节','9-9':'重阳节','12-8':'腊八节','12-23':'小年'};
 const nthDow=(y,m,dow,n)=>1+((dow-new Date(y,m,1).getDay()+7)%7)+(n-1)*7;
@@ -1642,8 +1645,8 @@ function buildCtx(t,o={}){
     late.push(`【上次见面】（${md.getMonth()+1}月${md.getDate()}日 ${pad(md.getHours())}:${pad(md.getMinutes())}，已结束）\n${txt.length>3000?'…'+txt.slice(-3000):txt}`)}
   {const ms=t.msgs.filter(m=>m.type!=='sys'),g=ms.length>1?(o.pro?Date.now():ms[ms.length-1].t)-ms[ms.length-(o.pro?1:2)].t:0;
     let j=ms.length-1;while(j>0&&ms[j].from==='me')j--;const dd=ms[j]?dayDiff(ms[j].t):0;
-    tail.push('【现在】'+nowText()+(ms.length>1?(g<60e3?'，上一条是刚刚发的':`，距上一条${gapText(g)}`):'')+(dd>0?(Date.now()-ms[j].t<4*3600e3?`\n刚过零点，日期变成${dayLabel(Date.now())}了。`:`\n上次聊是${dayWord(dd)}（${dayLabel(ms[j].t)}），今天是${dayLabel(Date.now())}。`):''));
-    const wd=worldFor(chars);if(wd)tail.push(wd);
+    if(mode==='offline'){if(!curNarr.some(m=>m.from!=='me'))tail.push(meetNow(chars,me))}else{tail.push('【现在】'+nowText()+(ms.length>1?(g<60e3?'，上一条是刚刚发的':`，距上一条${gapText(g)}`):'')+(dd>0?(Date.now()-ms[j].t<4*3600e3?`\n刚过零点，日期变成${dayLabel(Date.now())}了。`:`\n上次聊是${dayWord(dd)}（${dayLabel(ms[j].t)}），今天是${dayLabel(Date.now())}。`):''));
+    const wd=worldFor(chars);if(wd)tail.push(wd);}
     if(!group){const pn=perNote(me.name);if(pn&&t.perAt!==ds(locNow())){tail.push(pn);perSaid=1}}
     if(!group&&mode==='online'){const bl=billNote(me.name);if(bl)tail.push(bl);const pend=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(pend)tail.push(`${me.name}给你发了${pend.type==='hb'?'红包':'转账'} ¥${pend.amt}${pend.content?'：'+pend.content:''}，还没收。收就写 [收下]，不收写 [退回]。`)}
     if(!group&&mode==='online'){const pk=[...t.msgs].reverse().find(m=>m.type==='sk'&&m.act==='pay'&&m.state==='new'&&!m.recalled);if(pk)tail.push(`${me.name}让你付「${pk.content}」，${pk.amt} 颗欢乐豆。付就写 [付了]，不付写 [不付]。`)}
@@ -1651,7 +1654,7 @@ function buildCtx(t,o={}){
     const d0=ds(locNow());if(myDays(me).some(x=>x.in===0&&chars.some(c=>c.id===x.who))&&t.msgs.some(m=>m.from==='me'&&ds(locDate(m.t))===d0&&/生日快乐|happy birthday/i.test(m.content||'')))tail.push(`【生日】${me.name}今天说过生日快乐了。`);
     }
   const el=[...new Set(chars.flatMap(c=>elsewhere(c,t.id)))];const others=group?[]:[...new Set(S.threads.filter(x=>x.type==='group'&&chars[0]&&x.chars.includes(chars[0].id)).flatMap(x=>x.chars).filter(id=>id!==chars[0].id).map(id=>charById(id)?.name).filter(Boolean))];
-  if(el.length)tail.push('【最近别处的事】\n'+el.join('\n'));
+  if(el.length)tail.push('【最近别处的事】\n'+(mode==='offline'?el.map(x=>x.replace(/^· \d+月\d+日\s*\d\d:\d\d /,'· ')):el).join('\n'));
   if(others.length)ctxs.push(mode==='offline'?`【只有两个人】在场的只有${cname}和${me.name}。${others.join('、')}在别处。`:`【这是私聊】只有${cname}和${me.name}两个人，${others.join('、')}看不到这里。`);
   {const kn=chars.map(x=>{const o=S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id||y.name===c.name)&&knows(x,c)).map(c=>c.name).slice(0,8);return o.length?`${x.name}认识${o.join('、')}`:''}).filter(Boolean);
     if(kn.length)ctxs.push(`【认识的人】${kn.join('；')}。`)}
