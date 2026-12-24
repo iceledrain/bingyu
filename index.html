@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.3';</script>
+<script>window.BYJ_VER='2026.12.24.4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -998,6 +998,7 @@ for(const K of['evWipe','memWipe'])if(!s[K]||typeof s[K]!=='object')s[K]={};if(!
 function fillGap(s){for(const t of s.threads)for(const k of['summary','big','todo','wish','keep','sumUpTo'])if(t)delete t[k];for(const c of s.chars)if(c)for(const k of['longMem','memT','memAt'])delete c[k];
   const ob=x=>x&&typeof x==='object',ar=(o,k)=>o[k]=Array.isArray(o[k])?o[k].filter(x=>x!=null):[],st=(o,...K)=>K.forEach(k=>{if(typeof o[k]!=='string')o[k]=o[k]==null?'':String(o[k])});
   for(const k of['chars','books','presets','masks','threads','feed','events','days'])s[k]=s[k].filter(ob);
+  s.presets.forEach(p=>{if(p.cid&&!s.chars.some(c=>c.id===p.cid)){delete p.cid;delete p.off}});
   s.threads.forEach(t=>{ar(t,'chars');t.msgs=ar(t,'msgs').filter(ob)});s.books.forEach(b=>ar(b,'entries'));
   s.stickers.groups=s.stickers.groups.filter(ob);s.stickers.groups.forEach(g=>ar(g,'items').forEach(x=>st(x,'name')));
   if(s.sk){if(!ob(s.sk))delete s.sk;else{if(!Number.isFinite(s.sk.b))s.sk.b=191;ar(s.sk,'own');s.sk.own=s.sk.own.filter(x=>ob(x)&&SKG[x.k]);if(!Array.isArray(s.sk.c)||!Array.isArray(s.sk.c[0])||!Array.isArray(s.sk.c[1]))s.sk.c=[[],[]]}}if(s.jy){ar(s.jy,'L');s.jy.L=s.jy.L.filter(x=>ob(x)&&x.x&&x.tid);if(!ob(s.jy.at))s.jy.at={}}if(s.lt)ar(s.lt,'L').forEach(x=>st(x,'x'));if(s.th)(s.th.plays=s.th.plays.filter(ob)).forEach(p=>ar(p,'acts').forEach(a=>st(a,'text')));
@@ -1008,7 +1009,7 @@ const dn=c=>c?(c.remark||c.name||''):'（已删除）';
 const boundMask=x=>{if(!x)return null;if(typeof x==='string')x=charById(x);else if(Array.isArray(x.chars)&&Array.isArray(x.msgs))x=x.type==='dm'?charById(x.chars[0]):null;
   return x&&x.mask?S.masks.find(m=>m.id===x.mask)||null:null};
 const mask=x=>boundMask(x)||S.masks.find(m=>m.id===S.activeMask)||S.masks[0];
-const P0={id:'none',name:'预设',items:[]},preset=()=>S.activePreset==='none'?P0:S.presets.find(p=>p.id===S.activePreset&&!p.cid)||S.presets.find(p=>!p.cid)||P0,
+const P0={id:'none',name:'预设',items:[]},pOwn=p=>p&&p.cid?charById(p.cid):null,preset=()=>S.activePreset==='none'?P0:S.presets.find(p=>p.id===S.activePreset&&!pOwn(p))||S.presets.find(p=>!pOwn(p))||P0,
   presetOf=chars=>{const b=chars.length===1&&S.presets.find(p=>p.cid===chars[0].id&&charById(p.cid));return b?(b.off?P0:b):preset()},pOn=p=>p.cid&&charById(p.cid)?!p.off:p.id===preset().id;
 const apiPin=k=>{if(!k)return'';const x=typeof k==='string'?(S.chars.find(c=>c.id===k)||S.threads.find(t=>t.id===k)):k;if(!x)return'';
   if(Array.isArray(x.chars))return x.api||(x.type!=='group'?S.chars.find(c=>c.id===x.chars[0])?.api||'':'');return x.api||''};
@@ -3308,7 +3309,7 @@ function dsBal(p){if(!/api\.deepseek\.com/.test(p.base||'')||!p.key)return'';con
   return`<div class="f" id="dsBal">${t}</div>`}
 function dropBlank(){const bad=S.chars.filter(c=>(!c.name||c.name==='新角色')&&!String(c.persona||'').trim()&&!c.avatar&&!c.remark&&!c.handle&&!stack.some(x=>x.id===c.id)&&!S.threads.some(t=>t.chars.includes(c.id)&&(t.type==='group'||t.msgs.length))).map(c=>c.id);
   if(!bad.length)return;S.chars=S.chars.filter(c=>!bad.includes(c.id));S.threads=S.threads.filter(t=>!(t.type==='dm'&&bad.includes(t.chars[0])));save()}
-function purgeChar(id){S.chars=S.chars.filter(c=>c.id!==id);S.threads.forEach(t=>t.chars=t.chars.filter(x=>x!==id));S.threads=S.threads.filter(t=>t.chars.length&&!(t.type==='group'&&t.chars.length<2&&!t.msgs.length));
+function purgeChar(id){S.chars=S.chars.filter(c=>c.id!==id);S.presets.forEach(p=>{if(p.cid===id){delete p.cid;delete p.off}});S.threads.forEach(t=>t.chars=t.chars.filter(x=>x!==id));S.threads=S.threads.filter(t=>t.chars.length&&!(t.type==='group'&&t.chars.length<2&&!t.msgs.length));
   S.feed=S.feed.filter(p=>p.author!==id);S.events=S.events.filter(e=>e.who!==id);
   save();closeSheet();stack=stack.filter(x=>x.id!==id&&!(x.v==='chat'&&!thread(x.id)));if(!stack.length)toRoot();else render();toast('删掉了')}
 function unsay(t,ms){if(t?.type!=='dm')return;const c=charById(t.chars[0]);if(!c?.said)return;
