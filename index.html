@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.18';</script>
+<script>window.BYJ_VER='2026.12.24.19';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3410,7 +3410,7 @@ const A={
   chatMenu(){const t=thread(cur().id);
     const o=(a,l,x='')=>`<button class="opt l${x}" data-a="${a}"><span>${l}</span><i>›</i></button>`,dm=t.type==='dm',c=charById(t.chars[0]);
     sheet(`<h3>${esc(threadTitle(t))}</h3>
-    ${cur().off?`<div class="grp">${dkOwn().some(k=>k!==9)?o('mpBag',tr('抽屉','Drawer')):''}${dkOwn().includes(9)||dkGood().length?o('mpDraw',tr('抽牌','Draw')):''}${o('meetEnd',tr('结束见面','End Meet-up'))}</div>`:''}
+    ${cur().off?`<div class="grp">${hpHid('shop')?'':(dkOwn().some(k=>k!==9)?o('mpBag',tr('抽屉','Drawer')):'')+(dkOwn().includes(9)||dkGood().length?o('mpDraw',tr('抽牌','Draw')):'')}${o('meetEnd',tr('结束见面','End Meet-up'))}</div>`:''}
     <div class="grp">${o('sentOpen',tr('提示词','Prompt'))}${o('openSummary',tr('记忆','Memory'))}${dm?c?o('openCharFromChat',tr('资料','Profile')):'':o('openGroupEdit',tr('成员','Members'))}</div>
     <div class="grp">${dm&&c?(rel(c).youBlocked?o('unblock',tr('解除拉黑','Unblock')):o('block',tr('拉黑','Block'),' red')):''}
     ${o('delThread',dm?tr('清空','Clear Chat'):tr('删除','Delete'),' red')}</div>
