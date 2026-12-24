@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.11';</script>
+<script>window.BYJ_VER='2026.12.24.12';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -99,7 +99,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(
 input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(37,37,37,.2);margin-top:-8px}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--line)}
-.inline{display:flex;align-items:center;gap:10px}
+.inline{display:flex;align-items:center;gap:10px}html:root .f.hw{display:flex;flex-direction:row;align-items:center;justify-content:space-between}html:root .f.hw input{width:64px;flex:none;text-align:center;-moz-appearance:textfield;appearance:textfield}.f.hw input::-webkit-inner-spin-button{display:none}
 .inline input[type=range]{flex:1;min-width:0}
 .inline output{font-size:13px;min-width:2.5em;flex:none;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -933,7 +933,7 @@ const def=()=>({v:4,loc:null,wx:{},
   masks:[{id:'m1',name:'user',avatar:'',persona:''}],activeMask:'m1',
   chars:[],books:[],
   presets:[{id:'p1',name:'默认',items:DEFAULT_ITEMS()}],activePreset:'p1',loreV:1,coreV:1,
-  offline:{words:1000,books:[]},
+  offline:{words:'',books:[]},
   threads:[],feed:[],days:[],cal:{per:[]},
   stickers:{groups:[{id:'g1',name:'默认',items:[]}]},
   lastTick:0,events:[],evWipe:{},memWipe:{},evGone:[],bkKey:false,lastSeen:0,
@@ -982,8 +982,8 @@ function mergeState(d){
   delete s.wallet;delete s.wlog;
   if(!s.offV){s.offV=1;const L=s.threads.filter(t=>t.offline).sort((a,b)=>(b.t||0)-(a.t||0));if(L[0])s.offline={...s.offline,...L[0].offline,books:[...(L[0].offline.books||[])]};s.threads.forEach(t=>{delete t.offline})}
 for(const K of['evWipe','memWipe'])if(!s[K]||typeof s[K]!=='object')s[K]={};if(!Array.isArray(s.evGone))s.evGone=[];evWipeApply(s);
-  const w6=!s.offW6;s.offW6=1;delete s.offW5;
-  for(const o of [s.offline,...s.threads.map(t=>t.offline).filter(Boolean)]){delete o.style;if(o.words===undefined||o.words===''||(w6&&+o.words===500))o.words=1000;
+  const w7=!s.offW7;s.offW7=1;delete s.offW6;delete s.offW5;
+  for(const o of [s.offline,...s.threads.map(t=>t.offline).filter(Boolean)]){delete o.style;if(o.words==null||(w7&&+o.words===1000))o.words='';
     for(const k of['pov','cpov','upov','lead'])delete o[k];delete o.books}
   {const T=s.media.tts;delete T.provider;delete T.off;if(!T.ttsV){if(T.model==='speech-02-hd')T.model='';if(T.voice==='female-shaonv')T.voice='';T.ttsV=1}}
   s.chars.forEach(c=>{delete c.heart;delete c.nowDoing;if(c.rel)delete c.rel.soft;const x=String(c.lore||'').trim();if(x){const b={id:uid(),name:(c.name||'角色')+'的设定',scope:'local',entries:[{id:uid(),title:'设定',keys:'',content:x,light:'green',order:0,prob:100}]};s.books.push(b);(c.books||=[]).push(b.id)}delete c.lore});
@@ -1221,9 +1221,9 @@ function worldFor(chars){const me=mask(chars.length===1?chars[0]:null),L=[];
     if(x.in===0)L.push(`今天是${x.name}${x.since>0?`（从${x.date}算起已经${x.since}天）`:''}`);else if(x.in<=7)L.push(`${x.in===1?'明天':x.in+'天后'}是${x.name}`);
     if(x.since>0&&x.in!==0&&x.since%100===0)L.push(`今天是「${x.name}」的第${x.since}天`)});
   return L.length?'【天气和日子】\n'+L.join('\n'):''}
-function meetNow(chars,me){const d=locNow(),h=d.getHours(),L=[h<5?'深夜':h<8?'清晨':h<11?'上午':h<13?'中午':h<17?'下午':h<19?'傍晚':h<23?'晚上':'深夜'],w=wxNow(S.loc);
-  if(w){if(/雨|雪|雷|雾|凇/.test(w.desc))L.push('外面'+w.desc);const f=w.feel;if(f!==''&&!isNaN(f)&&(f<=14||f>=28))L.push(f<=0?'很冷':f<=8?'冷':f<=14?'有点冷':f<33?'热':'很热')}
-  const D=[...festOf(d),...myDays(me).filter(x=>x.in===0&&(x.who===null||chars.some(c=>c.id===x.who))).map(x=>x.name)];return'【现在】'+(D.length?'今天是'+D.join('、')+'，':'')+L.join('，')}
+function meetNow(chars,me,at=Date.now()){const d=locDate(at),L=[`${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`,...festOf(d)],w=Math.abs(Date.now()-at)<2*36e5?wxNow(S.loc):null;
+  if(ds(d)===ds(locNow()))myDays(me).filter(x=>x.in===0&&(x.who===null||chars.some(c=>c.id===x.who))).forEach(x=>L.push(x.name));
+  if(w){if(/雨|雪|雷|雾|凇/.test(w.desc))L.push('外面'+w.desc);const f=w.feel;if(f!==''&&!isNaN(f)&&(f<=14||f>=28))L.push(f<=0?'很冷':f<=8?'冷':f<=14?'有点冷':f<33?'热':'很热')}return L.join('，')}
 const CN_SOLAR={'1-1':'元旦','2-14':'情人节','3-8':'妇女节','3-14':'白色情人节','4-1':'愚人节','5-1':'劳动节','5-20':'520','6-1':'儿童节','9-10':'教师节','10-1':'国庆节','10-31':'万圣夜','11-11':'双十一','12-24':'平安夜','12-25':'圣诞节','12-31':'跨年夜'};
 const CN_LUNAR={'1-1':'春节','1-15':'元宵节','2-2':'龙抬头','5-5':'端午节','7-7':'七夕','7-15':'中元节','8-15':'中秋节','9-9':'重阳节','12-8':'腊八节','12-23':'小年'};
 const nthDow=(y,m,dow,n)=>1+((dow-new Date(y,m,1).getDay()+7)%7)+(n-1)*7;
@@ -1645,7 +1645,7 @@ function buildCtx(t,o={}){
     late.push(`【上次见面】（${md.getMonth()+1}月${md.getDate()}日 ${pad(md.getHours())}:${pad(md.getMinutes())}，已结束）\n${txt.length>3000?'…'+txt.slice(-3000):txt}`)}
   {const ms=t.msgs.filter(m=>m.type!=='sys'),g=ms.length>1?(o.pro?Date.now():ms[ms.length-1].t)-ms[ms.length-(o.pro?1:2)].t:0;
     let j=ms.length-1;while(j>0&&ms[j].from==='me')j--;const dd=ms[j]?dayDiff(ms[j].t):0;
-    if(mode==='offline'){if(!curNarr.some(m=>m.from!=='me'))tail.push(meetNow(chars,me))}else{tail.push('【现在】'+nowText()+(ms.length>1?(g<60e3?'，上一条是刚刚发的':`，距上一条${gapText(g)}`):'')+(dd>0?(Date.now()-ms[j].t<4*3600e3?`\n刚过零点，日期变成${dayLabel(Date.now())}了。`:`\n上次聊是${dayWord(dd)}（${dayLabel(ms[j].t)}），今天是${dayLabel(Date.now())}。`):''));
+    if(mode!=='offline'){tail.push('【现在】'+nowText()+(ms.length>1?(g<60e3?'，上一条是刚刚发的':`，距上一条${gapText(g)}`):'')+(dd>0?(Date.now()-ms[j].t<4*3600e3?`\n刚过零点，日期变成${dayLabel(Date.now())}了。`:`\n上次聊是${dayWord(dd)}（${dayLabel(ms[j].t)}），今天是${dayLabel(Date.now())}。`):''));
     const wd=worldFor(chars);if(wd)tail.push(wd);}
     if(!group){const pn=perNote(me.name);if(pn&&t.perAt!==ds(locNow())){tail.push(pn);perSaid=1}}
     if(!group&&mode==='online'){const bl=billNote(me.name);if(bl)tail.push(bl);const pend=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(pend)tail.push(`${me.name}给你发了${pend.type==='hb'?'红包':'转账'} ¥${pend.amt}${pend.content?'：'+pend.content:''}，还没收。收就写 [收下]，不收写 [退回]。`)}
@@ -1695,6 +1695,7 @@ function buildCtx(t,o={}){
     if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
     if(!isMark(m)){run=null;if(m.type!=='sys')mem=0}
     rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:fxRun(msgText(m,group,me.name),m.from==='me','ai')+(m.type==='file'&&m.text?`\n"""\n${m.text.trim()}\n"""`:''),...(imgIdx.has(i)?{imgs:m.type==='fwd'?m.items.filter(x=>x.img).map(x=>x.img).slice(0,9):[m.img,...(m.vid&&m.frames||[])]}:{}),...(isMark(m)&&mem?{bg:1}:{})});});
+  if(mode==='offline'){const k=t.msgs[curAt];rows.unshift({role:'user',bg:1,content:`（见面：${isMark(k)&&k.n||meetNow(chars,me,isMark(k)&&k.t||Date.now())}）`})}
   const msgs=[...pre,...rows.filter(r=>r.imgs||String(r.content||'').trim()),...(o.lines||[])];
   [...items.filter(inChat),...LH.filter(e=>e.pos==='depth').map(e=>({depth:+e.depth||0,content:'【世界书】\n'+loreTx(e)}))].map(i=>({i,d:Math.max(0,Math.floor(+i.depth))})).sort((a,b)=>b.d-a.d).forEach(({i})=>{const x=mac(i.content);if(String(x).trim())late.push(x)});
   {const L=chars.filter(langOf);if(L.length)rules.push(`语言：${L.map(c=>`${c.name}开口只说${langOf(c)}`).join('，')}，方括号里的标签名照写`)}
@@ -1845,7 +1846,7 @@ const leftGroups=c=>S.threads.filter(g=>g.type==='group'&&(g.left||[]).includes(
 const sysMsg=(t,content)=>t.msgs.push({id:uid(),from:'sys',type:'sys',content,t:Date.now()}),bkMsg=(t,content)=>{sysMsg(t,content);t.msgs[t.msgs.length-1].bk=1};
 const isMark=m=>m&&m.type==='sys'&&(m.mk||/· 线[上下]$/.test(m.content||''));
 function talkMode(t,m){if((t.mode||'online')===m)return;t.mode=m;const L=t.msgs[t.msgs.length-1];
-  if(isMark(L))t.msgs.pop();else t.msgs.push({id:uid(),from:'sys',type:'sys',mk:1,content:m==='offline'?'见面':'回到线上',t:Date.now()});save();if(m==='online')meetSum(t)}
+  if(isMark(L))t.msgs.pop();else t.msgs.push({id:uid(),from:'sys',type:'sys',mk:1,content:m==='offline'?'见面':'回到线上',t:Date.now(),...(m==='offline'?{n:meetNow(t.chars.map(charById).filter(Boolean),mask(t))}:{})});save();if(m==='online')meetSum(t)}
 const meetBusy=new Set();
 async function meetSum(t){let i=t.msgs.length-1;while(i>=0&&!(isMark(t.msgs[i])&&/见面|线下$/.test(t.msgs[i].content||'')))i--;if(i<0)return;
   const mk=t.msgs[i],ns=t.msgs.slice(i+1).filter(m=>m.type==='narr');if(!ns.length||(mk.sum&&mk.sumN===ns.length)||meetBusy.has(mk.id))return;meetBusy.add(mk.id);
@@ -3270,7 +3271,7 @@ settings(v){
 },
 chatPrefs(){const C=S.chat,o=S.offline,r=(l,id,a,b,st,s1,k,v)=>`<label class="f">${l}<span class="inline"><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" data-s="${s1}" data-k="${k}" value="${v}"><output>${v}</output></span></label>`;
   return{title:'聊天设置',body:`<div class="panel">${r('记忆','ch-ctx',6,200,2,'chat','ctx',C.ctx)}${r('世界书','b-scan',1,30,1,'chat','scan',num(C.scan)||8)}${r('朋友圈','ch-post',1,30,1,'chat','postDays',C.postDays||4)}
-      <label class="f">见面<input type="number" id="o-words" min="1" step="1" inputmode="numeric" data-s="off" data-k="words" data-null="1" value="${num(o.words)>0?o.words:''}"></label></div>`}},
+      <label class="f hw">见面<input type="number" id="o-words" min="1" step="1" inputmode="numeric" data-s="off" data-k="words" data-null="1" value="${num(o.words)>0?o.words:''}"></label></div>`}},
 stickers(v){const G=S.stickers.groups,g=G.find(x=>x.id===v.gid)||G[0];v.gid=g?.id;
   return{title:'表情包',body:`
     <div class="panel"><div class="chips">${G.map(x=>`<button class="${x.id===g?.id?'on':''}" data-a="pickGroup" data-t="${x.id}">${nm0(x.name)}</button>`).join('')}<button data-a="newGroup" aria-label="新分组">＋</button></div></div>
