@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.9';</script>
+<script>window.BYJ_VER='2026.12.24.10';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -120,12 +120,12 @@ html.wp .aside>p{color:#fff;text-shadow:var(--gt)}
 .tabs button{flex:1;background:none;border:0;padding:7px 10px;border-radius:12px;color:var(--muted);white-space:nowrap;font-size:14px}
 .tabs button.on{background:var(--accent-soft);color:var(--deep);font-weight:600;box-shadow:inset 0 0 0 1px rgba(177,177,177,.35)}
 .row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;background:var(--panel);border:1px solid var(--line);border-radius:18px;width:100%;text-align:left;box-sizing:border-box;box-shadow:var(--lift)}
-.row .meta{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left}
+.row .meta{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left}.row:has(>button.meta){position:relative}.row>button.meta::before{content:"";position:absolute;inset:0}.row:has(>button.meta)>:not(.meta){position:relative;z-index:1}.row>.tkn,.row>.pv,.row>.av{pointer-events:none}
 .row b{display:block;font-weight:600}
 .row small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .row .side.h{flex-direction:row;align-items:center}
-.tkn{flex:none;font-style:normal;font-size:12px;opacity:.42;font-variant-numeric:tabular-nums}.row .ion{position:relative;width:32px;height:18px;flex:none;padding:0!important;min-width:0!important;font-size:0!important;margin-right:6px}.row .ion::before{content:"";position:absolute;inset:0;border-radius:9px;border:1px solid currentColor;opacity:.3}.row .ion::after{content:"";position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3}.row .ion.on::before,.row .ion.on::after{opacity:.6}.row .ion.on::after{left:19px}
+.tkn{flex:none;font-style:normal;font-size:12px;opacity:.42;font-variant-numeric:tabular-nums}.row .ion{position:relative;box-sizing:content-box;width:32px;height:18px;flex:none;padding:0!important;min-width:0!important;font-size:0!important;background:none;border:solid transparent;border-width:18px 14px;margin:-18px -8px -18px -12px}.row .ion::before{content:"";position:absolute;inset:0;border-radius:9px;border:1px solid currentColor;opacity:.3}.row .ion::after{content:"";position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3}.row .ion.on::before,.row .ion.on::after{opacity:.6}.row .ion.on::after{left:19px}
 .pill{font-size:11px;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--deep);white-space:nowrap}
 .pill.fill{background:var(--accent);color:var(--accent-ink)}
 .light{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
@@ -839,6 +839,7 @@ html.dark .dr{background:linear-gradient(90deg,#313135,#2f2f33 40%,#29292c 80%,#
 .sw{flex:none;position:relative;width:34px;height:20px;border-radius:10px;border:1px solid var(--muted);background:none;padding:0}.sw i{position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--muted);transition:left .18s}.sw.on{border-color:var(--ink)}.sw.on i{left:18px;background:var(--ink)}.sw::after{content:"";position:absolute;inset:-12px}
 html .content :is(#fx-pat,#fx-rep,#fx-ai){min-height:0;height:46px}
 html.wp .content.mus{--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.72);--line:rgba(255,255,255,.3);--panel:rgba(255,255,255,.12);--bg:rgba(255,255,255,.1);color:#fff;text-shadow:var(--gt)}
+:is(.mo-f,.bl-p,.cal-h,.chips,.btns)>button,.sheet-in>.btn{position:relative}:is(.mo-f,.bl-p,.cal-h,.chips,.btns)>button::after,.sheet-in>.btn::after{content:"";position:absolute;inset:-9px -7px}.mo-f>button:has(svg)::after{inset:-10px -13px}.bl-p>button::after{inset:-4px -11px}.bl .cal-h>button::after{inset:-9px -20px}.sheet-in>.btn::after{inset:-8px -40px}
 </style>
 </head>
 <body>
@@ -1007,6 +1008,8 @@ function fillGap(s){for(const t of s.threads)for(const k of['summary','big','tod
   const ob=x=>x&&typeof x==='object',ar=(o,k)=>o[k]=Array.isArray(o[k])?o[k].filter(x=>x!=null):[],st=(o,...K)=>K.forEach(k=>{if(typeof o[k]!=='string')o[k]=o[k]==null?'':String(o[k])});
   for(const k of['chars','books','presets','masks','threads','feed','events','days'])s[k]=s[k].filter(ob);
   if(s.look&&s.look.hid&&!Array.isArray(s.look.hid))delete s.look.hid;
+  const ids=L=>{const U=new Set();for(const x of L){if(typeof x.id!=='string'||!x.id||U.has(x.id))x.id=uid();U.add(x.id)}};
+  ids(s.presets);s.presets.forEach(p=>ids(p.items=ar(p,'items').filter(ob)));ids(s.books);s.books.forEach(b=>ids(b.entries=ar(b,'entries').filter(ob)));ids(s.api.profiles=s.api.profiles.filter(ob));ids(s.masks);
   s.presets.forEach(p=>{if(p.cid&&!s.chars.some(c=>c.id===p.cid)){delete p.cid;delete p.off}});
   s.threads.forEach(t=>{ar(t,'chars');t.msgs=ar(t,'msgs').filter(ob)});s.books.forEach(b=>ar(b,'entries'));
   s.stickers.groups=s.stickers.groups.filter(ob);s.stickers.groups.forEach(g=>ar(g,'items').forEach(x=>st(x,'name')));
@@ -1014,7 +1017,7 @@ function fillGap(s){for(const t of s.threads)for(const k of['summary','big','tod
   if(s.fm){s.fm.iss=s.fm.iss.filter(i=>ob(i)&&ob(i.lead));s.fm.iss.forEach(i=>{ar(i,'ads');for(const k of['lead','side','hole'])if(i[k]){ar(i[k],'rp');st(i[k],'text');if(k!=='hole')st(i[k],'h')}});s.fm.posts=s.fm.posts.filter(ob);s.fm.posts.forEach(p=>{ar(p,'rp');st(p,'text')})}}
 let S=def();
 const charById=id=>S.chars.find(c=>c.id===id);
-const dn=c=>c?(c.remark||c.name||''):'（已删除）';
+const dn=c=>c?(c.remark||c.name||'未命名'):'（已删除）';
 const boundMask=x=>{if(!x)return null;if(typeof x==='string')x=charById(x);else if(Array.isArray(x.chars)&&Array.isArray(x.msgs))x=x.type==='dm'?charById(x.chars[0]):null;
   return x&&x.mask?S.masks.find(m=>m.id===x.mask)||null:null};
 const mask=x=>boundMask(x)||S.masks.find(m=>m.id===S.activeMask)||S.masks[0];
@@ -2952,6 +2955,7 @@ document.addEventListener('change',e=>{const el=e.target,fs=[...(el.files||[])];
 {const mv=e=>{const b=$('.bar2 i');if(!b||!muA.duration)return;const q=b.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-q.left)/q.width));muA.currentTime=x*muA.duration;muDraw()};let on=0;document.addEventListener('pointerdown',e=>{if(e.target.closest?.('.bar2')){on=1;mv(e)}});document.addEventListener('pointermove',e=>{if(on)mv(e)});for(const k of['pointerup','pointercancel'])document.addEventListener(k,()=>on=0)}
 // 占多少 token，只给个数；一点不占就不写
 const tkN=L=>{const n=L.reduce((n,x)=>{const t=String(x.content||''),c=(t.match(/[⺀-鿿가-힯＀-￯]/g)||[]).length;return n+Math.ceil(c+(t.length-c)/4)},0);return n?`<i class="tkn">${n>=1e4?(n/1e4).toFixed(1)+'万':n}</i>`:''};
+const nm0=(...a)=>esc(String(a.find(x=>String(x||'').trim())||'未命名').replace(/\s+/g,' ').slice(0,40));
 const ordBtn=n=>n>1?'<button class="tb" data-a="ordTog" aria-label="排序">⇅</button>':'',ordUD=(a,id,i,n)=>`<span class="side h"><button class="tb" data-a="${a}" data-id="${id}" data-d="-1" ${i?'':'disabled'} aria-label="上移">↑</button><button class="tb" data-a="${a}" data-id="${id}" data-d="1" ${i<n-1?'':'disabled'} aria-label="下移">↓</button></span>`;
 const VIEWS={
 threads(v){dropBlank();
@@ -2971,7 +2975,7 @@ threads(v){dropBlank();
   return{title:un?`聊天(${un})`:'聊天',cls:'wx wxl',right:`<button class="tb" data-a="newThread" aria-label="新建">${ICONS.plus}</button>`,...nav,
     body:rows?`<div class="wxg">${rows}</div>`:''};
 },
-masks(){return{title:'面具',cls:'wx',right:`<button class="tb" data-a="newMask" aria-label="添加">${ICONS.plus}</button>`,body:`<div class="wxg">`+S.masks.map(m=>`<div class="row">${av(m,40)}<button class="meta" data-a="editMask" data-id="${m.id}"${m.id===S.activeMask?'':' style="opacity:.45"'}><b>${esc(m.name)}${(()=>{const b=S.chars.filter(c=>c.mask===m.id).map(dn);return b.length?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(b.join('、'))}</span>`:''})()}</b><small>${esc((m.persona||'').replace(/\n/g,' '))}</small></button><button class="tb ion${m.id===S.activeMask?' on':''}" data-a="useMask" data-id="${m.id}">${m.id===S.activeMask?'开':'关'}</button></div>`).join('')+`</div>`}},
+masks(){return{title:'面具',cls:'wx',right:`<button class="tb" data-a="newMask" aria-label="添加">${ICONS.plus}</button>`,body:`<div class="wxg">`+S.masks.map(m=>`<div class="row">${av(m,40)}<button class="meta" data-a="editMask" data-id="${m.id}"${m.id===S.activeMask?'':' style="opacity:.45"'}><b>${nm0(m.name)}${(()=>{const b=S.chars.filter(c=>c.mask===m.id).map(dn);return b.length?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(b.join('、'))}</span>`:''})()}</b><small>${esc((m.persona||'').replace(/\n/g,' '))}</small></button><button class="tb ion${m.id===S.activeMask?' on':''}" data-a="useMask" data-id="${m.id}">${m.id===S.activeMask?'开':'关'}</button></div>`).join('')+`</div>`}},
 chat(v){
   const t=thread(v.id);if(!t)return{title:'不见了',body:''};if(t.unread){t.unread=0;save()}
   if(v.off==null)v.off=t.mode==='offline'?1:0;
@@ -3048,7 +3052,7 @@ maskEdit(v){
 },
 presets(){const L=S.presets;
   return{title:'预设',right:`<button class="tb" data-a="presetMenu" aria-label="添加">${ICONS.plus}</button>`,body:
-    L.map(p=>{const on=pOn(p),c=p.cid&&charById(p.cid);return`<div class="row"><button class="meta" data-a="editPreset" data-id="${p.id}"${on?'':' style="opacity:.45"'}><b>${esc(p.name)}${c?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(dn(c))}</span>`:''}</b></button>${tkN(p.items.filter(i=>i.on))}<button class="tb ion${on?' on':''}" data-a="presetTog" data-id="${p.id}">${on?'开':'关'}</button></div>`}).join('')}},
+    L.map(p=>{const on=pOn(p),c=p.cid&&charById(p.cid);return`<div class="row"><button class="meta" data-a="editPreset" data-id="${p.id}"${on?'':' style="opacity:.45"'}><b>${nm0(p.name)}${c?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(dn(c))}</span>`:''}</b></button>${tkN(p.items.filter(i=>i.on))}<button class="tb ion${on?' on':''}" data-a="presetTog" data-id="${p.id}">${on?'开':'关'}</button></div>`}).join('')}},
 cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=perMap(I),m0=dOf(v.m+'-01');
   const first=dAdd(v.m+'-01',-m0.getDay()),rows=Math.ceil((m0.getDay()+new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate())/7);let cells='';
   for(let i=0;i<rows*7;i++){const d=dAdd(first,i),x=M[d]||{};
@@ -3149,7 +3153,7 @@ bill(v){const td=ds(locNow()),p=['d','m','y'].includes(v.p)?v.p:'m';v.at||=td;co
     ${p==='m'?`<button class="rc-r rc-b" data-a="billBud">${B?`<span>预算 ${f2(B)}</span><span>${so>B?'超了 '+f2(so-B):'还剩 '+f2(B-so)}</span>`:'<span>预算</span>'}</button>`:''}
     <div class="rc-bar">${bars}</div></div>`}},
 books(v){const own=b=>b.scope==='local'&&S.chars.find(c=>(c.books||[]).includes(b.id)),L=S.books;
-  const row=(b,i)=>{const c=own(b);return`<div class="row"><button class="meta" data-a="editBook" data-id="${b.id}"${b.off?' style="opacity:.45"':''}><b>${esc(b.name)}${c?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(dn(c))}</span>`:''}</b></button>${v.ord?ordUD('moveBook',b.id,i,L.length):`${tkN(b.entries.filter(loreFix))}<button class="tb ion${b.off?'':' on'}" data-a="bookTog" data-id="${b.id}">${b.off?'关':'开'}</button>`}</div>`};
+  const row=(b,i)=>{const c=own(b);return`<div class="row"><button class="meta" data-a="editBook" data-id="${b.id}"${b.off?' style="opacity:.45"':''}><b>${nm0(b.name)}${c?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(dn(c))}</span>`:''}</b></button>${v.ord?ordUD('moveBook',b.id,i,L.length):`${tkN(b.entries.filter(loreFix))}<button class="tb ion${b.off?'':' on'}" data-a="bookTog" data-id="${b.id}">${b.off?'关':'开'}</button>`}</div>`};
   return{title:'世界书',right:ordBtn(L.length)+`<button class="tb" data-a="bookMenu" aria-label="添加">${ICONS.plus}</button>`,body:
     L.map(row).join('')}},
 bookEdit(v){
@@ -3158,7 +3162,7 @@ bookEdit(v){
   return{title:b.name||'',right:ordBtn(E.length)+`<button class="tb" data-a="newEntry" aria-label="加一条">${ICONS.plus}</button>`,body:`
   <div class="panel"><input type="text" id="b-name" data-s="book" data-k="name" value="${esc(b.name)}" placeholder="名字" aria-label="名字">
     <select data-a2="bookOwner" aria-label="给谁用">${(o=>`<option value="" ${b.scope==='global'?'selected':''}>所有人</option>`+(b.scope!=='global'&&!o?`<option value="-" selected></option>`:'')+S.chars.map(c=>`<option value="${c.id}" ${b.scope!=='global'&&o===c.id?'selected':''}>只给 ${esc(dn(c))}</option>`).join(''))(S.chars.find(c=>(c.books||[]).includes(b.id))?.id)}</select></div>`+
-  E.map((e,i)=>`<div class="row"><button class="meta" data-a="editEntry" data-id="${e.id}" style="display:flex;gap:10px;align-items:center;text-align:left"><span class="light ${esc(e.light)}"></span><span class="meta"><b>${esc(e.title||'')}</b>${e.light==='yellow'&&e.keys?`<small>${esc(e.keys)}</small>`:''}</span></button>${v.ord?ordUD('moveEntry',e.id,i,E.length):tkN([e])}</div>`).join('')+
+  E.map((e,i)=>`<div class="row"><button class="meta" data-a="editEntry" data-id="${e.id}" style="display:flex;gap:10px;align-items:center;text-align:left"><span class="light ${esc(e.light)}"></span><span class="meta"><b>${nm0(e.title,e.content)}</b>${e.light==='yellow'&&e.keys?`<small>${esc(e.keys)}</small>`:''}</span></button>${v.ord?ordUD('moveEntry',e.id,i,E.length):tkN([e])}</div>`).join('')+
   `<div class="btns"><button class="btn o" data-a="exportBook">复制</button><button class="btn o" data-a="dlBook">下载</button><button class="btn red" data-a="delBook">删除</button></div>`};
 },
 entryEdit(v){
@@ -3182,7 +3186,7 @@ presetEdit(v){
   return{title:p.name,right:ordBtn(p.items.length)+`<button class="tb" data-a="newItem" aria-label="加一条">${ICONS.plus}</button>`,body:`
   <div class="panel"><input type="text" id="p-name" data-s="preset" data-k="name" value="${esc(p.name)}" placeholder="名字" aria-label="名字">
     <select data-a2="presetOwner" aria-label="给谁用"><option value="" ${p.cid&&charById(p.cid)?'':'selected'}>所有人</option>${S.chars.map(c=>`<option value="${c.id}" ${p.cid===c.id?'selected':''}>只给 ${esc(dn(c))}</option>`).join('')}</select></div>`+
-  p.items.map((it,i)=>{const gh=it.grp&&it.grp!==p.items[i-1]?.grp?`<div class="pgh"><b>${esc(it.grp)}</b></div>`:'';return gh+`<div class="row${it.grp?' ing':''}"><button class="meta" data-a="editItem" data-id="${it.id}"${it.on?'':' style="opacity:.45"'}><b>${esc(it.name)}</b></button>${v.ord?ordUD('moveItem',it.id,i,p.items.length):`${tkN([it])}<button class="tb ion${it.on?' on':''}" data-a="itemTog" data-id="${it.id}">${it.on?'开':'关'}</button>`}</div>`}).join('')+
+  p.items.map((it,i)=>{const gh=it.grp&&it.grp!==p.items[i-1]?.grp?`<div class="pgh"><b>${esc(it.grp)}</b></div>`:'';return gh+`<div class="row${it.grp?' ing':''}"><button class="meta" data-a="editItem" data-id="${it.id}"${it.on?'':' style="opacity:.45"'}><b>${nm0(it.name,it.content)}</b></button>${v.ord?ordUD('moveItem',it.id,i,p.items.length):`${tkN([it])}<button class="tb ion${it.on?' on':''}" data-a="itemTog" data-id="${it.id}">${it.on?'开':'关'}</button>`}</div>`}).join('')+
   `<div class="btns"><button class="btn o" data-a="exportPreset">复制</button><button class="btn o" data-a="dlPreset">下载</button>${S.presets.length>1?'<button class="btn red" data-a="delPreset">删除</button>':''}</div>`};
 },
 itemEdit(v){
@@ -3246,7 +3250,7 @@ settings(v){
       </div>
     <div class="panel"><h2>夜间</h2><div class="chips">${[['auto','自动'],['off','日间'],['on','夜间']].map(([k,n])=>`<button class="${(L.theme||'auto')===k?'on':''}" data-a="lookTheme" data-v="${k}">${n}</button>`).join('')}</div></div><div class="panel"><h2>主题</h2><div class="chips">${[['old','WeChat'],['new','Muse']].map(([k,n])=>`<button class="${(S.look.cs||'old')===k?'on':''}" data-a="lookCs" data-v="${k}">${n}</button>`).join('')}</div></div>`}}
   if(tab==='chat'){
-    const card=p=>`<div class="row apic${p.id===S.api.active?' on':''}"><span class="pv">${esc((p.name||'?')[0])}</span><button class="meta" data-a="editApi" data-id="${p.id}"${p.id===S.api.active?'':' style="opacity:.45"'}><b>${esc(p.name)}${(b=>b.length?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(b.join('、'))}</span>`:'')(S.chars.filter(c=>c.api===p.id).map(dn))}</b>${p.model?`<small>${esc(p.model)}</small>`:''}</button><span class="side h"><button class="tb ion${p.id===S.api.active?' on':''}" data-a="useApiId" data-id="${p.id}">${p.id===S.api.active?'开':'关'}</button></span></div>`;
+    const card=p=>`<div class="row apic${p.id===S.api.active?' on':''}"><span class="pv">${esc((p.name||p.model||'?')[0])}</span><button class="meta" data-a="editApi" data-id="${p.id}"${p.id===S.api.active?'':' style="opacity:.45"'}><b>${nm0(p.name,p.model)}${(b=>b.length?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(b.join('、'))}</span>`:'')(S.chars.filter(c=>c.api===p.id).map(dn))}</b>${p.model&&p.name?`<small>${esc(p.model)}</small>`:''}</button><span class="side h"><button class="tb ion${p.id===S.api.active?' on':''}" data-a="useApiId" data-id="${p.id}">${p.id===S.api.active?'开':'关'}</button></span></div>`;
     return{title:'设置',right:`<button class="tb" data-a="newApi" aria-label="加一个">${ICONS.plus}</button>`,body:head+`
     <div class="grp">${S.api.profiles.map(card).join('')}</div>`}}
   if(tab==='tts'){const T=S.media.tts;
@@ -3266,7 +3270,7 @@ chatPrefs(){const C=S.chat,o=S.offline,r=(l,id,a,b,st,s1,k,v)=>`<label class="f"
       <label class="f">见面<input type="number" id="o-words" min="1" step="1" inputmode="numeric" data-s="off" data-k="words" data-null="1" value="${num(o.words)>0?o.words:''}"></label></div>`}},
 stickers(v){const G=S.stickers.groups,g=G.find(x=>x.id===v.gid)||G[0];v.gid=g?.id;
   return{title:'表情包',body:`
-    <div class="panel"><div class="chips">${G.map(x=>`<button class="${x.id===g?.id?'on':''}" data-a="pickGroup" data-t="${x.id}">${esc(x.name)}</button>`).join('')}<button data-a="newGroup" aria-label="新分组">＋</button></div></div>
+    <div class="panel"><div class="chips">${G.map(x=>`<button class="${x.id===g?.id?'on':''}" data-a="pickGroup" data-t="${x.id}">${nm0(x.name)}</button>`).join('')}<button data-a="newGroup" aria-label="新分组">＋</button></div></div>
     ${g?`<div class="panel"><h2>${esc(g.name)}<span class="btns"><button class="tb" data-a="renameGroup">改名</button>${G.length>1?'<button class="tb red" data-a="delGroup">删除</button>':''}</span></h2>
       ${v.sel?`<div class="btns"><button class="btn o" data-a="stkSelAll">${g.items.every(s=>v.sel.includes(s.id))?'全不选':'全选'}</button><button class="btn red" data-a="stkSelDel" ${v.sel.length?'':'disabled'}>删除</button><button class="btn o" data-a="stkSel">完成</button></div>`
         :`<div class="btns">${fileBtn('导入','multiple data-stk="1"')}<button class="btn o" data-a="stkLinks">链接</button>${g.items.length?'<button class="btn o" data-a="stkSel">多选</button><button class="btn o red" data-a="stkClear">清空</button>':''}</div>`}
