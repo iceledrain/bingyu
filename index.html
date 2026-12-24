@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.24.2';</script>
+<script>window.BYJ_VER='2026.12.24.3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -689,9 +689,9 @@ html:root.wp .pi .ic{box-shadow:none!important}
 /* 有壁纸时跟别处一样垫一层玻璃 */
 html:root.wp :is(.nws,.fds,.thr,.fcp){--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.7);--line:rgba(255,255,255,.3);color:#fff;text-shadow:var(--gt)}html.wp .content.nws-c{padding:10px 8px max(20px,var(--sab));color:#fff;text-shadow:var(--gt)}html.wp .nws{background:var(--gl);border:1px solid var(--gr);border-radius:8px;box-shadow:var(--ge);padding:16px 15px 12px}html.wp :is(.fds,.thr) .fa,html.wp .foot .fa{background:rgba(255,255,255,.12)}html.wp .thr .an::before{background:rgba(255,255,255,.14);opacity:1}html.wp :is(.fds,.thr){background:var(--gl)}
 /* 桌面分页 */
-.home .icons{flex:0 0 100%;box-sizing:border-box;align-content:start;padding-inline:max(22px,env(safe-area-inset-left,0px)) max(22px,env(safe-area-inset-right,0px))}.pgw{flex:none;overflow:hidden;margin:-12px calc(-1*max(22px,env(safe-area-inset-right,0px))) 0 calc(-1*max(22px,env(safe-area-inset-left,0px)));padding-top:12px}
-.pgt{display:flex;transition:transform .38s cubic-bezier(.22,.82,.26,1)}.pgt.drag{transition:none}@media (prefers-reduced-motion:reduce){.pgt{transition:none}}
-.pgd{display:flex;gap:9px;margin:4px auto 0;padding:10px 20px 6px;background:none;border:0;color:var(--deep)}.pgd i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.2;transition:opacity .3s}.pgd i.on{opacity:.6}html.wp .pgd{color:#fff}html.wp .pgd i{opacity:.4}html.wp .pgd i.on{opacity:.95}
+.home .icons{flex:none}.pgw{flex:1;min-height:0;overflow:hidden}.pgt>.hm{flex:0 0 100%;box-sizing:border-box;height:100%}.hm2{justify-content:flex-start}.hm2 .icons{margin-top:max(24px,calc(70px - var(--sat)))}
+.pgt{display:flex;height:100%;transition:transform .38s cubic-bezier(.22,.82,.26,1)}.pgt.drag{transition:none}@media (prefers-reduced-motion:reduce){.pgt{transition:none}}
+.pgd{flex:none;display:flex;gap:9px;margin:0 auto;padding:6px 20px 8px;background:none;border:0;color:var(--deep)}.pgd i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.2;transition:opacity .3s}.pgd i.on{opacity:.6}html.wp .pgd{color:#fff}html.wp .pgd i{opacity:.4}html.wp .pgd i.on{opacity:.95}
 .home{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hm{overflow:hidden;touch-action:none}.hm.sc{overflow-y:auto;touch-action:pan-y}
 /* 情书 */
 .content.thr3{position:relative;padding:0;overflow:hidden;--pt:#5b5c62;--pm:#9d9ea6;--pi:#a6a8b2;--pf:none;--ff:none}html.dark .content:is(.thr3,.olds,.stg){--pt:#d9d9dd;--pm:#8d8e95;--pi:#83858e;--pf:brightness(.2);--ff:brightness(.78)}html.dark .content.thr3{--pf:brightness(.6) contrast(2.6) brightness(.28)}
@@ -1106,7 +1106,7 @@ const APPS=[
   {id:'fix',name:'正则',v:'fix'},{id:'theater',name:'小剧场',v:'theater'},{id:'jar',name:'记忆',v:'jar'},{id:'shop',name:'小卖部',v:'shop'}];
 // 桌面分页：一页两排，一排一类；在桌面哪里横着划都行
 const HP=[['messages','letters','jar','theater','forum','tape','shop','hts'],['weather','cal','sleep','bill','library','preset','fix','settings']];let hpAt=0,hpD=null,hpNo=0;
-const hpIcons=()=>`<div class="pgw"><div class="pgt" id="pgt" style="transform:translate3d(${-hpAt*100}%,0,0)">${HP.map((L,i)=>`<nav class="icons" aria-label="应用，第${i+1}页"${i===hpAt?'':' inert'}>${L.map(id=>safe(()=>appIcon(APPS.find(a=>a.id===id)))).join('')}</nav>`).join('')}</div><button class="pgd" data-a="hpNext" aria-label="换一页">${HP.map((_,i)=>`<i class="${i===hpAt?'on':''}"></i>`).join('')}</button></div>`;
+const hpIcons=i=>`<nav class="icons" aria-label="应用，第${i+1}页">${HP[i].map(id=>safe(()=>appIcon(APPS.find(a=>a.id===id)))).join('')}</nav>`;
 function hpSet(dx=0,drag=false){const t=$('#pgt');if(!t)return;t.classList.toggle('drag',drag);t.style.transform=`translate3d(calc(${-hpAt*100}% + ${dx}px),0,0)`;if(drag)return;
   [...t.children].forEach((n,i)=>n.inert=i!==hpAt);document.querySelectorAll('#home .pgd i').forEach((e,i)=>e.classList.toggle('on',i===hpAt))}
 function hpMove(e){const d=hpD;if(!d||e.pointerId!==d.id)return;const x=e.clientX-d.x,y=e.clientY-d.y,n=performance.now();
@@ -1344,10 +1344,10 @@ let homeDay='';const safe=f=>{try{return f()}catch(e){console.error(e);return''}
 function renderHome(){
   if(hpD?.on){hpD.re=1;return}
   const d=locNow(),L=S.look,sc=$('#hm')?.scrollTop||0;homeDay=ds(d);
-  homeEl.innerHTML=`<div class="hm" id="hm">
+  homeEl.innerHTML=`<div class="pgw"><div class="pgt" id="pgt" style="transform:translate3d(${-hpAt*100}%,0,0)"><div class="hm" id="hm"${hpAt?' inert':''}>
   <div class="hclock"><div class="hc-t">${pad(d.getHours())}:${pad(d.getMinutes())}</div><div class="hc-d"><span>${d.getMonth()+1}月${d.getDate()}日 周${WK[d.getDay()]}</span><i></i><span>${lunarText(d)}</span></div></div>
   ${safe(homeMid)}
-  ${hpIcons()}</div>`;
+  ${hpIcons(0)}</div>${HP.slice(1).map((_,k)=>`<div class="hm hm2"${hpAt===k+1?'':' inert'}>${hpIcons(k+1)}</div>`).join('')}</div></div><button class="pgd" data-a="hpNext" aria-label="换一页">${HP.map((_,i)=>`<i class="${i===hpAt?'on':''}"></i>`).join('')}</button>`;
   fitHome();$('#hm').scrollTop=sc;paintCanvas();
   if(S.loc){const k=wxKey(S.loc),t0=(S.wx||{})[k]?.t;ensureWx(S.loc).then(()=>{if((S.wx||{})[k]?.t!==t0&&!isOpen())renderHome()})}
 }
