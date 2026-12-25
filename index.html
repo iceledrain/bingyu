@@ -841,7 +841,11 @@ html .content :is(#fx-pat,#fx-rep,#fx-ai){min-height:0;height:46px}
 html.wp .content.mus{--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.72);--line:rgba(255,255,255,.3);--panel:rgba(255,255,255,.12);--bg:rgba(255,255,255,.1);color:#fff;text-shadow:var(--gt)}
 :is(.mo-f,.bl-p,.cal-h,.chips,.btns)>button,.sheet-in>.btn{position:relative}:is(.mo-f,.bl-p,.cal-h,.chips,.btns)>button::after,.sheet-in>.btn::after{content:"";position:absolute;inset:-9px -7px}.mo-f>button:has(svg)::after{inset:-10px -13px}.bl-p>button::after{inset:-4px -11px}.bl .cal-h>button::after{inset:-9px -20px}.sheet-in>.btn::after{inset:-8px -40px}
 /* 微信样式的聊天页：图标布局通用，配色只在没换壁纸时用 */
-html:not(.cs2) .app:has(>.content.chat) .bar h1{font-size:17px;font-weight:500}
+html:not(.cs2) .app:has(>.content.chat) .bar h1{font-size:17px;font-weight:500;line-height:24px}
+html:not(.cs2) .app:has(>.content.chat) .bar h1 small{display:inline;margin-left:6px;font-size:12px;line-height:1;letter-spacing:0}
+html:not(.cs2) .app:has(>.content.chat) .mheart svg{position:relative;top:-1px}
+html:not(.cs2) .chat .stamp{margin-top:0;margin-bottom:0}
+html:not(.cs2) .chat .msg .who{margin:0 0 0 1px;line-height:14px}
 html:not(.cs2) .app:has(>.content.chat) .br .tb[data-a=chatMenu]{font-size:20px;color:var(--ink)}
 html:not(.cs2) .content.chat~.foot:not(.cmp){align-items:flex-end;gap:10px}
 html:not(.cs2) .content.chat~.foot:not(.cmp) textarea{border-radius:6px;padding:8px 10px;box-shadow:none;outline:0}
@@ -858,7 +862,7 @@ html:root:not(.cs2):not(.wp) .app>.content.chat{background:var(--wcb)}
 html:root:not(.cs2):not(.wp) .app:has(>.content.chat)>.bar{background:var(--wcb);border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 html:root:not(.cs2):not(.wp) .content.chat~.foot:not(.cmp){background:var(--wcf);border-top-color:var(--wcl);-webkit-backdrop-filter:none;backdrop-filter:none}
 html:root:not(.cs2):not(.wp) .content.chat~.foot:not(.cmp) textarea{background:var(--wci);border-color:transparent}
-html:root:not(.cs2):not(.wp) .chat .msg .col>.bub{--bl:transparent;background:var(--wca);text-shadow:none;font-weight:400;padding:8px 11px}
+html:root:not(.cs2):not(.wp) .chat .msg .col>.bub{--bl:transparent;background:var(--wca);text-shadow:none;font-weight:400;line-height:1.6;padding:max(6px,calc((38px - 1.6em)/2)) 11px}
 html:root:not(.cs2):not(.wp) .chat .msg.me .col>.bub{background:var(--wcm);color:var(--wct)}
 html:root:not(.cs2):not(.wp) .chat .stamp{background:none;box-shadow:none}
 html:root:not(.dark):not(.cs2):not(.wp) .content.chat .av{background:#d9d9d9}
@@ -2980,7 +2984,7 @@ chat(v){
   talkMode(t,v.off?'offline':'online');
   const right=HEART+`<button class="tb" data-a="chatMenu" aria-label="更多">···</button>`,after=()=>{const c=$('#content');c.scrollTop=c.scrollHeight;const ta=$('#msgIn');if(ta)ta.addEventListener('input',()=>{ta.style.height='40px';ta.style.height=Math.min(140,ta.scrollHeight)+'px'});if(ta&&v.dr){const x=v.dr;delete v.dr;mpPut(x)}};
   if(v.off)return{title:threadTitle(t),sub:'见面中',cls:'chat offv',right,body:msgsHTML(t),
-    ...(S.look.cs==='new'?{footCls:'cmp',foot:`<div class="fbox"><div class="frow"><textarea id="msgIn" rows="1" aria-label="你的动作和话" placeholder="Message"></textarea>${goBtn(t)}</div></div>`}:{foot:`<textarea id="msgIn" rows="1" aria-label="你的动作和话"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`}),
+    ...(S.look.cs==='new'?{footCls:'cmp',foot:`<div class="fbox"><div class="frow"><textarea id="msgIn" rows="1" aria-label="你的动作和话" placeholder="Message"></textarea>${goBtn(t)}</div></div>`}:{foot:`<span class="wxin"><textarea id="msgIn" rows="1" aria-label="你的动作和话" placeholder=" "></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button></span>`}),
     after};
   const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):{};
   const N=S.look.cs==='new',pics=(v.pics||[]).map((u,i)=>`<span class="fpic"><img ${picAttr(typeof u==='string'?u:u.frames[0])} alt="">${typeof u==='string'?'':`<i class="vdu">${fmt(u.dur)}</i>`}<button data-a="picUnstage" data-i="${i}" aria-label="不发这张">×</button></span>`).join('');
@@ -2991,7 +2995,7 @@ chat(v){
   if(v.sel){footCls='cmp';foot=`<div class="fbox selbar"><button data-a="selX">${tr('取消','Cancel')}</button><span>${tr(`选了 ${v.sel.length} 条`,`${v.sel.length} Selected`)}</span><button data-a="selCopy">${tr('复制','Copy')}</button><button data-a="selFwd">${tr('转发','Forward')}</button><button class="red" data-a="selDel">${tr('删除','Delete')}</button></div>`}
   if(r.youBlocked){footCls='';foot=`<div class="notice"><button class="btn o" data-a="unblock">解除拉黑</button></div>`}
   const sub=t.type==='group'?tr((t.chars.length+1)+' 人',(t.chars.length+1)+' members'):(c0?kaoOf(c0):'在线');
-  return{title:threadTitle(t),sub,cls:'chat'+(c0&&N?' dm':'')+(v.sel?' selm':''),footCls,...(c0&&N?{barCls:'cav',head:av(c0,76)+`<span class="nm">${nmHTML(t,c0)}</span>`}:{}),
+  return{...(!N&&t.type==='group'?{title:`${threadTitle(t)}(${t.chars.length+1})`}:{title:threadTitle(t),sub}),cls:'chat'+(c0&&N?' dm':'')+(v.sel?' selm':''),footCls,...(c0&&N?{barCls:'cav',head:av(c0,76)+`<span class="nm">${nmHTML(t,c0)}</span>`}:{}),
     right,
     body:msgsHTML(t),foot,
     after};
