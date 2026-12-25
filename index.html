@@ -1800,11 +1800,10 @@ const noTail=y=>String(y||'').trim().replace(/(?<=[\p{L}\p{N}])[。．.，,、�
 function casual(line){if(/\[/.test(line)||/^[\p{P}\p{S}\s]+$/u.test(line))return[line];const K=[];
   line=line.replace(/「[^「」]*」|『[^『』]*』|“[^“”]*”|《[^《》]*》|（[^（）]*）|\([^()]*\)|【[^【】]*】|"[^"]*"/g,x=>K.length<99?(K.push(x.replace(/([^。])。(?=[」』”"]$)/,'$1')),'\uF8E0'+String.fromCharCode(0xF7FF+K.length)+'\uF8E1'):x);
   return line.split(/(?<=(?<!。)。)(?!。|$)|\s*，\s*|\s*,\s*(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff！？!?~～…])\s+(?=[\u3400-\u9fff])/).map(x=>(x||'').replace(/[\s，,、；;。．.：:]+$/,'').trim()).filter(Boolean).map(x=>x.replace(/\uF8E0([\uF800-\uF8DF])\uF8E1/g,(_,c)=>K[c.charCodeAt(0)-0xF800]))}
-function offFix(out){return String(out||'').replace(/“([^”\n]*)”/g,'「$1」').replace(/"([^"\n]*)"/g,'「$1」')}
 const VTONE=/声音|嗓音|语气|语调|低沉|沙哑|低低|轻声|闷闷|带笑|含笑|带着|哑着/,VT0=new RegExp('^(?:'+VTONE.source+')'),VT1=new RegExp('(?:'+VTONE.source+')[的地]?(?:说话?|说道|道|开口)?$'),isTone=x=>String(x).split(/[，,、。；;！!？?\s]+/).some(c=>VT0.test(c)||VT1.test(c)&&!/[我你]/.test(c));
 function parseReply(out,ctx){
   out=demd(out);
-  if(ctx.mode==='offline'){out=offFix(out.replace(/^\s*\[线下\]\s*/,''));return out?[{from:ctx.chars[0]?.id,type:'narr',content:out}]:[]}
+  if(ctx.mode==='offline'){out=out.replace(/^\s*\[线下\]\s*/,'');return out?[{from:ctx.chars[0]?.id,type:'narr',content:out}]:[]}
   const lines=out.split(/\n+/).map(s=>s.trim()).filter(Boolean),res=[];
   for(let i=0;i<lines.length;i++){const m=lines[i].match(/^\[语音[:：]\s*([^\]]{1,14})\]\s*(.*)$/);if(!m||!isTone(m[1]))continue;
     const say=m[2]||lines[i+1]||'';if(!say||/[\[\]]/.test(say))continue;lines[i]=`[语音:${say}]`;if(!m[2])lines.splice(i+1,1)}
