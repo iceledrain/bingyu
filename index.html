@@ -840,6 +840,28 @@ html.dark .dr{background:linear-gradient(90deg,#313135,#2f2f33 40%,#29292c 80%,#
 html .content :is(#fx-pat,#fx-rep,#fx-ai){min-height:0;height:46px}
 html.wp .content.mus{--ink:#fff;--deep:rgba(255,255,255,.92);--muted:rgba(255,255,255,.72);--line:rgba(255,255,255,.3);--panel:rgba(255,255,255,.12);--bg:rgba(255,255,255,.1);color:#fff;text-shadow:var(--gt)}
 :is(.mo-f,.bl-p,.cal-h,.chips,.btns)>button,.sheet-in>.btn{position:relative}:is(.mo-f,.bl-p,.cal-h,.chips,.btns)>button::after,.sheet-in>.btn::after{content:"";position:absolute;inset:-9px -7px}.mo-f>button:has(svg)::after{inset:-10px -13px}.bl-p>button::after{inset:-4px -11px}.bl .cal-h>button::after{inset:-9px -20px}.sheet-in>.btn::after{inset:-8px -40px}
+/* 微信样式的聊天页：图标布局通用，配色只在没换壁纸时用 */
+html:not(.cs2) .app:has(>.content.chat) .bar h1{font-size:17px;font-weight:500}
+html:not(.cs2) .app:has(>.content.chat) .br .tb[data-a=chatMenu]{font-size:20px;color:var(--ink)}
+html:not(.cs2) .content.chat~.foot:not(.cmp){align-items:flex-end;gap:10px}
+html:not(.cs2) .content.chat~.foot:not(.cmp) textarea{border-radius:6px;padding:8px 10px;box-shadow:none;outline:0}
+html:not(.cs2) .content.chat~.foot .wxin{flex:1;min-width:0;position:relative;display:flex}
+html:not(.cs2) .content.chat~.foot .wxin textarea{padding-right:42px}
+html:root:not(.cs2) .content.chat~.foot .wxin .sq.go{position:absolute;right:2px;bottom:2px;width:36px;height:36px;background:none;color:var(--muted)}
+html:root:not(.cs2) .content.chat~.foot .wxin .sq.go::after,html:root:not(.cs2) .content.chat~.foot .sq.wxk::after{display:none}
+html:root:not(.cs2) .content.chat~.foot .wxin textarea:not(:placeholder-shown)~.sq.go{color:var(--ink)}
+html:root:not(.cs2) .content.chat~.foot .sq.wxk{width:30px;height:40px;background:none;color:var(--ink);border-radius:0}
+.foot .sq.wxk svg{width:30px;height:30px}
+html:root:not(.cs2):not(.wp){--wcb:#ededed;--wcf:#f7f7f7;--wci:#fff;--wca:#fff;--wcm:#cdcdd0;--wct:#111;--wcl:#dcdcdc}
+html:root.dark:not(.cs2):not(.wp){--wcb:#111;--wcf:#1c1c1c;--wci:#2c2c2c;--wca:#2c2c2c;--wcm:#4a4a4a;--wct:#fff;--wcl:#333}
+html:root:not(.cs2):not(.wp) .app>.content.chat{background:var(--wcb)}
+html:root:not(.cs2):not(.wp) .app:has(>.content.chat)>.bar{background:var(--wcb);border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root:not(.cs2):not(.wp) .content.chat~.foot:not(.cmp){background:var(--wcf);border-top-color:var(--wcl);-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root:not(.cs2):not(.wp) .content.chat~.foot:not(.cmp) textarea{background:var(--wci);border-color:transparent}
+html:root:not(.cs2):not(.wp) .chat .msg .col>.bub{--bl:transparent;background:var(--wca);text-shadow:none;font-weight:400;padding:8px 11px}
+html:root:not(.cs2):not(.wp) .chat .msg.me .col>.bub{background:var(--wcm);color:var(--wct)}
+html:root:not(.cs2):not(.wp) .chat .stamp{background:none;box-shadow:none}
+html:root:not(.dark):not(.cs2):not(.wp) .content.chat .av{background:#d9d9d9}
 </style>
 </head>
 <body>
@@ -1081,6 +1103,9 @@ const ICONS={
   one:SV('<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/><path d="M11 10.5l1.2-1V15"/>'),
   shuffle:SV('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'),
   plus:SV('<path d="M12 5.5v13M5.5 12h13"/>'),
+  wxv:SV('<g stroke-width="1.3"><circle cx="12" cy="12" r="9.8"/><path d="M11.6 9.3a3.8 3.8 0 0 1 0 5.4M14 7.2a6.8 6.8 0 0 1 0 9.6"/><path d="M8.2 12l1.5-1.4a2 2 0 0 1 0 2.8z" fill="currentColor"/></g>'),
+  wxs:SV('<g stroke-width="1.3"><circle cx="12" cy="12" r="9.8"/><path d="M7 13h10a5 5 0 0 1-10 0z"/></g><path d="M8.7 9h.01M15.3 9h.01" stroke-width="2.4"/>'),
+  wxp:SV('<g stroke-width="1.3"><circle cx="12" cy="12" r="9.8"/><path d="M12 7v10M7 12h10"/></g>'),
   camera:SV('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/>'),
   image:SV('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>'),
   mic:SV('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
@@ -2961,7 +2986,7 @@ chat(v){
   const N=S.look.cs==='new',pics=(v.pics||[]).map((u,i)=>`<span class="fpic"><img ${picAttr(typeof u==='string'?u:u.frames[0])} alt="">${typeof u==='string'?'':`<i class="vdu">${fmt(u.dur)}</i>`}<button data-a="picUnstage" data-i="${i}" aria-label="不发这张">×</button></span>`).join('');
   let foot=`<div class="fbox">${v.quote?`<div class="qbar"><span>↪ ${esc(v.quote.who)}：${esc(v.quote.text)}</span><button data-a="qUnq" aria-label="取消引用">×</button></div>`:''}${pics?`<div class="fpics">${pics}</div>`:''}<div class="frow"><button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息" placeholder="Message"></textarea><button class="sq mic" data-a="pVoice" aria-label="语音">${ICONS.mic}</button>${goBtn(t)}</div></div>`;
   let footCls='cmp';
-  if(!N){footCls='';foot=`<button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息"></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button>`;
+  if(!N){footCls='';foot=`<button class="sq wxk" data-a="pVoice" aria-label="语音">${ICONS.wxv}</button><span class="wxin"><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息" placeholder=" "></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button></span><button class="sq wxk" data-a="stickerPicker" aria-label="表情">${ICONS.wxs}</button><button class="sq wxk" data-a="plus" aria-label="更多">${ICONS.wxp}</button>`;
     if(v.quote){footCls='wrap';foot=`<div class="qbar"><span>↪ ${esc(v.quote.who)}：${esc(v.quote.text)}</span><button data-a="qUnq" aria-label="取消引用">×</button></div>`+foot}}
   if(v.sel){footCls='cmp';foot=`<div class="fbox selbar"><button data-a="selX">${tr('取消','Cancel')}</button><span>${tr(`选了 ${v.sel.length} 条`,`${v.sel.length} Selected`)}</span><button data-a="selCopy">${tr('复制','Copy')}</button><button data-a="selFwd">${tr('转发','Forward')}</button><button class="red" data-a="selDel">${tr('删除','Delete')}</button></div>`}
   if(r.youBlocked){footCls='';foot=`<div class="notice"><button class="btn o" data-a="unblock">解除拉黑</button></div>`}
