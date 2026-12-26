@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.7';</script>
+<script>window.BYJ_VER='2026.12.26.8';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1794,8 +1794,7 @@ function msgsHTML(t){
  addEventListener('click',e=>{if(fired){fired=false;e.stopPropagation();e.preventDefault()}},true);}
 function goBtn(t){return busy.has(t.id)?`<button class="sq go" data-a="stopGen" aria-label="停">${ICONS.stop}</button>`:`<button class="sq go" data-a="send" aria-label="发送">${ICONS.up}</button>`}
 function refreshChat(stay){const v=cur();if(!v||v.v!=='chat')return;const t=thread(v.id);const c=$('#content');if(!c||!t)return;const g=$('.foot.cmp .go');if(g)g.outerHTML=goBtn(t);const sc=c.scrollTop,far=stay&&c.scrollHeight-sc-c.clientHeight>80;c.innerHTML=msgsHTML(t);c.scrollTop=far?sc:c.scrollHeight;fillPics();const nm=$('.bar.cav .nm'),c0=t.type==='dm'&&charById(t.chars[0]);if(nm&&c0)nm.innerHTML=nmHTML(t,c0)}
-// 删掉：点一下，那句话留着，下面的都删；最后一句就删它自己。换句：我的话留着让他重新回；他的话，从他这一轮的第一句重来
-const cutBelow=(t,i)=>t.msgs.slice(i+1).some(m=>!isMark(m));
+// 删掉：点的那句和它下面的，一起删。换句：我的话留着让他重新回；他的话，从他这一轮的第一句重来
 function cutAt(t,i){const out=t.msgs.splice(i);if(out.length)afterCut(t,out,(t.sumUpTo||0)>t.msgs.length);save();refreshChat()}
 const onFeed=()=>cur()?.v==='threads'&&cur().tab==='find';
 const isOpen=()=>appEl.classList.contains('open');
@@ -2771,7 +2770,7 @@ const A={
     const zo=m.from!=='me'&&(m.type||'text')==='text'&&!m.recalled&&abroad(m.content),zc=m.zo&&m.zh;
     if(S.look.cs==='new'&&plain&&m.img&&(m.type==='pic'||m.type==='img')&&el.classList?.contains('pmsg')){pvOpen(i);return}
     const L=[],x=`data-i="${i}"`;if(plain&&m.img&&(m.type==='pic'||m.type==='img'))L.push(['picView',m.vid?tr('播放','Play'):tr('看大图','View Photo'),x]);if(zo)L.push(['mZh',zc?tr('收起翻译','Hide Translation'):tr('翻译','Translate'),x]);if(m.recalled&&m.was)L.push(['mReEdit',tr('重新编辑','Edit Again'),x]);
-    if(m.type!=='sys'&&!m.recalled&&!blockedT(t))L.push(['mRegen',tr('换句','Regenerate'),x]);L.push(['mDelAfter',tr('删掉',cutBelow(t,i)?'Delete Below':'Delete'),x]);
+    if(m.type!=='sys'&&!m.recalled&&!blockedT(t))L.push(['mRegen',tr('换句','Regenerate'),x]);L.push(['mDelAfter',tr('删掉','Delete'),x]);
     const r=$(`#content [data-mi="${i}"]`);if(r)popMenu(r.matches('[data-a=msg]')?r:r.querySelector('.col>[data-a=msg]')||r.querySelector('[data-a=msg]')||r,L,m.from==='me'?'r':'l')},
   lpClose(){$('#lp')?.remove()},
   mZh(el){const t=thread(cur().id),m=t?.msgs[+el.dataset.i];$('#lp')?.remove();closeSheet();if(m)zhTap(t,m)},
@@ -2810,7 +2809,7 @@ const A={
   mEdit(el){const m=thread(cur().id).msgs[+el.dataset.i];sheet(`<h3>编辑</h3><textarea id="editTa" class="tall" aria-label="编辑消息">${esc(m.content)}</textarea><button class="btn" data-a="mSave" data-i="${el.dataset.i}">保存</button>${CANCEL}`)},
   mSave(el){const m=thread(cur().id).msgs[+el.dataset.i];const v=$('#editTa').value;if(v!==m.content){delete m.zh;delete m.zo}m.content=v;save();closeSheet();refreshChat()},
   mDel(el){const t=thread(cur().id);const i=+el.dataset.i,out=t.msgs.splice(i,1);if(i<(t.sumUpTo||0))t.sumUpTo--;afterCut(t,out);save();closeSheet();refreshChat()},
-  mDelAfter(el){const t=thread(cur().id),i=+el.dataset.i;closeSheet();cutAt(t,cutBelow(t,i)?i+1:i)},
+  mDelAfter(el){const t=thread(cur().id),i=+el.dataset.i;closeSheet();cutAt(t,i)},
   mRegen(el){const t=thread(cur().id);closeSheet();if(blockedT(t))return;if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}let i=+el.dataset.i;if(t.msgs[i].from==='me')i++;else while(i>0){const p=t.msgs[i-1];if(p.from==='me'||isMark(p)||p.bk)break;i--}cutAt(t,i);reply(t)},
   chatMenu(){const t=thread(cur().id);
     const o=(a,l,x='')=>`<button class="opt l${x}" data-a="${a}"><span>${l}</span><i>›</i></button>`,dm=t.type==='dm',c=charById(t.chars[0]);
