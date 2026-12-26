@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.4';</script>
+<script>window.BYJ_VER='2026.12.26.5';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2284,11 +2284,11 @@ async function sendFile(f){const t=thread(cur()?.id);if(!t||cur().v!=='chat')ret
   const fid=f.size<=4e8?uid():'';if(fid)try{await DB.set('file:'+fid,new Blob([await f.arrayBuffer()],{type:f.type||'application/octet-stream'}))}catch(e){}
   const nm=f.name||'文件';pushMine(t,{type:'file',name:nm,size:f.size,mime:f.type||'',...(fid?{fid}:{}),...(x!=null?{text:String(x)}:{}),content:nm})}
 const imgP=()=>S.media.imgs.find(x=>x.id===S.media.imgA)||S.media.imgs[0],imgOk=I=>!!(I&&(I.base||'').trim()&&(I.key||'').trim()),imgOn=()=>S.media.imgs.some(imgOk);
-async function imgGen(prompt,I=imgP(),neg=''){if(!imgOk(I))throw new Error('先填生图接口地址和 Key');let b=I.base.trim().replace(/\/+$/,'').replace(/\/images\/generations$/,'');if(!/\/v\d+$/.test(b))b+='/v1';
-  let r;try{r=await fetch(b+'/images/generations',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+I.key.trim()},body:JSON.stringify({model:(I.model||'').trim()||'dall-e-3',prompt,n:1,size:'1024x1024',...(neg?{negative_prompt:neg}:{})})})}catch(e){throw new Error('生图接口连不上：检查地址，或者这个地址不允许网页直接访问（跨域）')}
-  if(neg&&r.status===400)return imgGen(prompt,I);const d=await r.json().catch(()=>null);if(!r.ok)throw new Error('生图失败：'+(d?.error?.message||d?.message||'HTTP '+r.status));const x=d?.data?.[0]||{};
+async function imgGen(prompt,I=imgP()){if(!imgOk(I))throw new Error('先填生图接口地址和 Key');let b=I.base.trim().replace(/\/+$/,'').replace(/\/images\/generations$/,'');if(!/\/v\d+$/.test(b))b+='/v1';
+  let r;try{r=await fetch(b+'/images/generations',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+I.key.trim()},body:JSON.stringify({model:(I.model||'').trim()||'dall-e-3',prompt,n:1,size:'1024x1024'})})}catch(e){throw new Error('生图接口连不上：检查地址，或者这个地址不允许网页直接访问（跨域）')}
+  const d=await r.json().catch(()=>null);if(!r.ok)throw new Error('生图失败：'+(d?.error?.message||d?.message||'HTTP '+r.status));const x=d?.data?.[0]||{};
   if(x.b64_json)return(await fetch('data:image/png;base64,'+x.b64_json)).blob();if(x.url){try{const f=await fetch(x.url);if(f.ok)return await f.blob()}catch(e){}return x.url}throw new Error('生图失败：没拿到图')}
-async function genPic(t,m){if(!imgOn()||m.img)return;const a=imgP(),L=[a,...S.media.imgs.filter(x=>x!==a)].filter(imgOk);let err;for(const I of L){try{const g=await imgGen([S.media.pos,m.content].map(x=>(x||'').trim()).filter(Boolean).join(', '),I,(S.media.neg||'').trim());if(typeof g==='string')m.img=g;else{const id=uid();await DB.set('img:'+id,g);m.img='idb:'+id}save();refreshChat(true);return}catch(e){err=e}}toast(err.message,5600)}
+async function genPic(t,m){if(!imgOn()||m.img)return;const a=imgP(),L=[a,...S.media.imgs.filter(x=>x!==a)].filter(imgOk);let err;for(const I of L){try{const g=await imgGen(String(m.content||'').trim(),I);if(typeof g==='string')m.img=g;else{const id=uid();await DB.set('img:'+id,g);m.img='idb:'+id}save();refreshChat(true);return}catch(e){err=e}}toast(err.message,5600)}
 async function vidSave(id,f){try{if(f.size>4e8)return;await DB.set('vid:'+id,new Blob([await f.arrayBuffer()],{type:f.type||'video/mp4'}))}catch(e){}}
 function picSheet(ref,desc,extra=''){viewRef=ref;sheet(`<img ${picAttr(ref)} alt="" style="width:100%;max-height:56vh;object-fit:contain;border-radius:12px;display:block">${desc?`<p class="hint" style="text-align:center">${esc(desc)}</p>`:''}<button class="opt" data-a="picSave">保存</button>${extra}${CANCEL}`)}
 async function savePic(u){let b=null;const id=picId(u);try{b=id?await DB.blob('img:'+id):await(await fetch(u)).blob()}catch(e){}
@@ -2325,16 +2325,12 @@ function textBook(t,name){const L=t.replace(/\r/g,'').split('\n'),cl=x=>x.replac
     return{id:uid(),title:title||(useH&&!i&&!x.t?'开头':'条目 '+(i+1)),keys,content:c.join('\n').trim(),light:keys?'yellow':'green',prob:100,order:i}}).filter(e=>e.content);
   if(!entries.length)throw new Error('这个文件里没找到内容');return{id:uid(),name:name||'导入的世界书',scope:'global',entries}}
 const RXK='\uE000';
-const PN_P=/^\s*[#*【\[]*\s*(正面|正向|正面提示词|正向提示词|positive( prompt)?)\s*[】\]*:：]*\s*$/i,PN_N=/^\s*[#*【\[]*\s*(负面|反面|负向|反向|负面提示词|反向提示词|negative( prompt)?)\s*[】\]*:：]*\s*$/i;
-function pnSplit(t){const L=String(t).replace(/\r/g,'').split('\n'),pi=L.findIndex(l=>PN_P.test(l)),ni=L.findIndex(l=>PN_N.test(l));if(pi<0&&ni<0)return null;const cut=(a,b)=>L.slice(a+1,b>a?b:L.length).join('\n').trim();return{pos:pi>=0?cut(pi,ni):'',neg:ni>=0?cut(ni,pi):''}}
 function impOne(name,t,def){const nm=base_(name);let d=null;try{d=JSON.parse(t)}catch(e){}
   if(d&&typeof d==='object'){
     if(d.blocks||d.prompts||Array.isArray(d.items)){const p=toPreset(d,nm);noMk(p);S.presets.push(p);return{k:'预设',n:1,id:p.id,v:'presetEdit'}}
     if(d.entries||d.character_book||d.data?.character_book||Array.isArray(d)){const b=toBook(d,nm);b.scope='global';S.books.push(b);return{k:'世界书',n:1,id:b.id,v:'bookEdit'}}
     return null}
   t=String(t||'').trim();if(!t)return null;
-  const pn=pnSplit(t);if(pn&&(pn.pos||pn.neg)){S.media.pos=pn.pos;S.media.neg=pn.neg;return{k:'生图提示词',n:1}}
-  if(def==='pn'){S.media.pos=t;S.media.neg='';return{k:'生图提示词',n:1}}
   if(def==='preset'){const p={id:uid(),name:nm||'导入的预设',items:[SYS_ITEM(nm||'提示词',t)]};S.presets.push(p);return{k:'预设',n:1,id:p.id,v:'presetEdit'}}
   const b=textBook(t,nm);b.scope='global';S.books.push(b);return{k:'世界书',n:1,id:b.id,v:'bookEdit'}}
 let PER_NEW=false;
@@ -2670,9 +2666,7 @@ settings(v){
       <label class="f">地址<input type="url" id="mi-base" data-s="mimg" data-k="base" value="${esc(I.base)}" autocomplete="off"></label>
       <label class="f">Key<input type="password" id="mi-key" data-s="mimg" data-k="key" value="${esc(I.key)}" autocomplete="off"><button class="tb" data-a="keyCopy" data-t="mi-key" style="align-self:flex-start;padding:4px 0">复制</button></label>
       <label class="f">模型<input type="text" id="mi-model" data-s="mimg" data-k="model" value="${esc(I.model)}" autocomplete="off"><button class="tb" data-a="fetchModels" data-t="img" style="align-self:flex-start;padding:4px 0">拉取</button></label>
-      <div class="btns"><button class="btn o" data-a="testImg">测试</button><button class="btn red" data-a="imgDel">删除</button></div></div>`:''}
-    <div class="panel"><label class="f">正面<textarea id="mi-pos" data-s="media" data-k="pos">${esc(S.media.pos||'')}</textarea></label>
-      <label class="f">负面<textarea id="mi-neg" data-s="media" data-k="neg">${esc(S.media.neg||'')}</textarea></label><button class="tb" data-a="impPnSheet" style="align-self:flex-start">导入</button></div>`}}
+      <div class="btns"><button class="btn o" data-a="testImg">测试</button><button class="btn red" data-a="imgDel">删除</button></div></div>`:''}`}}
   if(tab==='look'){const L=S.look;
     return{title:'设置',body:head+`
     <div class="panel"><h2>壁纸</h2>${L.wallpaper?`<div class="wpv" style="background-image:url(${L.wallpaper})"></div>`:''}
@@ -3037,7 +3031,6 @@ const A={
   defPreset(){const p={id:uid(),name:'默认',items:DEFAULT_ITEMS()};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   newPreset(){const src=preset();const p={id:uid(),name:src.name+' 副本',items:src.items.map(i=>({...i,id:uid()}))};S.presets.push(p);save();closeSheet();go({v:'presetEdit',id:p.id})},
   impPerSheet(el){PER_NEW=!!el?.dataset.new;fileSheet('导入人设','*/*','impPer')},
-  impPnSheet(){fileSheet('导入生图提示词','*/*','impPn','')},
   importPresetSheet(){fileSheet('导入预设','*/*','impPreset','')},
   editPreset(el){go({v:'presetEdit',id:el.dataset.id})},
   
@@ -3157,10 +3150,10 @@ document.addEventListener('change',async e=>{const el=e.target;bind(e);
     if(!r?.p){toast('没认出来这个文件里是什么',4000);return}
     if(nw){c={id:uid(),name:r.n||base_(f.name)||'',remark:'',handle:'',avatar:'',persona:r.p,books:[]};S.chars.push(c);save();go({v:'charEdit',id:c.id});return}
     c.persona=r.p;if(r.n)c.name=r.n;save();render(true);return}
-  if(['impBook','impPreset','impPn'].includes(el.id)){const f=el.files?.[0];if(!f)return;$('#fsh')?.remove();const def={impBook:'book',impPreset:'preset',impPn:'pn'}[el.id];
+  if(['impBook','impPreset'].includes(el.id)){const f=el.files?.[0];if(!f)return;$('#fsh')?.remove();const def={impBook:'book',impPreset:'preset'}[el.id];
     let R;try{R=await impFiles(f,def)}catch(e){toast('读不出来');return}const {out,skip}=R;if(cur()?.v==='books'&&cur().tab==='local')for(const r of out)if(r.k==='世界书'){const b=S.books.find(x=>x.id===r.id);if(b)b.scope='local'}
     if(!out.length){toast('读不出来');return}save();closeSheet();
-    const sum={};for(const r of out){sum[r.k]=(sum[r.k]||0)+r.n;if(r.r)sum['正则']=(sum['正则']||0)+r.r}const U={预设:'份',世界书:'本',正则:'条',生图提示词:'份'};
+    const sum={};for(const r of out){sum[r.k]=(sum[r.k]||0)+r.n;if(r.r)sum['正则']=(sum['正则']||0)+r.r}const U={预设:'份',世界书:'本',正则:'条'};
     if(out.length===1&&out[0].v&&!out[0].r)go({v:out[0].v,id:out[0].id});else render(true);
     toast(skip.length?skip.length+' 个读不出来':'');return}
   if(['impFile'].includes(el.id)){const f=el.files?.[0];if(!f)return;let txt;try{txt=await readText(f)}catch(e){toast('读不出来');$('#fsh')?.remove();return}el.value='';A.imp(null,txt);return}
