@@ -71,7 +71,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #mpop .mp-h{font-style:normal;font-size:10.5px;color:var(--muted);padding:6px 10px 2px;border-top:1px solid var(--line)}
 #mpop button.on{background:var(--accent-soft,rgba(0,0,0,.05))}
 #mpop button.on b::before{content:'♥ ';color:#b0b0b0;font-size:11px}
-#mpop.pmn{min-width:0;padding:0;gap:0;border-radius:13px;border:0;box-shadow:0 8px 30px rgba(0,0,0,.16)}#mpop.pmn button{padding:12px 18px;border-radius:0}#mpop.pmn button+button{border-top:.5px solid var(--line)}#mpop.pmn b{font-size:16px;font-weight:400}#mpop.pmn.by{border-radius:9px}#mpop.pmn.by button{padding:5px 10px;text-shadow:inherit}#mpop.pmn.by b{font-size:12px;line-height:16px}
+#mpop.pmn{min-width:0;padding:0;gap:0;border-radius:13px;border:0;box-shadow:0 8px 30px rgba(0,0,0,.16)}#mpop.pmn button{padding:12px 18px;border-radius:0}#mpop.pmn button+button{border-top:.5px solid var(--line)}#mpop.pmn b{font-size:16px;font-weight:400}#mpop.pmn.by{border-radius:9px}#mpop.pmn.by button{padding:5px 10px;text-shadow:inherit;align-items:center}#mpop.pmn.by b{font-size:12px;line-height:16px;overflow:visible}
 #mpop .mp-set{font-size:11.5px;color:var(--muted);align-items:center;padding:5px;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
 @keyframes mpIn{from{opacity:0;transform:scale(.9)}}
 .tb{background:none;border:0;color:var(--deep);font-size:14px;padding:8px 8px;white-space:nowrap}
@@ -1957,6 +1957,9 @@ function msgsHTML(t){
  addEventListener('click',e=>{if(fired){fired=false;e.stopPropagation();e.preventDefault()}},true);}
 function goBtn(t){return busy.has(t.id)?`<button class="sq go" data-a="stopGen" aria-label="停">${ICONS.stop}</button>`:`<button class="sq go" data-a="send" aria-label="发送">${ICONS.up}</button>`}
 function refreshChat(stay){const v=cur();if(!v||v.v!=='chat')return;const t=thread(v.id);const c=$('#content');if(!c||!t)return;const g=$('.foot.cmp .go');if(g)g.outerHTML=goBtn(t);const sc=c.scrollTop,far=stay&&c.scrollHeight-sc-c.clientHeight>80;c.innerHTML=msgsHTML(t);c.scrollTop=far?sc:c.scrollHeight;fillPics();const nm=$('.bar.cav .nm'),c0=t.type==='dm'&&charById(t.chars[0]);if(nm&&c0)nm.innerHTML=nmHTML(t,c0)}
+// 删掉：点一下，那句话留着，下面的都删；最后一句就删它自己。换句：我的话留着让他重新回；他的话，从他这一轮的第一句重来
+const cutBelow=(t,i)=>t.msgs.slice(i+1).some(m=>!isMark(m));
+function cutAt(t,i){const out=t.msgs.splice(i);if(out.length)afterCut(t,out,(t.sumUpTo||0)>t.msgs.length);save();refreshChat()}
 const onFeed=()=>cur()?.v==='threads'&&cur().tab==='find';
 const isOpen=()=>appEl.classList.contains('open');
 function viewing(t){const v=cur();if(!v||!isOpen())return false;return v.v==='chat'&&v.id===t.id}
@@ -2509,9 +2512,9 @@ function popMenu(el,L,side){let m=$('#mpop');if(m){m.remove();return}m=document.
   m.innerHTML=L.map(([a,l,x])=>`<button data-a="${a}" ${x||''}><b>${l}</b></button>`).join('');document.body.appendChild(m);
   const r=el.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right-6)+'px';
   if(side){m.classList.add('by');const big=r.height>innerHeight*.4,h=m.offsetHeight,lo=($('.foot')?.getBoundingClientRect().top||innerHeight)-8;let y=(big?tapY:r.bottom)+5;const up=y+h>lo;if(up)y=(big?tapY:r.top)-5-h;m.style.top=Math.max(8,y)+'px';if(side==='l'){m.style.right='auto';m.style.left=Math.max(8,r.left)+'px'}else m.style.right=Math.max(8,innerWidth-r.right)+'px';m.style.transformOrigin=`${side==='l'?'left':'right'} ${up?'bottom':'top'}`;
-    const w=m.offsetWidth,room=side==='l'?innerWidth-r.right:r.left;if(!big&&room>=Math.max(w,96)+15){m.style.top=Math.max(8,Math.min(lo-h,r.top+Math.min(r.height,60)/2-h/2))+'px';if(side==='l')m.style.left=r.right+7+'px';else m.style.right=innerWidth-r.left+7+'px';m.style.transformOrigin=`${side==='l'?'left':'right'} center`}}
+    const w=m.offsetWidth,room=side==='l'?innerWidth-r.right:r.left;if(!big&&room>=w+15){m.style.top=Math.max(8,Math.min(lo-h,r.top+Math.min(r.height,60)/2-h/2))+'px';if(side==='l')m.style.left=r.right+7+'px';else m.style.right=innerWidth-r.left+7+'px';m.style.transformOrigin=`${side==='l'?'left':'right'} center`}}
   const off=e=>{if(!m.contains(e.target)&&!el.contains(e.target)){m.remove();document.removeEventListener('pointerdown',off,true)}};document.addEventListener('pointerdown',off,true);
-  m.addEventListener('click',e=>{const b=e.target.closest('button')?.querySelector('b'),c=b?.dataset.c;setTimeout(()=>{if(b?.dataset.c==='1'&&c!=='1'&&b.isConnected)return;m.remove();document.removeEventListener('pointerdown',off,true)})})}
+  m.addEventListener('click',()=>setTimeout(()=>{m.remove();document.removeEventListener('pointerdown',off,true)}))}
 async function perRead(f){const b=new Uint8Array(await f.arrayBuffer());let t;
   if(b[0]===0x89&&b[1]===0x50){const dv=new DataView(b.buffer);let i=8;while(i+8<b.length){const n=dv.getUint32(i),ty=String.fromCharCode(...b.slice(i+4,i+8));if(ty==='tEXt'){const c=b.slice(i+8,i+8+n),z=c.indexOf(0),k=new TextDecoder().decode(c.slice(0,z));if(/^(chara|ccv3)$/i.test(k)){t=new TextDecoder().decode(Uint8Array.from(atob(new TextDecoder('latin1').decode(c.slice(z+1))),x=>x.charCodeAt(0)));if(k.toLowerCase()==='ccv3')break}}i+=12+n}if(!t)return null}
   else t=await readDoc(f);let d=null;try{d=JSON.parse(t)}catch(e){}
@@ -3373,13 +3376,12 @@ const A={
   openThread(el){go({v:'chat',id:el.dataset.id})},
   send(){sendMsg(thread(cur().id),$('#msgIn'))},
   msg(el){const t=thread(cur().id),i=+el.dataset.i,m=t.msgs[i];if(!m)return;
-    const lastTheirs=m.from!=='me'&&!isMark(m)&&!blockedT(t)&&t.msgs.slice(i+1).every(x=>x.from!=='me'&&!isMark(x));
     const plain=m.type!=='sticker'&&m.type!=='sys'&&m.type!=='fwd'&&m.type!=='file'&&!m.recalled;
     if(cur().sel){const L=cur().sel,k=L.indexOf(i);if(k<0)L.push(i);else L.splice(k,1);render(true);return}
     const zo=m.from!=='me'&&(m.type||'text')==='text'&&!m.recalled&&abroad(m.content),zc=m.zo&&m.zh;
     if(S.look.cs==='new'&&plain&&m.img&&(m.type==='pic'||m.type==='img')&&el.classList?.contains('pmsg')){pvOpen(i);return}
     const L=[],x=`data-i="${i}"`;if(plain&&m.img&&(m.type==='pic'||m.type==='img'))L.push(['picView',m.vid?tr('播放','Play'):tr('看大图','View Photo'),x]);if(zo)L.push(['mZh',zc?tr('收起翻译','Hide Translation'):tr('翻译','Translate'),x]);if(m.recalled&&m.was)L.push(['mReEdit',tr('重新编辑','Edit Again'),x]);
-    if(lastTheirs)L.push(['mRegen',tr('重新生成','Regenerate'),x]);L.push(['mDelAfter',tr('往下全删','Delete All Below'),x]);
+    if(m.type!=='sys'&&!m.recalled&&!blockedT(t))L.push(['mRegen',tr('换句','Regenerate'),x]);L.push(['mDelAfter',tr('删掉',cutBelow(t,i)?'Delete Below':'Delete'),x]);
     const r=$(`#content [data-mi="${i}"]`);if(r)popMenu(r.matches('[data-a=msg]')?r:r.querySelector('.col>[data-a=msg]')||r.querySelector('[data-a=msg]')||r,L,m.from==='me'?'r':'l')},
   lpClose(){$('#lp')?.remove()},
   mZh(el){const t=thread(cur().id),m=t?.msgs[+el.dataset.i];$('#lp')?.remove();closeSheet();if(m)zhTap(t,m)},
@@ -3418,8 +3420,8 @@ const A={
   mEdit(el){const m=thread(cur().id).msgs[+el.dataset.i];sheet(`<h3>编辑</h3><textarea id="editTa" class="tall" aria-label="编辑消息">${esc(m.content)}</textarea><button class="btn" data-a="mSave" data-i="${el.dataset.i}">保存</button>${CANCEL}`)},
   mSave(el){const m=thread(cur().id).msgs[+el.dataset.i];const v=$('#editTa').value;if(v!==m.content){delete m.zh;delete m.zo}m.content=v;save();closeSheet();refreshChat()},
   mDel(el){const t=thread(cur().id);const i=+el.dataset.i,out=t.msgs.splice(i,1);if(i<(t.sumUpTo||0))t.sumUpTo--;afterCut(t,out);save();closeSheet();refreshChat()},
-  mDelAfter(el){confirmTap(el.querySelector?.('b')||el,()=>{const t=thread(cur().id);const out=t.msgs.splice(+el.dataset.i);afterCut(t,out,(t.sumUpTo||0)>t.msgs.length);save();closeSheet();refreshChat()})},
-  mRegen(){const t=thread(cur().id);closeSheet();if(blockedT(t))return;if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}while(t.msgs.length){const L=t.msgs[t.msgs.length-1];if(L.from==='me'||isMark(L)||L.bk)break;t.msgs.pop()}save();reply(t)},
+  mDelAfter(el){const t=thread(cur().id),i=+el.dataset.i;closeSheet();cutAt(t,cutBelow(t,i)?i+1:i)},
+  mRegen(el){const t=thread(cur().id);closeSheet();if(blockedT(t))return;if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}let i=+el.dataset.i;if(t.msgs[i].from==='me')i++;else while(i>0){const p=t.msgs[i-1];if(p.from==='me'||isMark(p)||p.bk)break;i--}cutAt(t,i);reply(t)},
   chatMenu(){const t=thread(cur().id);
     const o=(a,l,x='')=>`<button class="opt l${x}" data-a="${a}"><span>${l}</span><i>›</i></button>`,dm=t.type==='dm',c=charById(t.chars[0]);
     sheet(`<h3>${esc(threadTitle(t))}</h3>
