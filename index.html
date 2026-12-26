@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.14';</script>
+<script>window.BYJ_VER='2026.12.26.15';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .tabbar button svg{width:26px;height:26px}.tabbar button.on{color:var(--ink)}.tabbar button.on svg{stroke-width:2.4}
 .tabbar button .av{opacity:.75}.tabbar button.on .av{opacity:1;box-shadow:0 0 0 2px var(--ink)}
 .app{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:transparent;transform:scale(.28);opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.2,.85,.25,1),opacity .26s ease;border-radius:30px;overflow:hidden}
-.app.open{transform:none;opacity:1;pointer-events:auto;border-radius:0}
+.app.open{transform:none;opacity:1;pointer-events:auto;border-radius:0}.app:not(.open) *{pointer-events:none!important}
 .app .wall2{position:absolute;inset:0;z-index:-1}
 @media (prefers-reduced-motion:reduce){.app{transition:none}}
 .bar{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;background:var(--panel);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
@@ -561,6 +561,7 @@ html.dark .thr3 .env .fu{filter:grayscale(1) brightness(.24)}.env>i{position:abs
 .content.stg{gap:0;padding:6px 0 30px;overflow-x:hidden;--pt:#4f5056;--pm:#9d9ea6;--pi:#a6a8b2;--pf:none;--ff:none}html.dark .content.stg{--pt:#d6d6da;--pf:brightness(.21)}.stg section,.stg .me{position:relative;flex:none;color:var(--pt);z-index:0}.stg section{margin:14px 16px 0;padding:32px 27px 22px}.stg :is(section,.me)::before{content:"";position:absolute;inset:-30px;border:46px solid transparent;border-image:url(img/l-sheet.webp) 92 fill/46px repeat;filter:var(--pf);z-index:-1}
 .stg small{display:block;text-align:center;font-size:12px;color:var(--pm);margin-bottom:16px;letter-spacing:.1em}.stg p{margin:0 0 14px;font-size:16.5px;line-height:1.95;text-align:justify;overflow-wrap:anywhere}.stg .sg{text-align:right;margin-top:22px}.stg .sg small{text-align:right;margin:2px 0 0;letter-spacing:0}.stg .me{align-self:flex-end;max-width:76%;margin:20px 20px 6px 0;padding:15px 20px;font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;transform:rotate(-.7deg)}.stg .me::before{border-image:url(img/l-card.webp) 92 fill/46px repeat}.stg .me::after{content:"";position:absolute;inset:3px;background:#fafafb;filter:var(--pf);z-index:-2}.stg .wt{display:grid;place-items:center;padding:50px 0;flex:none}
 .lt .bd h2{margin:0 0 8px;font-size:13px;font-weight:400;line-height:20px;letter-spacing:.14em;color:var(--pm)}.pp-r{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:7px 0;background:none;border:0;font:inherit;text-align:left;color:inherit;cursor:pointer}.pp-r span{min-width:0;font-size:16px;line-height:26px;overflow-wrap:anywhere}.pp-r small{flex:none;font-size:12px;line-height:26px;color:var(--pm)}.pp-r.ok span{text-decoration:line-through;color:var(--pm)}
+html .pp-w input{flex:1;min-width:0;height:26px;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;-webkit-appearance:none;appearance:none;font:inherit;font-size:16px;line-height:26px;color:inherit;caret-color:currentColor}.ltr.wr .lts{visibility:visible;transition:none}
 .pl-h{overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .rc-b{margin-top:8px!important}.rc-b,.rc-m{color:var(--muted)}.bl-p{justify-content:center;padding-bottom:2px}.bc-r{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.rc-t{font-size:15px;margin-top:2px!important}.rc-v button{background:none;border:0;border-bottom:1px solid transparent;padding:0;margin-right:1.2em;font:inherit;color:var(--muted)}.rc-v .on{color:var(--ink);border-color:var(--ink)}.rc-i{padding-left:1em;color:var(--muted)}.rc-v+.rc-v button{margin:0 0 0 1.2em}.rc-bar{display:flex;justify-content:center;gap:3px;height:26px;margin:16px 0 4px}.rc-bar i{background:var(--ink);opacity:.85}
 html.wp .rcp{background:var(--gl);color:#fff;text-shadow:var(--gt);--ink:#fff;--muted:rgba(255,255,255,.7)}html.wp .bl .cal-h b,html.wp .bl .cal-h button{color:#fff;text-shadow:var(--gt)}
@@ -1214,12 +1215,21 @@ const ltSt=[`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-w
 const ltL=()=>S.lt?.L||[],ltMe=c=>{const n=mask(c).name;return!n||n==='user'?'':n},ltFrom=x=>{const c=charById(x.cid);return x.by||(c?dn(c):'TA')},ltDay=t=>{const d=locDate(t);return`${d.getMonth()+1}月${d.getDate()}日`},plAt=()=>cur()?.v==='plan'&&!cur().p&&!cur().id;
 const plImg=()=>plImg.p||(plImg.p=Promise.race([Promise.all(['in','poc','fd','fu','sheet','tie','posy'].map(n=>{const i=new Image();i.src=`img/l-${n}.webp`;return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,5000))]));
 // 摆位置：shut 封着，read 拆开了。按 393 宽算，再整个放大缩小
-function plLay(slow,V0){const R=$('#ltr'),C=$('#content');if(!R||!plAt())return;const up=cur().s==='read',P=(k,x)=>R.style.setProperty(k,x),z=Math.min(1.18,C.clientWidth/393,up?9:C.clientHeight/520),H=C.clientHeight/z,e=R.querySelector('.lt'),B=e.querySelector('.bd'),mx=Math.min(300,H-14-Math.min(150,H*.2)),k=B.lastElementChild,V=V0||Math.min(mx,k?k.offsetTop+k.offsetHeight+48:58),VV=Math.max(V,190),y0=up?Math.min(H-Math.min(150,H*.2),Math.max(14+VV,(H+VV-226)/2)):Math.max(24,H/2-(R.querySelector('.bun')?208:113));
+function plLay(slow,V0){const R=$('#ltr'),C=$('#content');if(!R||!plAt())return;const up=cur().s==='read',P=(k,x)=>R.style.setProperty(k,x),z=Math.min(1.18,C.clientWidth/393,up?9:C.clientHeight/520),H=C.clientHeight/z,e=R.querySelector('.lt'),B=e.querySelector('.bd'),mx=Math.min(300,H-14-Math.min(150,H*.2)),k=B.lastElementChild,V=V0||Math.min(mx,k?k.offsetTop+k.offsetHeight+48:58),VV=Math.max(V,190),y0=up&&cur().w?14+VV:up?Math.min(H-Math.min(150,H*.2),Math.max(14+VV,(H+VV-226)/2)):Math.max(24,H/2-(R.querySelector('.bun')?208:113));
   // V 纸露出来多高：空的时候只冒个边，写一件长一截，最多六七行，再多就在纸上滑
   if(!V0)cur().V=V;
   P('--z',z);R.style.left=Math.max(0,(C.clientWidth-393*z)/2)+'px';P('--h',H+'px');P('--ey',y0+'px');P('--td',(slow||0)+'ms');P('--bd',V+2+'px');
   R.classList.toggle('bk',R.classList.contains('op'));R.classList.toggle('op',up);R.dataset.s=cur().s;e.style.setProperty('--y',F2(up?-V:150)+'px');e.style.setProperty('--r','0deg')}
 addEventListener('resize',()=>plLay());
+// 直接写在纸上：点 + 或点纸，光标就落在最后一行；回车写下一件，点别处就写完。没说哪天就算今天，要改点那一行
+function plWrite(){const v=cur(),R=$('#ltr'),B=$('.lt .bd'),old=$('#plW');if(!R||!B)return;if(old){old.focus({preventScroll:true});return}
+  const row=document.createElement('div'),end=B.querySelector('.pp-r.ok');row.className='pp-r pp-w';row.innerHTML='<input type="text" id="plW" aria-label="要做什么" autocomplete="off" enterkeyhint="next"><small>今天</small>';B.insertBefore(row,end);
+  const I=row.firstChild,put=()=>{const n=I.value.trim();I.value='';if(!n)return 0;const x={id:uid(),n,d:ds(locNow()),h:'',at:Date.now()};S.todos.push(x);save();
+    if(row.isConnected){const b=document.createElement('button');b.className='pp-r';b.dataset.a='planTap';b.dataset.id=x.id;b.innerHTML=`<span>${esc(n)}</span><small>今天</small>`;row.before(b)}return 1},
+    see=()=>{B.scrollTop=Math.max(0,row.offsetTop+row.offsetHeight+48-B.clientHeight)};
+  I.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;e.preventDefault();if(put()){plLay();see()}else I.blur()});
+  I.addEventListener('blur',()=>{put();if(!row.isConnected)return;row.remove();R.classList.remove('wr');delete v.w;plLay()});
+  v.w=1;R.classList.add('wr');I.focus({preventScroll:true});if(v.s==='shut')A.planOpen();else plLay();see()}
 // 计划：d 哪天（空着就是没定），h 几点，ok 做完的时间，rang 到点提醒过
 const planBy=(a,b)=>(a.d||'9')<(b.d||'9')?-1:(a.d||'9')>(b.d||'9')?1:(a.h||'99')<(b.h||'99')?-1:(a.h||'99')>(b.h||'99')?1:a.at-b.at;
 const planL=()=>S.todos.filter(x=>!x.ok).sort(planBy),planNow=()=>{const td=ds(locNow());return planL().filter(x=>x.d&&x.d<=td)};
@@ -1230,7 +1240,7 @@ function planNote(n){const td=ds(locNow()),L=planL().filter(x=>x.d&&dGap(td,x.d)
 function tickPlan(){if(document.hidden)return;const d=locNow(),td=ds(d),hm=pad(d.getHours())+':'+pad(d.getMinutes()),L=S.todos.filter(x=>!x.ok&&!x.rang&&x.d===td&&x.h&&x.h<=hm);if(!L.length)return;L.forEach(x=>x.rang=1);save();toast('到时间了：'+L.map(x=>x.n).join('、'),8000)}
 function planSheet(x){sheet(`<h3>${x.id?'改计划':'新计划'}</h3><input type="hidden" id="pId" value="${x.id||''}"><label class="f">要做什么<input type="text" id="pN" value="${esc(x.n||'')}"></label>
   <label class="f">哪天（可以空着）<input type="date" id="pD" value="${x.d||''}"></label><label class="f">几点（可以空着）<input type="time" id="pH" value="${x.h||''}"></label>
-  <div class="btns"><button class="btn" data-a="planGo">好</button></div>${CANCEL}`);if(!x.id)setTimeout(()=>$('#pN')?.focus(),50)}
+  <div class="btns"><button class="btn" data-a="planGo">好</button></div>${CANCEL}`)}
 function homeMid(){const pn=planNow();const c=moodChar()||S.chars.find(visible),t=c&&S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id),L=S.loc,w=L&&wxNow(L),hr=x=>+(x||'').slice(0,2),h0=w&&wxHours(L,1)[0],nt=w&&h0?(w.rise&&w.set?(h0.h<hr(w.rise)||h0.h>hr(w.set)):(h0.h<6||h0.h>=18)):false;
   const A=c?`data-a="tideOpen" data-id="${c.id}" aria-label="和${esc(dn(c))}聊天"`:`data-a="open" data-v="threads" data-t="people" aria-label="添加 TA"`;
   return`<div class="hmid"><button class="hav" ${A}>${c?av(c,76):'<span class="av" style="--s:76px">+</span>'}</button><div class="hl2">${c?`<button ${A}><span>${esc(dn(c))}</span>${kaoOf(c)?`<span>${esc(kaoOf(c))}</span>`:''}</button>`:''}${w?`<button data-a="open" data-v="weather" aria-label="天气">${WXI(w.desc,nt)}<span>${esc(L.name)}</span><span>${w.temp}°</span><span>${esc(w.desc)}</span></button>`:''}${pn.length?`<button data-a="open" data-v="plan" aria-label="计划">${ICONS.plan}<span class="pl-h">${esc(pn[0].n)}</span>${pn.length>1?`<span>还有 ${pn.length-1} 件</span>`:''}</button>`:''}</div></div>`}
@@ -3021,11 +3031,11 @@ const A={
   fxTog(el){const r=FX().find(r=>r.id===el.dataset.id);if(r){r.on=!r.on;save();render(true)}},fxOpen(el){go({v:'fixEdit',id:el.dataset.id})},
   fxSet(el){const r=FX().find(r=>r.id===cur().id),k=el.dataset.k;if(!r)return;r[k]=k==='re'?(el.dataset.v?1:''):el.dataset.v;save();render(true)},
   fxDel(el){confirmTap(el,()=>{S.fix=FX().filter(r=>r.id!==el.dataset.id);save();back()})},fxClear(el){confirmTap(el,()=>{S.fix=[];save();closeSheet();render(true)})},
-  planAdd(){if(plAt()&&cur().s!=='read')A.planOpen();planSheet({d:ds(locNow())})},planEdit(el){$('#mpop')?.remove();const x=S.todos.find(p=>p.id===el.dataset.id);if(x)planSheet(x)},
+  planAdd(){if(plAt())plWrite()},planEdit(el){$('#mpop')?.remove();const x=S.todos.find(p=>p.id===el.dataset.id);if(x)planSheet(x)},
   planGo(){const n=$('#pN').value.trim(),h=$('#pH').value,d=$('#pD').value||(h?ds(locNow()):''),o=S.todos.find(p=>p.id===$('#pId').value);if(!n)return toast('写一下要做什么');
     if(o){if(o.d!==d||o.h!==h)delete o.rang;Object.assign(o,{n,d,h})}else S.todos.push({id:uid(),n,d,h,at:Date.now()});save();closeSheet();render(true)},
   planTap(el){const i=el.dataset.id,x=`data-id="${i}"`,ok=S.todos.find(p=>p.id===i)?.ok;popMenu(el,[['planOk',ok?'没做完':'做完了',x],['planEdit','编辑',x],['planDel','删掉',x]],'l')},
-  planOpen(){const v=cur();if(v.s!=='shut')return;v.s='read';$('#ltr').classList.add('cr');plLay(560)},planShut(){cur().s='shut';$('#ltr').classList.remove('cr');plLay()},ltOld(){go({v:'plan',p:'old'})},ltSee(el){go({v:'plan',id:el.dataset.id})},ltDel(el){confirmTap(el,()=>{S.lt.L=S.lt.L.filter(x=>x.id!==el.dataset.id);save();back()})},
+  planOpen(){const v=cur();if(v.s!=='shut')return;v.s='read';$('#ltr').classList.add('cr');plLay(560)},planShut(){$('#plW')?.blur();cur().s='shut';$('#ltr').classList.remove('cr');plLay()},ltOld(){go({v:'plan',p:'old'})},ltSee(el){go({v:'plan',id:el.dataset.id})},ltDel(el){confirmTap(el,()=>{S.lt.L=S.lt.L.filter(x=>x.id!==el.dataset.id);save();back()})},
   planOk(el){$('#mpop')?.remove();const x=S.todos.find(p=>p.id===el.dataset.id);if(!x)return;if(x.ok)delete x.ok;else x.ok=Date.now();save();render(true)},
   planDel(el){$('#mpop')?.remove();S.todos=S.todos.filter(p=>p.id!==el.dataset.id);save();closeSheet();render(true)},
   billAdd(){billSheet({k:'out',d:ds(locNow())})},billEdit(el){const b=S.bill.find(x=>x.id===el.dataset.id);if(b)billSheet({...b})},
