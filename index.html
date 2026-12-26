@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.5';</script>
+<script>window.BYJ_VER='2026.12.26.6';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1794,7 +1794,7 @@ function msgsHTML(t){
  addEventListener('click',e=>{if(fired){fired=false;e.stopPropagation();e.preventDefault()}},true);}
 function goBtn(t){return busy.has(t.id)?`<button class="sq go" data-a="stopGen" aria-label="停">${ICONS.stop}</button>`:`<button class="sq go" data-a="send" aria-label="发送">${ICONS.up}</button>`}
 function refreshChat(stay){const v=cur();if(!v||v.v!=='chat')return;const t=thread(v.id);const c=$('#content');if(!c||!t)return;const g=$('.foot.cmp .go');if(g)g.outerHTML=goBtn(t);const sc=c.scrollTop,far=stay&&c.scrollHeight-sc-c.clientHeight>80;c.innerHTML=msgsHTML(t);c.scrollTop=far?sc:c.scrollHeight;fillPics();const nm=$('.bar.cav .nm'),c0=t.type==='dm'&&charById(t.chars[0]);if(nm&&c0)nm.innerHTML=nmHTML(t,c0)}
-// 删掉：点一下，那句话留着，下面的都删；最后一句就删它自己。换句：我的话留着让他重新回；他的话，从他这一轮的第一句重来
+// 删除：只删点的那一条。下面都删：那句话留着，后面的都删。换句：我的话留着让他重新回；他的话，从他这一轮的第一句重来
 const cutBelow=(t,i)=>t.msgs.slice(i+1).some(m=>!isMark(m));
 function cutAt(t,i){const out=t.msgs.splice(i);if(out.length)afterCut(t,out,(t.sumUpTo||0)>t.msgs.length);save();refreshChat()}
 const onFeed=()=>cur()?.v==='threads'&&cur().tab==='find';
@@ -2771,7 +2771,7 @@ const A={
     const zo=m.from!=='me'&&(m.type||'text')==='text'&&!m.recalled&&abroad(m.content),zc=m.zo&&m.zh;
     if(S.look.cs==='new'&&plain&&m.img&&(m.type==='pic'||m.type==='img')&&el.classList?.contains('pmsg')){pvOpen(i);return}
     const L=[],x=`data-i="${i}"`;if(plain&&m.img&&(m.type==='pic'||m.type==='img'))L.push(['picView',m.vid?tr('播放','Play'):tr('看大图','View Photo'),x]);if(zo)L.push(['mZh',zc?tr('收起翻译','Hide Translation'):tr('翻译','Translate'),x]);if(m.recalled&&m.was)L.push(['mReEdit',tr('重新编辑','Edit Again'),x]);
-    if(m.type!=='sys'&&!m.recalled&&!blockedT(t))L.push(['mRegen',tr('换句','Regenerate'),x]);L.push(['mDelAfter',tr('删掉',cutBelow(t,i)?'Delete Below':'Delete'),x]);
+    if(m.type!=='sys'&&!m.recalled&&!blockedT(t))L.push(['mRegen',tr('换句','Regenerate'),x]);L.push(['mDel',tr('删除','Delete'),x]);if(cutBelow(t,i))L.push(['mDelAfter',tr('下面都删','Delete Below'),x]);
     const r=$(`#content [data-mi="${i}"]`);if(r)popMenu(r.matches('[data-a=msg]')?r:r.querySelector('.col>[data-a=msg]')||r.querySelector('[data-a=msg]')||r,L,m.from==='me'?'r':'l')},
   lpClose(){$('#lp')?.remove()},
   mZh(el){const t=thread(cur().id),m=t?.msgs[+el.dataset.i];$('#lp')?.remove();closeSheet();if(m)zhTap(t,m)},
