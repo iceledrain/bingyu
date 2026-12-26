@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.2';</script>
+<script>window.BYJ_VER='2026.12.26.3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1293,13 +1293,13 @@ const RETRY_ST=new Set([408,409,425,429,500,502,503,504,520,521,522,523,524,525,
 async function callAI(system,messages,o={}){
   for(let n=0;;n++){
     try{return await callAI1(system,messages,o)}
-    catch(e){const ok=(e.net&&!e.timeout)||RETRY_ST.has(e.status);if(!ok||n>=2)throw e;
+    catch(e){const ok=(e.net&&!e.timeout&&!e.sent)||RETRY_ST.has(e.status);if(!ok||n>=2)throw e;
       const wait=Math.min(e.retryAfter||(n?5000:1800),20000);
       if(!o.side)toast('重试中',wait+400);
       await sleep(wait)}}}
 async function callAI1(system,messages,o={}){let hid=document.hidden;const vh=()=>{if(document.hidden)hid=true};document.addEventListener('visibilitychange',vh);
   try{return await callAI0(system,messages,o)}
-  catch(e){if(!hid||o._bg||!e.net)throw e;
+  catch(e){if(!hid||o._bg||!e.net||e.sent)throw e;
     if(document.hidden)await new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);r()}};document.addEventListener('visibilitychange',f)});
     toast('重试中',6000);return callAI0(system,messages,{...o,_bg:1})}
   finally{document.removeEventListener('visibilitychange',vh)}}
@@ -1320,7 +1320,7 @@ async function callAI0(system,messages,o={}){
   if(!base)throw new Error('没填地址');
   const fx=p.fix?.model===model?p.fix:{},temp='temp' in fx?fx.temp:o.temp??num(p.temp),topP=fx.noTopP?null:num(p.topP),topK=fx.noTopK?null:num(p.topK),max=Math.min(o.max!=null?o.max+4096:(num(p.maxTokens)||2048),+fx.cap||Infinity);
   const ef0=(o.thoughts||o.cache===2&&/claude/i.test(model))&&EFFS.includes(p.effort)?p.effort:'',eff=fx.noEff?'':fx.eff&&EFFS.indexOf(ef0)>EFFS.indexOf(fx.eff)?fx.eff:ef0;
-  const m=normalize(messages);if(!canSee(model))m.forEach(x=>{if(x.imgs?.length){x.imgs=[];x.content=x.content||'（图片）'}});let res,glm=null,web=0;
+  const m=normalize(messages);if(!canSee(model))m.forEach(x=>{if(x.imgs?.length){x.imgs=[];x.content=x.content||'（图片）'}});let res,glm=null,web=0,gid='';
   const ckK=(o.thoughts||o.cache)&&/claude/i.test(model)?(o.who||whoOf(system))+'|'+model+'|'+base+(o.cache===1?'|call':''):'',t0=Date.now(),ccS={type:'ephemeral',...(p.cache==='5m'?{}:{ttl:'1h'})},hot=!!ccS.ttl&&t0-(LAST.get(ckK)||0)<4*60e3,ccE=hot?{type:'ephemeral'}:ccS;let ka=null;
   const mark=(M,lo)=>{const i=M.length-2-(o.back||0),h=i>=lo?M[i]:null,a=i>lo&&typeof M[i-1].content==='string'&&(!hot||M[i-1].content.length<=300)?M[i-1]:null,cc=(x,c)=>{if(typeof x.content==='string')x.content=[{type:'text',text:x.content,cache_control:c}];else x.content[x.content.length-1].cache_control=c};
     if(h)cc(h,ccE);if(a)cc(a,ccS);return{a:!!a,m:hot&&a?M.slice(0,i):[...M.slice(0,h?i+1:lo).map(x=>hot&&Array.isArray(x.content)?{...x,content:x.content.map(({cache_control,...y})=>y)}:x),{role:'user',content:'.'}]}};
@@ -1339,7 +1339,12 @@ async function callAI0(system,messages,o={}){
         const H={Authorization:'Bearer '+key};
         res=await fetch(base+'/async/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...H},body:JSON.stringify(b),signal:sig});
         if(res.ok){glm=await res.json().catch(()=>({}));const id=glm.id;
-          for(let n=0;id&&glm.task_status==='PROCESSING';n++){await sleep(n<8?700:1500);const q=await fetch(base+'/async-result/'+encodeURIComponent(id),{headers:H,signal:sig});if(!q.ok){res=q;glm=null;break}glm=await q.json().catch(()=>({}))}}
+          // 交上去就算钱了，所以取不到只接着取同一份，绝不重交；切出去就等回来再取
+          if(id&&glm.task_status==='PROCESSING'){gid=id;clearTimeout(tmo)}
+          for(let n=0,bad=0;gid&&glm.task_status==='PROCESSING';n++){await sleep(n<8?700:1500);while(document.hidden&&!sig.aborted)await sleep(1000);if(n>260||bad>20)throw new Error('');
+            let q;try{q=await fetch(base+'/async-result/'+encodeURIComponent(id),{headers:H,signal:sig})}catch(e){if(sig.aborted)throw e;bad++;continue}
+            if(!q.ok){if(q.status>=500||q.status===429||q.status===408){bad++;continue}res=q;glm=null;break}
+            const j=await q.json().catch(()=>null);if(!j||!j.task_status&&!j.choices){bad++;continue}bad=0;glm=j}}
       }else res=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(b),signal:sig});
     }else if(p.provider==='gemini'){
       const g={maxOutputTokens:max};if(temp!==null)g.temperature=temp;if(topP!==null)g.topP=topP;if(topK!==null)g.topK=topK;
@@ -1363,7 +1368,7 @@ async function callAI0(system,messages,o={}){
       res=await fetch(u,{method:'POST',headers:hd,body:JSON.stringify(b),signal:sig});
     }
   }catch(e){clearTimeout(tmo);if(e instanceof ReferenceError||e instanceof SyntaxError||e instanceof RangeError||(e instanceof TypeError&&/is not a function|is not defined|undefined|null|Cannot read|is not iterable/i.test(e.message)))throw new Error('小手机自己出错了：'+e.message);
-    const er=new Error(e?.name==='AbortError'?'等太久了，再试一次':'没连上');er.net=true;if(e?.name==='AbortError')er.timeout=true;throw er}
+    const er=new Error(e?.name==='AbortError'?'等太久了，再试一次':'没连上');er.net=true;if(e?.name==='AbortError')er.timeout=true;if(gid)er.sent=1;throw er}
   const sse=!glm&&p.stream&&res.ok;if(!sse)clearTimeout(tmo);
   let data;try{data=glm||(sse?await sseData(res,p.provider,()=>{clearTimeout(tmo);tmo=setTimeout(()=>ctl.abort(),o.timeout||300000)}):await res.json().catch(()=>({})))}catch(e){if(e.api)throw e;if(sig.aborted){const er=new Error('等太久了，再试一次');er.net=true;er.timeout=true;throw er}const er=new Error('断了，再试一次');er.net=true;throw er}finally{clearTimeout(tmo)}
   if(res.ok&&data.error&&!data.choices?.length&&!data.content?.length&&!data.candidates){const er=new Error('接口出错：'+(data.error.message||data.error.type||''));er.status=503;throw er}
