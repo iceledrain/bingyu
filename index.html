@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.19';</script>
+<script>window.BYJ_VER='2026.12.26.20';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1089,18 +1089,17 @@ function daysSince(s){const p=String(s||'').split('-').map(Number);if(p.length<3
 function myDays(me=mask()){const L=[];
   (S.days||[]).forEach(x=>L.push({id:x.id,name:x.name,md:mdOf(x.date),date:x.date,who:x.charId||null,since:daysSince(x.date)}));
   return L.filter(x=>x.md).map(x=>({...x,in:daysUntil(x.md)})).sort((a,b)=>a.in-b.in)}
-function worldFor(chars){const me=mask(chars.length===1?chars[0]:null),L=[];
-  const more=x=>[x.next&&'接下来'+x.next,x.wind>=30&&'风很大',x.hum>=90&&!/雨|雪|雾/.test(x.desc)&&'很闷',x.uv>=7&&'紫外线强'].filter(Boolean).join('，');
-  const w=wxNow(S.loc);if(w)L.push(`${me.name}在${S.loc.alias||S.loc.name}：现在${w.desc}，${w.temp}°C（体感${w.feel}°C），今天${w.min}~${w.max}°C${more(w)?'，'+more(w):''}${w.tm?`；明天${w.tm} ${w.tmin}~${w.tmax}°C`:''}`);
-  chars.forEach(c=>{if(!c.loc)return;if(S.loc&&wxKey(c.loc)===wxKey(S.loc)){L.push(`${c.name}也在${S.loc.alias||c.loc.name}`);return}const x=wxNow(c.loc);L.push(x?`${c.name}在${c.loc.name}${locTime(c.loc)}：现在${x.desc}，${x.temp}°C，今天${x.min}~${x.max}°C${more(x)?'，'+more(x):''}`:`${c.name}在${c.loc.name}${locTime(c.loc)}`)});
-  if(w||chars.some(c=>c.loc&&wxNow(c.loc)))L.push('（天气只是背景）');
-  for(let i=1;i<=7;i++){const d=locNow();d.setDate(d.getDate()+i);const o=dayOff(d),pv=new Date(d);pv.setDate(pv.getDate()-1);const po=dayOff(pv),w=i===1?'明天':i===2?'后天':i+'天后';
-    if(o?.off&&!po?.off)L.push(`${w}开始放假${o.name?'（'+o.name+'）':''}`);else if(o&&!o.off)L.push(`${w}要补班`)}
-  upcomingFest(7).forEach(f=>L.push(f.in===0?`今天是${f.name}`:`${f.in===1?'明天':f.in===2?'后天':f.in+'天后'}是${f.name}`));
+function worldFor(chars){const me=mask(chars.length===1?chars[0]:null),L=[],when=i=>i===0?'今天':i===1?'明天':i===2?'后天':i+'天后';
+  const w=wxNow(S.loc);if(w)L.push(`${me.name}在${S.loc.alias||S.loc.name}，${w.desc} ${w.temp}°C，今天${w.min}~${w.max}°C${w.next?'，'+w.next:''}${/雨|雪|雷/.test(w.tm||'')?'，明天'+w.tm:''}（天气只是背景）`);
+  chars.forEach(c=>{if(!c.loc)return;if(S.loc&&wxKey(c.loc)===wxKey(S.loc)){L.push(`${c.name}也在${S.loc.alias||c.loc.name}`);return}const x=wxNow(c.loc);L.push(`${c.name}在${c.loc.name}${locTime(c.loc)}${x?`，${x.desc} ${x.temp}°C`:''}`)});
+  // 今天明天放不放假，时间那行已经写了；这里只写后天、大后天，节日三天内，她自己的日子七天内
+  const off=[];for(let i=2;i<=3;i++){const d=locNow();d.setDate(d.getDate()+i);const o=dayOff(d),pv=new Date(d);pv.setDate(pv.getDate()-1);
+    if(o?.off&&!dayOff(pv)?.off){off.push(o.name);L.push(`${when(i)}起放假${o.name?'（'+o.name+'）':''}`)}else if(o&&!o.off)L.push(`${when(i)}补班`)}
+  upcomingFest(3).forEach(f=>{if(!off.some(n=>n&&(n.includes(f.name)||f.name.includes(n))))L.push(when(f.in)+'是'+f.name)});
   myDays(me).filter(x=>x.who===null||chars.some(c=>c.id===x.who)).forEach(x=>{
-    if(x.in===0)L.push(`今天是${x.name}${x.since>0?`（从${x.date}算起已经${x.since}天）`:''}`);else if(x.in<=7)L.push(`${x.in===1?'明天':x.in+'天后'}是${x.name}`);
-    if(x.since>0&&x.in!==0&&x.since%100===0)L.push(`今天是「${x.name}」的第${x.since}天`)});
-  return L.length?'【天气和日子】\n'+L.join('\n'):''}
+    if(x.in===0)L.push(`今天是${x.name}${x.since>0?`（${x.date}起第${x.since}天）`:''}`);else if(x.in<=7)L.push(when(x.in)+'是'+x.name);
+    if(x.since>0&&x.in!==0&&x.since%100===0)L.push(`今天是「${x.name}」第${x.since}天`)});
+  return L.join('\n')}
 function meetNow(chars,me,at=Date.now()){const d=locDate(at),L=[`${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`,...festOf(d)],w=Math.abs(Date.now()-at)<2*36e5?wxNow(S.loc):null;
   if(ds(d)===ds(locNow()))myDays(me).filter(x=>x.in===0&&(x.who===null||chars.some(c=>c.id===x.who))).forEach(x=>L.push(x.name));
   if(w){if(/雨|雪|雷|雾|凇/.test(w.desc))L.push('外面'+w.desc);const f=w.feel;if(f!==''&&!isNaN(f)&&(f<=14||f>=28))L.push(f<=0?'很冷':f<=8?'冷':f<=14?'有点冷':f<33?'热':'很热')}return L.join('，')}
@@ -1126,7 +1125,7 @@ function perMap(I=perInfo()){const M={},put=(d,k)=>{(M[d]||={})[k]=1},late=I.nex
   [...I.P.slice(1).map(p=>p.s),...(late?I.next.slice(0,1):I.next)].forEach(s=>{const o=dAdd(s,-14);put(o,'ov');for(let i=-5;i<=1;i++)put(dAdd(o,i),'fer')});
   return M}
 function perNote(n){const I=perInfo(),t=ds(locNow()),L=I.P[I.P.length-1];if(!L||dGap(L.s,t)>60)return'';const p=I.P.find(p=>p.s<=t&&t<=p.e),g=dGap(t,I.next[0]),x=perMap(I)[t]||{};
-  const s=p?`${n}今天经期第${dGap(p.s,t)+1}天。`:g===0||g===1?`${n}的经期按日子${g?'明天':'今天'}来。`:x.ov?`今天是${n}的排卵日。`:x.fer?`${n}今天在易孕期。`:'';return s&&'【经期】'+s}
+  const s=p?`${n}今天经期第${dGap(p.s,t)+1}天。`:g===0||g===1?`${n}的经期按日子${g?'明天':'今天'}来。`:x.ov?`今天是${n}的排卵日。`:x.fer?`${n}今天在易孕期。`:'';return s}
 const calTag=d=>{const f=festOf(d)[0];if(f)return f;const x=myDays().find(x=>x.md[0]===d.getMonth()+1&&x.md[1]===d.getDate());if(x)return x.id?x.name.slice(0,4):'生日';const t=lunarText(d),i=t.indexOf('月');return t.slice(i+1)==='初一'?t.slice(0,i+1):t.slice(i+1)};
 
 function moodChar(){const t=[...S.threads].filter(t=>t.type==='dm'&&visible(charById(t.chars[0]))&&t.msgs.length).sort((a,b)=>(b.t||0)-(a.t||0))[0];return t?charById(t.chars[0]):null}
@@ -1210,7 +1209,7 @@ function billSheet(b){const k=b.k==='in'?'in':'out',C0=billCs(k),L=C0.includes(b
 function billNote(n){const td=ds(locNow()),m=td.slice(0,7),L=S.bill.filter(b=>b.d.startsWith(m)),f=x=>+(Math.round(x*100)/100),so=L.filter(b=>b.k!=='in').reduce((s,b)=>s+b.amt,0),si=L.filter(b=>b.k==='in').reduce((s,b)=>s+b.amt,0),B=num(S.billB);
   const R=S.bill.filter(b=>b.d<=td&&dGap(b.d,td)<7).sort((a,b)=>a.d===b.d?b.at-a.at:a.d<b.d?1:-1).slice(0,5);if(!L.length&&!R.length)return'';
   const dl=d=>{const g=dGap(d,td);return g===0?'今天':g===1?'昨天':mdText(d)};
-  return`${n}的账本：这个月花了 ${f(so)} 元，收入 ${f(si)} 元${B?`，预算 ${f(B)} 元`:''}。`+(R.length?'最近几笔：'+R.map(b=>`${dl(b.d)} ${b.c} ${b.k==='in'?'+':''}${f(b.amt)} 元${b.n?`（${b.n}）`:''}`).join('、'):'')}
+  return`${n}这个月花了 ${f(so)} 元${si?`，收入 ${f(si)} 元`:''}${B?`，预算 ${f(B)} 元`:''}`+(R.length?'。最近：'+R.slice(0,3).map(b=>`${dl(b.d)} ${b.c} ${b.k==='in'?'+':''}${f(b.amt)}${b.n?`（${b.n}）`:''}`).join('、'):'')}
 const ltSt=[`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8v48M11 20l42 24M53 20L11 44M32 17l-6-5M32 17l6-5M32 47l-6 5M32 47l6 5M19 24.500l-8 .5M19 24.500L17 16.500M45 39.500l8-.5M45 39.500l2 8M45 24.500l8 .5M45 24.500l2-8M19 39.500l-8-.5M19 39.500l-2 8"/></svg>`,`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8c8 12 15 20 15 30a15 15 0 01-30 0C17 28 24 20 32 8z"/><path d="M25 38a7 7 0 007 7.500" stroke-width="2"/></svg>`].map(x=>x.replace(/(\.\d)00/g,'$1'));
 const ltL=()=>S.lt?.L||[],ltMe=c=>{const n=mask(c).name;return!n||n==='user'?'':n},ltFrom=x=>{const c=charById(x.cid);return x.by||(c?dn(c):'TA')},ltDay=t=>{const d=locDate(t);return`${d.getMonth()+1}月${d.getDate()}日`},plAt=()=>cur()?.v==='plan'&&!cur().p&&!cur().id;
 const plImg=()=>plImg.p||(plImg.p=Promise.race([Promise.all(['in','poc','fd','fu','sheet','tie','posy'].map(n=>{const i=new Image();i.src=`img/l-${n}.webp`;return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,5000))]));
@@ -1236,7 +1235,7 @@ const planL=()=>S.todos.filter(x=>!x.ok).sort(planBy),planNow=()=>{const td=ds(l
 const planDay=d=>{const g=dGap(ds(locNow()),d);return g===0?'今天':g===1?'明天':g===2?'后天':g===-1?'昨天':mdText(d)};
 function planNote(n){const td=ds(locNow()),L=planL().filter(x=>x.d&&dGap(td,x.d)<=1),w=x=>`${x.h?x.h+' ':''}${x.n}`,f=(l,a)=>a.length?l+a.slice(0,6).map(w).join('、'):'';
   const o=L.filter(x=>x.d<td),t=L.filter(x=>x.d===td),m=L.filter(x=>x.d>td);if(!L.length)return'';
-  return`${n}的计划（还没做的）：${[f('今天 ',t),f('过了日子的 ',o),f('明天 ',m)].filter(Boolean).join('；')}。${n}容易忘，快到时候了顺口提醒一句，提醒过的不用再说。`}
+  return`${n}的计划：${[f('今天 ',t),f('过期 ',o),f('明天 ',m)].filter(Boolean).join('；')}。到点顺口提醒，提过别再说。`}
 function tickPlan(){if(document.hidden)return;const d=locNow(),td=ds(d),hm=pad(d.getHours())+':'+pad(d.getMinutes()),L=S.todos.filter(x=>!x.ok&&!x.rang&&x.d===td&&x.h&&x.h<=hm);if(!L.length)return;L.forEach(x=>x.rang=1);save();toast('到时间了：'+L.map(x=>x.n).join('、'),8000)}
 function planSheet(x){sheet(`<h3>${x.id?'改计划':'新计划'}</h3><input type="hidden" id="pId" value="${x.id||''}"><label class="f">要做什么<input type="text" id="pN" value="${esc(x.n||'')}"></label>
   <label class="f">哪天（可以空着）<input type="date" id="pD" value="${x.d||''}"></label><label class="f">几点（可以空着）<input type="time" id="pH" value="${x.h||''}"></label>
@@ -1475,14 +1474,14 @@ function bodyText(m){switch(m.type){
 const pv=m=>m.recalled?'撤回了一条消息':m.vid?'[视频]':m.type==='share'?'[分享] '+m.title:({sk:'[小卖部] '+m.content,loc:'[位置] '+m.content,candy:'[骨头] '+m.amt,hb:'[红包] '+(m.content||''),tf:'[转账] '+money(m.amt),sticker:'[表情]',img:'[照片]',pic:'[图片] '+m.content,voice:'[语音] '+m.content,call:'['+(m.kind==='video'?'视频':'语音')+'通话]',narr:'[线下] '+m.content,aside:'[旁白] '+m.content,html:'[网页]',fwd:'[聊天记录]',file:'[文件] '+m.name}[m.type]??m.content);
 const sysAI=(x,me)=>{const u=!me||me==='user'?'用户':me;let s=String(x||'');for(const c of S.chars)if(c.remark&&c.name&&c.remark!==c.name)s=s.split(c.remark).join(c.name);return s.split(/(「[^」]*」)/).map((p,i)=>i%2?p:p.replace(/你/g,u)).join('')};
 function msgText(m,group,me){
-  if(m.recalled)return`（${m.from==='me'?mask().name:charById(m.from)?.name||'TA'}撤回了一条消息，你没看清写的是什么）`;
+  if(m.recalled)return`（${m.from==='me'?mask().name:charById(m.from)?.name||'TA'}撤回了一条消息，没看清）`;
   if(m.type==='sys')return m.ai?`（${m.ai}）`:`（系统：${sysAI(m.content,me)}${m.letter?`：「${m.letter}」`:''}）`;
   const body=bodyText(m);
   if(m.from==='me')return body;
   return group?`${charById(m.from)?.name||'?'}：${body}`:body;
 }
-function nowText(){const d=locNow(),h=d.getHours();const per=h<5?'深夜':h<8?'清晨':h<11?'上午':h<13?'中午':h<17?'下午':h<19?'傍晚':h<23?'晚上':'深夜';return`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]} ${pad(h)}:${pad(d.getMinutes())}（${per}），${(n=>h<5?`天亮后是星期${WK[d.getDay()]}、${dayTag(d)}，星期${WK[n.getDay()]}${dayTag(n)}`:`今天${dayTag(d)}，明天${dayTag(n)}`)(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))}`}
-const dayTag=d=>{const o=dayOff(d);return o?o.off?'放假'+(o.name?'（'+o.name+'）':''):(o.name?o.name+'调休':'')+'补班':d.getDay()%6===0?'周末休息':'工作日'};
+function nowText(){const d=locNow(),h=d.getHours(),n=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);const per=h<5?'深夜':h<8?'清晨':h<11?'上午':h<13?'中午':h<17?'下午':h<19?'傍晚':h<23?'晚上':'深夜';return`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]} ${pad(h)}:${pad(d.getMinutes())}（${per}），${h<5?'天亮后'+dayTag(d):(dayOff(d)?'今天'+dayTag(d)+'，':'')+'明天'+dayTag(n)}`}
+const dayTag=d=>{const o=dayOff(d);return o?o.off?'放假'+(o.name?'（'+o.name+'）':''):(o.name?o.name+'调休':'')+'补班':d.getDay()%6===0?'休息':'工作日'};
 const dayDiff=t=>Math.round((locNow().setHours(0,0,0,0)-locDate(t).setHours(0,0,0,0))/864e5);
 const dayLabel=t=>{const d=locDate(t);return`${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}`};
 const dayWord=n=>n===1?'昨天':n===2?'前天':n+'天前';
@@ -1498,14 +1497,13 @@ const bornAt=c=>{const n=parseInt(String(c?.id||'').slice(0,-5),36);return n>1.4
 function eventsFor(c,lim=Date.now()-30*864e5){const from=Math.max(lim,bornAt(c),c.evFrom||0);
   return(S.events||[]).filter(e=>e.t>=from&&(e.who===c.id||e.who===null)&&!/用.{1,30}的手机(给|把)/.test(e.text||'')&&(!e.me||e.me===mask(c).id))}
 const whenAbs=t=>{const d=locDate(t);return`${d.getMonth()+1}月${d.getDate()}日${pad(d.getHours())}:${pad(d.getMinutes())}`};
-function elsewhere(c,exceptId,lo=0,hi=Infinity){const me=mask(c),from=Math.max((hi<Infinity?hi:Date.now())-3*864e5,c.evFrom||0,lo),in1=x=>x.t>lo&&x.t<=hi;
-  const ev=eventsFor(c).filter(in1).slice(-14).map(e=>({t:e.t,s:`· ${whenAbs(e.t)}：${e.text}`}));
-  const gl=S.threads.filter(t=>t.type==='group'&&t.chars.includes(c.id)&&t.id!==exceptId).flatMap(t=>t.msgs.filter(m=>m.t>from&&m.t<=hi&&m.type!=='sys').slice(-5).map(m=>({t:m.t,s:`· ${whenAbs(m.t)} 群「${threadTitle(t)}」里 ${m.from==='me'?me.name:(charById(m.from)?.name||'?')}：${pv(m)}`})));
-  const dm=S.threads.find(t=>t.type==='dm'&&t.chars[0]===c.id&&t.id!==exceptId);
-  const dl=dm?dm.msgs.filter(m=>m.t>from&&m.t<=hi&&m.type!=='sys'&&!m.recalled).slice(-6).map(m=>({t:m.t,s:`· ${whenAbs(m.t)} ${c.name}和${me.name}私聊（只有${c.name}知道）${m.from==="me"?me.name:c.name}：${pv(m)}`})):[];
-  const out=[...ev,...gl,...dl].sort((a,b)=>a.t-b.t).slice(-20).map(x=>x.s);
-  if(lo)return out;
-  if(dm)out.unshift(...jyKeep(dm).slice(-14).map(x=>`· ${exceptId?'只有'+c.name:c.name}记得：${jyLine(x,me.name)}`));return out}
+// 同一处、同一阵子的话并成一行，出处和时间只写一次；nt 不写时间（见面时用）
+function elsewhere(c,exceptId,nt){const me=mask(c),from=Math.max(Date.now()-3*864e5,c.evFrom||0),at=x=>nt?'':whenAbs(x)+' ',who=m=>m.from==='me'?me.name:charById(m.from)?.name||'?',ok=m=>m.t>from&&m.type!=='sys'&&!m.recalled;
+  const seg=(h,L)=>{const z=L[L.length-1];return z?[{t:z.t,s:at(z.t)+h+'：'+L.filter(m=>z.t-m.t<6*36e5).map(m=>who(m)+'：'+pv(m)).join(' / ')}]:[]};
+  const ev=eventsFor(c).slice(-8).map(e=>({t:e.t,s:at(e.t)+e.text}));
+  const gl=S.threads.filter(t=>t.type==='group'&&t.chars.includes(c.id)&&t.id!==exceptId).flatMap(t=>seg(`群「${threadTitle(t)}」`,t.msgs.filter(ok).slice(-5)));
+  const dm=S.threads.find(t=>t.type==='dm'&&t.chars[0]===c.id&&t.id!==exceptId),dl=dm?seg(`${c.name}和${me.name}的私聊（别人不知道）`,dm.msgs.filter(ok).slice(-6)):[],K=dm?jyKeep(dm).slice(-14):[];
+  return[...(K.length?[`${exceptId?'只有':''}${c.name}记得：${K.map(x=>jyLine(x,me.name)).join('；')}`]:[]),...[...ev,...gl,...dl].sort((a,b)=>a.t-b.t).slice(-12).map(x=>x.s)]}
 const wholeText=(x,n)=>{x=String(x||'').trim();if(x.length<=n)return x;const h=x.slice(0,n),i=Math.max(...[...'。！？!?…~～\n'].map(k=>h.lastIndexOf(k)));return i>n/3?h.slice(0,i+1).trim():h};
 const langOf=c=>String(c?.voice?.lang||'').trim();
 const LINK=new Map(),linksOf=t=>[...new Set(t.msgs.slice(-6).filter(m=>m.from==='me'&&!m.recalled&&typeof m.content==='string').flatMap(m=>m.content.match(/https?:\/\/[^\s<>"'，。）】]+/g)||[]))].slice(-2);
@@ -1529,55 +1527,53 @@ function buildCtx(t,o={}){
   const off=S.offline;
   const LH=loreHit(booksFor(chars),scan),lbk=f=>loreBlock(LH.filter(f).map(loreTx),mac);
   {const lb=lbk(e=>loreFix(e)&&e.pos!=='depth');if(lb)lore.push(lb);const ll=lbk(e=>!loreFix(e)&&e.pos!=='depth');if(ll)tail.push(ll)}
-  chars.forEach(c=>{if(c.remark||String(c.persona||'').trim())who.push(`【${c.name}】${c.remark?`${me.name}给TA的备注：${c.remark}`:''}\n${mac(c.persona)}`)});
+  chars.forEach(c=>{if(c.remark||String(c.persona||'').trim())who.push(`【${c.name}】${c.remark?`（${me.name}备注：${c.remark}）`:''}\n${mac(c.persona)}`)});
   who.push(`【${me.name}（用户）】${me.name==='user'?'没设名字，叫「你」。':''}${me.persona?'\n'+mac(me.persona):''}`);
   if(mode!=='offline'&&(lastSum?!lastMeet.some(m=>hist.includes(m)):lastMeet.some(m=>!hist.includes(m)))){const nm2=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
     const txt=lastSum?lastSum.sum:lastMeet.map(m=>nm2(m)+'：'+m.content.trim()).join('\n');
     const md=locDate(lastMeet[0].t);
-    late.push(`【上次见面】（${md.getMonth()+1}月${md.getDate()}日 ${pad(md.getHours())}:${pad(md.getMinutes())}，已结束）\n${txt.length>3000?'…'+txt.slice(-3000):txt}`)}
+    late.push(`【上次见面】（${md.getMonth()+1}月${md.getDate()}日 ${pad(md.getHours())}:${pad(md.getMinutes())}）\n${txt.length>3000?'…'+txt.slice(-3000):txt}`)}
   {const ms=t.msgs.filter(m=>m.type!=='sys'),g=ms.length>1?(o.pro?Date.now():ms[ms.length-1].t)-ms[ms.length-(o.pro?1:2)].t:0;
     let j=ms.length-1;while(j>0&&ms[j].from==='me')j--;const dd=ms[j]?dayDiff(ms[j].t):0;
-    if(mode!=='offline'){tail.push('【现在】'+nowText()+(ms.length>1?(g<60e3?'，上一条是刚刚发的':`，距上一条${gapText(g)}`):'')+(dd>0?(Date.now()-ms[j].t<4*3600e3?`\n刚过零点，日期变成${dayLabel(Date.now())}了。`:`\n上次聊是${dayWord(dd)}（${dayLabel(ms[j].t)}），今天是${dayLabel(Date.now())}。`):''));
-    const wd=worldFor(chars);if(wd)tail.push(wd);}
-    if(!group){const pn=perNote(me.name);if(pn&&t.perAt!==ds(locNow())){tail.push(pn);perSaid=1}}
-    if(!group&&mode==='online'){const bl=billNote(me.name);if(bl)tail.push(bl);const pl=planNote(me.name);if(pl)tail.push(pl);const pend=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(pend)tail.push(`${me.name}给你发了${pend.type==='hb'?'红包':'转账'} ¥${pend.amt}${pend.content?'：'+pend.content:''}，还没收。收就写 [收下]，不收写 [退回]。`)}
-    linksOf(t).forEach(u=>{const x=LINK.get(u);if(x)tail.push(`【链接】${me.name}发的 ${u} 你点开看了：\n${x}`)});
-    const d0=ds(locNow());if(myDays(me).some(x=>x.in===0&&chars.some(c=>c.id===x.who))&&t.msgs.some(m=>m.from==='me'&&ds(locDate(m.t))===d0&&/生日快乐|happy birthday/i.test(m.content||'')))tail.push(`【生日】${me.name}今天说过生日快乐了。`);
+    // 短的事实并成一段，不一条一个标题
+    const F=[];if(mode!=='offline'){F.push(nowText()+(ms.length>1?(g<60e3?'，上一条刚发':`，距上一条${gapText(g)}`):'')+(dd>0?(Date.now()-ms[j].t<4*3600e3?'，刚过零点':`，上次聊是${dayWord(dd)}`):''));const wd=worldFor(chars);if(wd)F.push(wd)}
+    if(!group){const pn=perNote(me.name);if(pn&&t.perAt!==ds(locNow())){F.push(pn);perSaid=1}}
+    if(!group&&mode==='online'){const bl=billNote(me.name);if(bl)F.push(bl);const pl=planNote(me.name);if(pl)F.push(pl);const pend=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(pend)F.push(`${me.name}发的${pend.type==='hb'?'红包':'转账'} ¥${pend.amt} 还没收，收写 [收下]，不收写 [退回]。`)}
+    const d0=ds(locNow());if(myDays(me).some(x=>x.in===0&&chars.some(c=>c.id===x.who))&&t.msgs.some(m=>m.from==='me'&&ds(locDate(m.t))===d0&&/生日快乐|happy birthday/i.test(m.content||'')))F.push(`${me.name}今天说过生日快乐了。`);
+    if(F.length)tail.push(F.join('\n'));
+    linksOf(t).forEach(u=>{const x=LINK.get(u);if(x)tail.push(`【${me.name}发的链接】${u}\n${x}`)});
     }
-  const el=[...new Set(chars.flatMap(c=>elsewhere(c,t.id)))];const others=group?[]:[...new Set(S.threads.filter(x=>x.type==='group'&&chars[0]&&x.chars.includes(chars[0].id)).flatMap(x=>x.chars).filter(id=>id!==chars[0].id).map(id=>charById(id)?.name).filter(Boolean))];
-  if(el.length)tail.push('【最近别处的事】\n'+(mode==='offline'?el.map(x=>x.replace(/^· \d+月\d+日\s*\d\d:\d\d /,'· ')):el).join('\n'));
-  if(others.length)ctxs.push(mode==='offline'?`【只有两个人】在场的只有${cname}和${me.name}。${others.join('、')}在别处。`:`【这是私聊】只有${cname}和${me.name}两个人，${others.join('、')}看不到这里。`);
+  const el=[...new Set(chars.flatMap(c=>elsewhere(c,t.id,mode==='offline')))];const others=group?[]:[...new Set(S.threads.filter(x=>x.type==='group'&&chars[0]&&x.chars.includes(chars[0].id)).flatMap(x=>x.chars).filter(id=>id!==chars[0].id).map(id=>charById(id)?.name).filter(Boolean))];
+  if(el.length)(mode==='offline'?late:tail).push(`【${mode==='offline'?'背景：':''}最近别处的事】\n`+el.join('\n'));
+  if(others.length)ctxs.push(mode==='offline'?`在场只有${cname}和${me.name}。`:`这是私聊，${others.join('、')}看不到。`);
   {const kn=chars.map(x=>{const o=S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id||y.name===c.name)&&knows(x,c)).map(c=>c.name).slice(0,8);return o.length?`${x.name}认识${o.join('、')}`:''}).filter(Boolean);
-    if(kn.length)ctxs.push(`【认识的人】${kn.join('；')}。`)}
+    if(kn.length)ctxs.push(kn.join('；')+'。')}
   if(mode==='call'){const video=o.kind==='video';
     rules.push(video
-      ?`视频电话。第一行用（）写镜头里你的样子，下面写你说的话，一句一行。要挂就写 [挂断]。`
-      :`语音电话，只写你说出口的话，一句一行。要挂就写 [挂断]。`);
+      ?`视频电话。第一行用（）写镜头里的样子，下面写说的话，一句一行。挂断写 [挂断]。`
+      :`语音电话，只写说出口的话，一句一行。挂断写 [挂断]。`);
   }else if(mode==='offline'){
-    rules.push(`${group?cname:'你'}和${me.name}现在面对面。`,`写成小说，叙述里${cname}用第三人称，${me.name}用「你」。引号里是${cname}亲口说的话，${group?'各自':''}自称「我」，不叫自己的名字。`,`${me.name}的部分留给${me.name}写。`,`人称别读反：${me.name}发来的话，是${me.name}站在自己这边写的，里面的「我」是${me.name}，「你」是${group?`${me.name}正对着的那个人`:cname}。轮到你写叙述，「你」才是${me.name}。`);
-    // 她写的「我」是她、「你」是他；他写叙述时正好反过来。挨着她那句再说一遍，不然走久了会读反
-    if(curNarr[curNarr.length-1]?.from==='me')tail.push(`【人称】${me.name}下面写的「我」是${me.name}，「你」是${group?`${me.name}正对着的那个人`:cname}。谁做的动作就算谁的，别对调。`);
-    {      const ln=curNarr[curNarr.length-1];if(ln&&ln.from!=='me')tail.push(`【接着写】${me.name}这轮没写，接着往后写。`)}
+    // 只写名字，整份里「你」只有一个意思，不然他会搞混谁是谁
+    rules.push(`${cname}和${me.name}面对面，写成小说。写${cname}用第三人称，对白里说「我」；写${me.name}用「你」。${me.name}的部分留给${me.name}写。`);
     {const phAll=t.msgs.filter((m,i)=>!m.recalled&&!isPeek(m)&&!isMark(m)&&(m.type!=='narr'||i<=curAt));let ph=phAll.filter(m=>hist.includes(m));if(ph.length<30)ph=phAll.slice(-30);
       const old=ph.some(m=>m.type==='narr'),who1=m=>m.from==='me'?me.name:charById(m.from)?.name||'?';let seg='';
-      const seen=new Set(),line=m=>{const sk=m.type==='narr'?sumOf(t.msgs.indexOf(m)):null;if(sk&&seen.has(sk))return'';const k=m.type==='narr'?'之前见面时，已经结束':'手机上',h=old&&k!==seg?`（—— ${k} ——）\n`:'';seg=k;if(sk){seen.add(sk);return h+sk.sum}return h+(m.type==='narr'?who1(m)+'：'+wholeText(m.content,800):line1(m))};
+      const seen=new Set(),line=m=>{const sk=m.type==='narr'?sumOf(t.msgs.indexOf(m)):null;if(sk&&seen.has(sk))return'';const k=m.type==='narr'?'上次见面':'手机上',h=old&&k!==seg?`（${k}）\n`:'';seg=k;if(sk){seen.add(sk);return h+sk.sum}return h+(m.type==='narr'?who1(m)+'：'+wholeText(m.content,800):line1(m))};
       const line1=m=>m.type==='sys'?`（${sysAI(m.content,me.name)}）`:(m.from==='me'?me.name:charById(m.from)?.name||'?')+'：'+(m.type==='call'?`[${m.kind==='video'?'视频':'语音'}通话] ${String(m.content||'').replace(/\n/g,' / ')}`:pv(m));
-      const lastBg=ph[ph.length-1];if(lastBg&&lastBg.type!=='narr'&&!curNarr.some(m=>m.from!=='me'))tail.push(`【刚见面】接着手机上聊到的地方往下写。`);
-      if(ph.length)late.push((old?`【这次见面之前】（只是背景）\n`:`【见面前在手机上聊的】（只是背景）\n`)+ph.map(line).filter(Boolean).join('\n'))
+      if(ph.length)late.push((old?`【背景：这次见面之前】\n`:`【背景：见面前手机上聊的】\n`)+ph.map(line).filter(Boolean).join('\n'))
       // 走久了，前半段滑出去了：短短地留着，算同一场，不算回忆
       const gone=curNarr.filter(m=>!m.recalled&&!hist.includes(m)),G=[];let gn=0;for(let i=gone.length-1;i>=0&&gn<3000;i--){const x=who1(gone[i])+'：'+wholeText(String(gone[i].content||'').replace(/\s+/g,' '),110);G.unshift(x);gn+=x.length}
-      if(G.length)late.push('【这次见面前半段】（同一场，刚走过的，知道就行，接着眼前往下写）\n'+G.join('\n'))}
+      if(G.length)late.push('【背景：这次见面前半段】\n'+G.join('\n'))}
   }else{
-    rules.push(group?`这是手机群聊，只写${cname}发的，谁有话谁开口。一行一个气泡，每行前面写 名字：`
+    rules.push(group?`手机群聊，只写${cname}发的，谁有话谁说。一行一个气泡，前面写 名字：`
       :`你在手机上跟${me.name}发消息，一行一个气泡。`);
-    if(!group&&chars[0]&&mode==='online'){const lg=leftGroups(chars[0]);if(lg.length)ctxs.push(`【退过的群】你退了${lg.map(g=>'「'+threadTitle(g)+'」').join('、')}，想回去就写 [回群]。`)}
-    {const lastReal=[...t.msgs].reverse().find(m=>m.type!=='sys');if(lastReal?.type==='narr')tail.push(`【刚分开】刚见过面，现在回到手机上。`)}
+    if(!group&&chars[0]&&mode==='online'){const lg=leftGroups(chars[0]);if(lg.length)ctxs.push(`你退了群${lg.map(g=>'「'+threadTitle(g)+'」').join('、')}，想回去写 [回群]。`)}
+    {const lastReal=[...t.msgs].reverse().find(m=>m.type!=='sys');if(lastReal?.type==='narr')tail.push('刚见完面，现在是在手机上。')}
     const hs=n=>[...n].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),st=allStickers().map(s=>s.name).filter(Boolean).sort((x,y)=>hs(x)-hs(y)||(x<y?-1:1)).slice(0,300);
     const inv=group?S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id)).map(c=>c.name):[];
-    rules.push('能用的，单独占一行：[图片:内容] [语音:内容] '+(st.length?'[表情:名字]（有：'+st.join('、')+'） ':'')+(group?'[定位:地点] [退群]'+(inv.length?' [邀请:名字]（能拉：'+inv.join('、')+'）':''):'[拍一拍] [定位:地点] [语音通话] [视频通话]'));
+    rules.push('可以单独一行写：[图片:内容] [语音:内容] '+(st.length?'[表情:名字]（有：'+st.join('、')+'） ':'')+(group?'[定位:地点] [退群]'+(inv.length?' [邀请:名字]（能拉：'+inv.join('、')+'）':''):'[拍一拍] [定位:地点] [语音通话] [视频通话]'));
     if(!group&&webOk(api(t.id)))rules.push(`${WEB_SAY}`);
   }
-  if(!group&&mode!=='call')rules.push('最后写一行 [心情:颜文字]，只能从这些里挑：'+KAO.join('、'));
+  if(!group&&mode!=='call')rules.push('最后一行写 [心情:颜文字]，从这些里挑：'+KAO.join('、'));
   if(mode!=='call')for(const x of fxAsk())rules.push(mac(x));
   const pre=items.filter(i=>i.role!=='system'&&!inChat(i)).map(i=>({role:i.role,content:mac(i.content)}));
   const nameOf=m=>m.from==='me'?me.name:charById(m.from)?.name||cname;
@@ -1588,16 +1584,18 @@ function buildCtx(t,o={}){
     const sk=mode!=='offline'&&m.type==='narr'?sumOf(histStart+i):null;if(sk&&runK===sk)return;
     if(mode!=='offline'&&m.t){const k=dayLabel(m.t);if(k!==dk0){dk0=k;rows.push({role:'user',content:`（—— ${k} ——）`});run=null}}
     if(mode==='offline'){if(m.type==='narr'&&histStart+i>curAt)rows.push({role:m.from==='me'?'user':'assistant',content:fxRun(m.content,m.from==='me','ai')});return}
-    if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（下面是你们见面时的经过，已经结束了，只是记忆）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
+    if(m.type==='narr'){mem=1;if(!run){run={role:'user',bg:1,content:'（见面时的事，已经过去了）'};rows.push(run)}if(sk){runK=sk;run.content+='\n'+sk.sum;return}run.content+='\n'+nameOf(m)+'：'+(lastMeet.includes(m)?wholeText(m.content,4000):wholeText(m.content,800));return}
     if(!isMark(m)){run=null;if(m.type!=='sys')mem=0}
     rows.push({role:m.from==='me'||m.from==='sys'?'user':'assistant',content:fxRun(msgText(m,group,me.name),m.from==='me','ai')+(m.type==='file'&&m.text?`\n"""\n${m.text.trim()}\n"""`:''),...(imgIdx.has(i)?{imgs:m.type==='fwd'?m.items.filter(x=>x.img).map(x=>x.img).slice(0,9):[m.img,...(m.vid&&m.frames||[])]}:{}),...(isMark(m)&&mem?{bg:1}:{})});});
-  if(mode==='offline'){const k=t.msgs[curAt];rows.unshift({role:'user',bg:1,content:`（见面：${isMark(k)&&k.n||meetNow(chars,me,isMark(k)&&k.t||Date.now())}）`})}
+  if(mode==='offline'){const k=t.msgs[curAt];rows.unshift({role:'user',bg:1,content:`（见面：${isMark(k)&&k.n||meetNow(chars,me,isMark(k)&&k.t||Date.now())}）`});
+    // 她这轮没写：接着往下
+    const ln=curNarr[curNarr.length-1];if(ln?.from!=='me')rows.push({role:'user',dep:1,content:ln?'（继续）':'（刚见面，接着手机上聊的写。）'})}
   const msgs=[...pre,...rows.filter(r=>r.imgs||String(r.content||'').trim()),...(o.lines||[])];
   [...items.filter(inChat),...LH.filter(e=>e.pos==='depth').map(e=>({depth:+e.depth||0,content:'【世界书】\n'+loreTx(e)}))].map(i=>({i,d:Math.max(0,Math.floor(+i.depth))})).sort((a,b)=>b.d-a.d).forEach(({i})=>{const x=mac(i.content);if(String(x).trim())late.push(x)});
-  {const L=chars.filter(langOf);if(L.length)rules.push(`语言：${L.map(c=>`${c.name}开口只说${langOf(c)}`).join('，')}，方括号里的标签名照写`)}
+  {const L=chars.filter(langOf);if(L.length)rules.push(`${L.map(c=>`${c.name}开口只说${langOf(c)}`).join('，')}，方括号里的标签照写。`)}
   const rc=jyRecall(t,chars,me,hist,{...o,held,...(mode==='offline'?{meet:curAt}:{})}),rk=held.map(x=>x.id);if(rc.x)tail.push(rc.x);
   if(tail.length){let k=msgs.length;while(k>0&&(msgs[k-1].dep||msgs[k-1].role==='user'&&!msgs[k-1].bg)&&k>pre.length)k--;const last=msgs.slice(k).some(x=>!x.dep);
-    msgs.splice(k,0,{role:'user',content:`（此刻的情况）\n`+tail.join('\n\n')+(last?`\n\n（下面是${me.name}${mode==='online'?'刚发的':'发的'}）`:'')})}
+    msgs.splice(k,0,{role:'user',content:`（此刻）\n`+tail.join('\n\n')+(last?`\n\n（下面是${me.name}发的）`:'')})}
   if(mode==='offline'&&num(off.words)>0){const w=num(off.words),note=`（${w}字左右）`,last=msgs[msgs.length-1];
     if(last&&last.role==='user')last.content+='\n\n'+note;else msgs.push({role:'user',content:note})}
   const tx=a=>a.map(o=>o.x).filter(Boolean);
@@ -1608,7 +1606,7 @@ function buildCtx(t,o={}){
 }
 const STKP=new Map();
 function describeSticker(s){if(!s||s.desc!=null||!/^data:image\/(png|jpe?g|webp)/.test(s.src||'')||!canSee(api('')?.model))return;s.desc='';
-  const p=callAI('你在给表情包写备注。',[{role:'user',content:`这个表情包叫「${s.name}」。用10个字以内说它画的是什么、什么表情。只输出这句话。`,imgs:[s.src]}],{max:256,side:true})
+  const p=callAI('给表情包写备注。',[{role:'user',content:`表情包「${s.name}」，10个字以内写画了什么、什么表情。只输出这句。`,imgs:[s.src]}],{max:256,side:true})
     .then(x=>{s.desc=String(x).trim().replace(/[。.]$/,'').slice(0,20);save()}).catch(()=>{}).finally(()=>STKP.delete(s.name));STKP.set(s.name,p)}
 function findSticker(name){name=String(name).replace(/[（(][^）)]*[）)]\s*$/,'').trim();name=(stkName(name)||name).toLowerCase();return allStickers().find(s=>s.name.toLowerCase()===name)}
 const voiceDur=s=>Math.max(1,Math.min(60,Math.round([...String(s)].length/4)));
@@ -1683,7 +1681,7 @@ const AWM=/^\s*[#＃]\s*(\d{1,2})(?:\s*[.、:：)）]\s*|\s+|$)(.*)$/;
 async function sortLeak(ex,ctx){const lines=ex.text.split('\n').map(l=>l.trim()).filter(Boolean),mark=l=>/^\[[^\]]+\]$/.test(l)||AWM.test(l);
   const me=mask(ctx.t).name,who=ctx.chars.map(c=>c.name).join('、'),odd=/她|TA/;
   if(lines.filter(l=>!mark(l)).length<2||!lines.some(l=>!mark(l)&&!/你|您/.test(l)&&odd.test(l)))return;
-  try{const r=String(await callAI('你在检查聊天软件里的一段回复。',[{role:'user',content:`下面是${who}在手机上回${me}的话，一行一个气泡。模型有时会把${who}心里的分析和打算混进来（比如「她这话什么意思」「是不是在试探我」「我不乐意 但别显得太在乎」），这种行不是发给${me}的。\n\n${lines.map((l,i)=>`${i+1}. ${l}`).join('\n')}\n\n哪几行是心里想的、不是说出口的？只输出行号，逗号隔开；都是说出口的就输出 0。`}],{max:256,side:true,temp:.2}));
+  try{const r=String(await callAI('检查聊天回复。',[{role:'user',content:`${who}发给${me}的消息，可能混进了心里的盘算（比如「她这话什么意思」）：\n\n${lines.map((l,i)=>`${i+1}. ${l}`).join('\n')}\n\n哪几行是心里想的？只输出行号，逗号隔开，没有就输出 0。`}],{max:256,side:true,temp:.2}));
     const bad=new Set((r.replace(/<think[\s\S]*?<\/think>/gi,'').match(/\d+/g)||[]).map(n=>+n-1).filter(i=>i>=0&&i<lines.length&&!mark(lines[i])));
     if(!bad.size||bad.size>=lines.length)return;
     ex.text=lines.filter((_,i)=>!bad.has(i)).join('\n')}catch(e){}}
@@ -1748,7 +1746,7 @@ function meetStale(t,i){while(i>=0&&!(isMark(t.msgs[i])&&/见面|线下$/.test(t
 async function meetSum(t){let i=t.msgs.length-1;while(i>=0&&!(isMark(t.msgs[i])&&/见面|线下$/.test(t.msgs[i].content||'')))i--;if(i<0)return;
   const mk=t.msgs[i],ns=t.msgs.slice(i+1).filter(m=>m.type==='narr');if(!ns.length||(mk.sum&&mk.sumN===ns.length)||meetBusy.has(mk.id))return;meetBusy.add(mk.id);
   const me=mask(t),c=t.type==='dm'?charById(t.chars[0]):null,log=ns.map(m=>(m.from==='me'?me.name:charById(m.from)?.name||'?')+'：'+String(m.content||'').trim()).join('\n').slice(-20000);
-  try{const txt=String(await callAI(c?sysFor(c,''):'你在整理一段群聊的记录。',[{role:'user',content:`见面的经过：\n${log}\n\n把这次见面写成一段记忆，${c?`用${c.name}自己的口吻、第一人称「我」写`:'用旁白的口吻写'}：在哪、做了什么、说过的要紧话、约好还没做的。一两句话，只输出这段。`}],{max:1024,temp:.4,side:true})).replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
+  try{const txt=String(await callAI(c?sysFor(c,''):'整理群聊记录。',[{role:'user',content:`见面的经过：\n${log}\n\n记成一两句：在哪、做了什么、约好了什么。写名字，不写「我」「你」。只输出这段。`}],{max:1024,temp:.4,side:true})).replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
     if(txt&&t.msgs.includes(mk)){mk.sum=wholeText(txt,200);mk.sumN=ns.length;save()}}catch(e){}finally{meetBusy.delete(mk.id)}}
 
 const busy=new Set();
@@ -1881,7 +1879,7 @@ async function reply(t,extra,stamps,free){
     const offMax=ctx.mode==='offline'&&num(S.offline.words)>0?{max:Math.max((num(api()?.maxTokens)||2048)-4096,Math.round((num(S.offline.words)||1000)*3)+2000)}:{};
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off||blockedT(t))return;
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
-    for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（写到一半断了，从断的那个字接着写。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
+    for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（断了，从断的那个字接着写。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
     if(sc.off||blockedT(t))return;const ak=[],hk=[];if(ctx.mode==='online')r.text=fxCards(r.text,hk);ctx.hk=hk;if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】]+)[\]】][ \t]*$/gm,(_,x)=>S.chat.noAside?'':`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
     applyMood(ctx,ex);applyActs(ctx,ex);
     if(t.type==='dm'&&ctx.chars[0])for(const a of ex.acts){if(a!=='收下'&&a!=='退回')continue;const m=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(!m)break;m.state=a==='收下'?'got':'back';sysMsg(t,`${dn(ctx.chars[0])}${a==='收下'?'收下了':'退回了'}你的${m.type==='hb'?'红包':'转账'}`)}
@@ -1936,7 +1934,7 @@ const jyWho=(q,me)=>q==='me'?me:q?charById(q)?.name||'?':'',jyLine=(x,me)=>(x.s?
 function jyKeep(t){const L=jyOf(t),now=Date.now(),by=(a,b)=>(b.n||0)-(a.n||0)||b.t-a.t;return[...new Set([...L.filter(x=>x.p).slice(-20),...L.filter(x=>x.b&&!x.p).sort(by).slice(0,12),...L.filter(x=>!x.p&&!x.b&&now-x.t<4*864e5).sort((a,b)=>b.t-a.t).slice(0,8)])].sort((a,b)=>a.t-b.t)}
 // 放在聊天前面的那份，等起点挪动的时候才换新的：中途一换，后面的聊天就全得按原价重读。新记的事这时候原话还在眼前，不会漏
 function jyHold(t,k){const h=t.jh;if(!h||h.k!==k)t.jh={k,ids:jyKeep(t).map(x=>x.id)};const I=new Set(t.jh.ids);return jyOf(t).filter(x=>I.has(x.id)).sort((a,b)=>a.t-b.t)}
-const jyBlock=(t,L=jyKeep(t))=>{return L.length?'【记得】\n'+L.map(x=>jyLine(x,mask(t).name)).join('\n'):''};
+const jyBlock=(t,L=jyKeep(t))=>{return L.length?`【${t.type==='dm'?charById(t.chars[0])?.name||'':''}记得】\n`+L.map(x=>jyLine(x,mask(t).name)).join('\n'):''};
 // 「上次」「12月3号」「第一次」说的是哪几天
 function jyWhen(x){const N=locNow(),day=(y,m,d)=>{const a=dayAt(ds(new Date(y,m,d)));return[a,a+864e5]},ago=n=>day(N.getFullYear(),N.getMonth(),N.getDate()-n),R=[],num1=s=>/^\d+$/.test(s)?+s:s==='两'?2:s==='半'?.5:s.length===1?'零一二三四五六七八九十'.indexOf(s):s[0]==='十'?10+'零一二三四五六七八九'.indexOf(s[1]):0;let m;
   if(/大前天/.test(x))R.push(ago(3));else if(/前天|前晚/.test(x))R.push(ago(2));if(/昨天|昨晚|昨夜/.test(x))R.push(ago(1));
@@ -1953,7 +1951,7 @@ const JYA=/记得|记不记|忘了|忘记|说过|提过|讲过|聊过|答应过|
 function jyRecall(t,chars,me,hist,o={}){const off=o.meet!=null,mT=off&&t.msgs[o.meet+1]?.t||Infinity;const c=t.type==='dm'?chars[0]:null,win=new Set(hist),real=t.msgs.filter(m=>m.type!=='sys'&&!m.recalled),now=Date.now(),F=c?.evFrom||0;let k=real.length;while(k>0&&real[k-1].from==='me')k--;
   const mine=real.slice(k),keep=o.held||jyKeep(t),kid=new Set(keep.map(x=>x.id)),src=c?S.threads.filter(x=>x.id===t.id||x.type==='group'&&x.chars.includes(c.id)):[t],items=src.flatMap(x=>jyOf(x)).filter(x=>!kid.has(x.id)&&x.t>=F&&x.t<mT),nm=m=>m.from==='me'?me.name:charById(m.from)?.name||'?',sh=(x,n)=>{x=String(x).replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,n)+'…':x};
   // 他自己来找她：心里先冒出一件旧的
-  if(!mine.length){if(!o.pro||Math.random()<.4)return{x:'',ids:[]};const P=[...keep,...items].filter(x=>now-x.t>20*3600e3&&now-(x.l||0)>2*864e5).map(x=>({x,w:(/答应|约好|说好|下次|要带|一起|还没|欠/.test(x.x)?3:1)*(x.b||x.p?2:1)*Math.random()})).sort((a,b)=>b.w-a.w).slice(0,1).map(p=>p.x);return P.length?{x:'【想起来的】\n'+P.map(x=>jyLine(x,me.name)).join('\n'),ids:P.map(x=>x.id)}:{x:'',ids:[]}}
+  if(!mine.length){if(!o.pro||Math.random()<.4)return{x:'',ids:[]};const P=[...keep,...items].filter(x=>now-x.t>20*3600e3&&now-(x.l||0)>2*864e5).map(x=>({x,w:(/答应|约好|说好|下次|要带|一起|还没|欠/.test(x.x)?3:1)*(x.b||x.p?2:1)*Math.random()})).sort((a,b)=>b.w-a.w).slice(0,1).map(p=>p.x);return P.length?{x:`【${c?c.name:''}想起来的】\n`+P.map(x=>jyLine(x,me.name)).join('\n'),ids:P.map(x=>x.id)}:{x:'',ids:[]}}
   const said=mine.map(jyTx).join('\n'),ask=JYA.test(said);if(off&&!ask)return{x:'',ids:[]};const Q=new Map(),add=(L,w)=>L.forEach(q=>Q.set(q,Math.max(Q.get(q)||0,w)));if(!off)real.slice(Math.max(0,k-3),k).forEach(m=>add(jyTok(m,jyTx(m)),.42));mine.slice(-6).forEach(m=>add(jyTok(m,jyTx(m)),1));
   const D=[];for(const h of src)h.msgs.forEach((m,i)=>{if(!jyOk(m)||m.fg||h.id===t.id&&(win.has(m)||off&&i>o.meet)||m.t<F||mine.includes(m))return;const x=jyTx(m);if(x.trim())D.push({k:jyTok(m,x),x,m,h,i,t:m.t||0,me:m.from==='me'})});
   if(c){for(const e of S.events||[])if(e.who===c.id&&e.t>=F&&e.t<now-30*864e5&&(!e.me||e.me===mask(c).id))D.push({k:jyTok(e,e.text),x:e.text,e,t:e.t})}
@@ -1970,8 +1968,8 @@ function jyRecall(t,chars,me,hist,o={}){const off=o.meet!=null,mT=off&&t.msgs[o.
     if(d.e)s=jyDay(d.t)+' '+sh(d.x,70);
     else{const A=[];for(let i=Math.max(0,d.i-1);i<d.h.msgs.length&&A.length<4&&i<=d.i+2;i++){const m=d.h.msgs[i];if(!jyOk(m)||Math.abs((m.t||0)-d.t)>9e5&&m!==d.m||d.h.id===t.id&&(win.has(m)||off&&i>o.meet))continue;used.add(m.id);const x=jyTx(m);if(x.trim())A.push(`${nm(m)}：${m===d.m?jyBit(x,Q,80):sh(x,36)}`)}s=`${jyDay(d.t)}${d.h.id!==t.id?'（群里）':d.m.type==='narr'?'（见面时）':''} ${A.join(' / ')}`}
     out.push({t:d.t,s});nR++;len+=s.length}
-  if(!out.length){if(ask&&/记得|记不记|忘了|说过|提过|讲过|聊过|上次|上回|那次/.test(said)){const seen=new Set(hist.filter(m=>!mine.includes(m)).flatMap(m=>jyTok(m,jyTx(m)))),K=[...Q].filter(([,w])=>w===1).map(([q])=>q);if(K.length&&!K.some(q=>seen.has(q))&&!keep.some(x=>K.some(q=>x.x.includes(q))))return{x:'【想起来的】\n往前翻遍了，没有这件事。',ids:[]}}return{x:'',ids:[]}}
-  return{x:'【想起来的】\n'+out.sort((a,b)=>a.t-b.t).map(x=>x.s).join('\n'),ids:S1.map(p=>p.x.id)}}
+  if(!out.length){if(ask&&/记得|记不记|忘了|说过|提过|讲过|聊过|上次|上回|那次/.test(said)){const seen=new Set(hist.filter(m=>!mine.includes(m)).flatMap(m=>jyTok(m,jyTx(m)))),K=[...Q].filter(([,w])=>w===1).map(([q])=>q);if(K.length&&!K.some(q=>seen.has(q))&&!keep.some(x=>K.some(q=>x.x.includes(q))))return{x:`【${c?c.name:''}想起来的】\n翻遍了，没有这件事。`,ids:[]}}return{x:'',ids:[]}}
+  return{x:`【${c?c.name:''}想起来的】\n`+out.sort((a,b)=>a.t-b.t).map(x=>x.s).join('\n'),ids:S1.map(p=>p.x.id)}}
 // 长的只取说到的那一句
 function jyBit(x,Q,n){x=String(x).replace(/\s+/g,' ').trim();if(x.length<=n)return x;const L=x.match(/[^。！？!?…\n]+[。！？!?…]*/g)||[x];let b=0,s=-1;L.forEach((l,i)=>{let v=0;for(const q of Q.keys())if(l.includes(q))v+=q.length;if(v>s){s=v;b=i}});let r=L[b];for(let i=b+1;i<L.length&&(r+L[i]).length<=n;i++)r+=L[i];return(b?'…':'')+(r.length>n?r.slice(0,n)+'…':r)}
 // 想起来一回，就记牢一点
@@ -1982,7 +1980,7 @@ async function jyFold(t,go){if(!t||jyBusy.size||(jyWait.get(t.id)||0)>Date.now()
   if(go?n<8:n<24||n<40&&quiet<4*6e4)return 0;const B=P.slice(0,60),me=mask(t).name,K=jyOf(t).sort((a,b)=>b.t-a.t).slice(0,24),max=Math.min(6,Math.max(2,Math.round(B.length/8)));let d0='';
   const log=B.map((m,i)=>{const d=m.t?dayLabel(m.t):'',h=d&&d!==d0?`（${d}）\n`:'';if(d)d0=d;return`${h}${i+1} ${m.from==='me'?me:c?'我':charById(m.from)?.name||'?'}：${wholeText(m.type==='narr'?m.content:pv(m),m.type==='narr'?500:160).replace(/\n+/g,' ')}`}).join('\n');
   jyBusy.add(t.id);try{
-    const r=String(await callAI(c?sysFor(c,''):'你在整理一段群聊的记录。',[{role:'user',content:`${c?`你和${me}`:'群里'}聊的，一行一句，前面是行号：\n\n${log}\n${K.length?`\n已经记得的：\n${K.map((x,i)=>`a${i+1} ${x.q?jyWho(x.q,me)+'说：':''}${x.x}`).join('\n')}\n`:''}\n挑出以后还用得上的记下来：${me}自己的事、喜欢什么讨厌什么、${c?'你们':'大家'}之间发生的、答应了还没做的。闲聊不用记，已经记得的不用再记。\n一件写一行：行号|${c?'用「我」的口吻':'用旁白的口吻'}记一句，20字以内|以后聊到哪些词该想起来，三到八个，空格隔开\n忘不掉的那种，行首加 *。已经记得的事变了，行首写它的编号，比如 a2|行号|……\n最多 ${max} 件。没有就只写：无`}],{max:1024,temp:.4,side:true,who:c?.id})).replace(/<think[\s\S]*?<\/think>/gi,'');
+    const r=String(await callAI(c?sysFor(c,''):'整理群聊记录。',[{role:'user',content:`${c?`你和${me}`:'群里'}聊的，前面是行号：\n\n${log}\n${K.length?`\n已经记得的：\n${K.map((x,i)=>`a${i+1} ${x.q?jyWho(x.q,me)+'说：':''}${x.x}`).join('\n')}\n`:''}\n挑以后用得上的记：${me}的事和喜好、${c?'你们':'大家'}之间的事、答应了还没做的。闲聊和记过的不记。\n一件一行：行号|${c?'用「我」':'用旁白'}记一句，20字内|三到八个会想起它的词，空格隔开\n忘不掉的，行首加 *。记过的事变了，行首写编号，比如 a2|行号|……\n最多 ${max} 件，没有就只写：无`}],{max:1024,temp:.4,side:true,who:c?.id})).replace(/<think[\s\S]*?<\/think>/gi,'');
     if(!S.threads.includes(t))return 0;const I=new Set(t.msgs.map(m=>m.id)),made=[];
     for(const l of r.split('\n')){const m=l.replace(/^[\s>•·\-]+/,'').match(/^([*＊★]?)\s*(?:a(\d+)\s*[|｜:：]\s*)?([*＊★]?)\s*(?:第)?(\d[\d\s,，、~～\-—]*)行?\s*[|｜]\s*([^|｜]+?)\s*(?:[|｜]\s*(.*))?$/);if(!m||made.length>=max)continue;
       const s=[];for(const q of m[4].split(/[,，、\s]+/)){const g=q.match(/^(\d+)(?:[~～\-—]+(\d+))?$/);if(!g)continue;for(let i=+g[1];i<=Math.min(+(g[2]||g[1]),+g[1]+11);i++){const z=B[i-1];if(z){z.id||=uid();if(I.has(z.id)||t.msgs.includes(z))s.push(z.id)}}}if(!s.length)continue;
@@ -2010,7 +2008,7 @@ function postHTML(p,full){const a=authorOf(p.author,p),liked=(p.likes||[]).inclu
   return`<article class="mo-p">${av(a,42)}<div class="mo-b"><b class="mo-n">${esc(a.name)}</b>${p.text?`<div class="mo-t">${esc(p.text)}</div>`:''}${pics}
   <div class="mo-f"><span>${ago(p.t)}</span>${p.only?`<span>仅${esc(dn(charById(p.only)))}可见</span>`:''}<button data-a="delPost" data-id="${p.id}">删除</button><i></i><button class="${liked?'lk':''}" data-a="like" data-id="${p.id}" aria-label="${liked?'取消赞':'赞'}">${XI.like}</button><button data-a="moRq" data-id="${p.id}" aria-label="评论">${XI.reply}</button></div>${box}</div></article>`}
 const feedNew=()=>S.feed.some(p=>p.author==='me'?(p.replies||[]).some(r=>r.author!=='me'&&r.t>(S.feedSeen||0)):p.t>(S.feedSeen||0)&&visible(charById(p.author)));
-const aboutMe=me=>(me.name==='user'?'和你聊天的人（user）还没设名字，称呼TA时直接用「你」。':'')+(me.persona?`关于${me.name}：${me.persona}`:me.name==='user'?'':`和你聊天的人叫${me.name}。`);
+const aboutMe=me=>(me.name==='user'?'对方没设名字，叫「你」。':'')+(me.persona?`关于${me.name}：${me.persona}`:me.name==='user'?'':`和你聊天的人叫${me.name}。`);
 const macOf=(s,c)=>String(s||'').replaceAll('{{char}}',c?.name||'TA').replaceAll('{{user}}',mask(c).name);
 
 const sysFor=(c,extra)=>whoTag(sysFor0(c,extra),c?.id);
@@ -2019,7 +2017,7 @@ async function charReply(p,c,toWhat,toId,toName){
   const me=mask(c),a=authorOf(p.author,p),who=toName||me.name;
   const thr=(p.replies||[]).slice(-10).map(r=>authorOf(r.author,r).name+'：'+r.text).join('\n');
   const imgs=postPics(p).filter(x=>!x.desc&&/^data:image/.test(x.img||'')).slice(0,3).map(x=>x.img);
-  const ask=`${p.author===c.id?'你自己':a.name}发的朋友圈：「${postDesc(p)}」${imgs.length?'（照片附在后面）':''}\n${thr?'评论区：\n'+thr+'\n':''}${toId?`${who}的评论：「${toWhat}」\n写${c.name}回复${who}的评论`:`${toWhat?`${who}刚刚评论：「${toWhat}」\n`:''}写${c.name}的一条评论`}。只输出内容。`;
+  const ask=`${p.author===c.id?'你自己':a.name}的朋友圈：「${postDesc(p)}」${imgs.length?'（附照片）':''}\n${thr?'评论区：\n'+thr+'\n':''}${toId?`${who}评论：「${toWhat}」\n写${c.name}回${who}的话`:`${toWhat?`${who}刚评论：「${toWhat}」\n`:''}写${c.name}的一条评论`}，只输出内容。`;
   const sys=sysFor(c,charLore(c,postDesc(p)+'\n'+thr+'\n'+(toWhat||''))+extraFor(c).trimStart());
   let txt;try{txt=await callAI(sys,[{role:'user',content:ask,...(imgs.length?{imgs}:{})}],{max:1024,side:true})}catch(e){if(!imgs.length)throw e;txt=await callAI(sys,[{role:'user',content:ask}],{max:1024,side:true})}
   const line=(String(txt).split('\n').map(s=>s.trim()).filter(Boolean)[0]||'').replace(new RegExp('^'+c.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:：]\\s*'),'').replace(/^["“「]|["”」]$/g,'');if(!line)return;
@@ -2032,9 +2030,9 @@ async function charPost(c){
   const me=mask(c),t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);
   const recent=t?t.msgs.filter(m=>!isPeek(m)).slice(-12).map(m=>m.type==='sys'?`（${sysAI(m.content,me.name)}）`:(m.from==='me'?me.name:c.name)+'：'+pv(m)).join('\n'):'';
   const before=S.feed.filter(p=>p.author===c.id).slice(-4).map(postDesc);
-  const st=statusOf(c),wd=worldFor([c]);
-  const txt=await callAI(sysFor(c,charLore(c,recent)+extraFor(c).trimStart()+(st==='sleep'?'':`，${c.name}${STATUS_TXT[st]}`)+(wd?'\n\n'+wd:'')),[{role:'user',content:(before.length?`你最近发过的朋友圈：\n${before.join('\n')}\n\n`:'')+
-    `${c.name}发一条朋友圈。要配图就写 [图片:内容]。`}],{max:1024,side:true,temp:1.05});
+  const wd=worldFor([c]);
+  const txt=await callAI(sysFor(c,charLore(c,recent)+extraFor(c).trimStart()+(wd?'\n'+wd:'')),[{role:'user',content:(before.length?`你发过的朋友圈：\n${before.join('\n')}\n\n`:'')+
+    `${c.name}发一条朋友圈。配图写 [图片:内容]。`}],{max:1024,side:true,temp:1.05});
   const pics=[],lines=[];
   for(const l of String(txt).split('\n')){let rest=l;for(const m of l.matchAll(/\[(?:图片|照片|图)[:：]\s*([^\]]+)\]/g)){pics.push({desc:m[1].trim()});rest=rest.replace(m[0],'')}rest=rest.trim();if(rest)lines.push(rest)}
   const text=lines.join('\n').replace(/^["“「]|["”」]$/g,'').trim().slice(0,300);
@@ -2056,7 +2054,7 @@ async function buzzMine(p){const me=mask(),pool=S.chars.filter(visible).sort(()=
   const cs=p.replies.filter(r=>r.author!=='me');
   if(cs.length>=2&&Math.random()<.6){const r=cs[cs.length-1],a=charById(r.author),b=charById(cs[0].author);if(a&&b&&a.id!==b.id&&visible(b)){await sleep(3000+Math.random()*5000);await charReply(p,b,r.text,r.id,a.name);ref()}}
   const c=who[0],t=c&&S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);
-  if(t&&(t.mode||'online')==='online'){await sleep(8000+Math.random()*25000);if(!busy.has(t.id)&&!call)reply(t,`（你刚在朋友圈刷到${me.name}发的：「${postDesc(p)}」，也在下面评论过了。想就这条私聊TA几句。）`,null,1)}}
+  if(t&&(t.mode||'online')==='online'){await sleep(8000+Math.random()*25000);if(!busy.has(t.id)&&!call)reply(t,`（你刷到${me.name}的朋友圈「${postDesc(p)}」，评论过了，想再私聊几句。）`,null,1)}}
 const fmt=s=>{s=Math.max(0,Math.floor(+s||0));return Math.floor(s/60)+':'+pad(s%60)};
 let pendFwd=null;
 const fwdWho=x=>x.w==='me'?x.n:dn(charById(x.w))||x.n;
@@ -2105,8 +2103,8 @@ function incomingCall(t,kind){if(call)return;const c=charById(t.chars[0]);if(!vi
 function callOn(){call.status='on';call.start=Date.now();clearInterval(callTimer);callTimer=setInterval(()=>{const st=$('#callSt');if(st&&call)st.textContent=callStatus()},1000);renderCall()}
 async function callTurn(){if(!call)return;const t=thread(call.tid),c=charById(t.chars[0]),k=call.kind==='video'?'视频':'语音';call.wait=true;updCall();
   try{const ctx=buildCtx(t,{mode:'call',kind:call.kind,lines:call.lines.map(l=>({role:l.me?'user':'assistant',content:l.text}))}),msgs=ctx.msgs;
-    const v=call.kind==='video';if(call.status==='out')msgs.push({role:'user',content:`（${mask(c).name}给你打来${k}通话。接就${v?'先用（）写镜头里的你，再':'直接'}说话；不想接，写 [拒接]，下一行写原因。）`});
-    else if(!call.lines.length)msgs.push({role:'user',content:`（你给${mask(c).name}打的${k}通话，TA接起来了。${v?'先用（）写TA屏幕里的你，再':''}说第一句话。）`});
+    const v=call.kind==='video';if(call.status==='out')msgs.push({role:'user',content:`（${mask(c).name}打来${k}通话。接就直接说话；不接写 [拒接]，下一行写原因。）`});
+    else if(!call.lines.length)msgs.push({role:'user',content:`（你打给${mask(c).name}的${k}通话接通了，你先开口。）`});
     const out=await callAI(ctx.system,msgs,{max:1024,cache:1});if(!call||call.tid!==t.id)return;
     const ex=extractExtras(out,true,!!langOf(c));applyMood(ctx,ex);
     if(ex.acts.includes('拒接')){call.wait=false;endCall('refused',ex.text);return}
@@ -2149,7 +2147,7 @@ function paceRead(x){const line=k=>{const m=String(x).match(new RegExp('(?:^|\\n
   for(const k in o)if(o[k]===undefined)delete o[k];return Object.keys(o).length?o:null}
 let paceBusy=false;
 async function askPace(c){if(paceBusy)return;paceBusy=true;const me=mask(c).name,t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id),sb=t?sumBlock(t):'';c.pace={...(c.pace||{}),k:paceKey(c),at:Date.now()};save();
-  try{const out=String(await callAI(sysFor(c,''),[{role:'user',content:(sb?sb+'\n\n':'')+`（按你的性子和你跟${me}现在的关系，照下面写，只填数字：\n找:你一天主动找${me}几次\n追:${me}没回消息，你追几次/隔几分钟追一次\n申请:被${me}拉黑了，你发几次好友申请/隔几分钟发一次）`}],{max:256,side:true,temp:.3})).replace(/<think[\s\S]*?<\/think>/gi,'');
+  try{const out=String(await callAI(sysFor(c,''),[{role:'user',content:(sb?sb+'\n\n':'')+`（照你的性子和你俩的关系，只填数字：\n找:一天主动找${me}几次\n追:${me}没回，追几次/隔几分钟\n申请:被拉黑了，申请几次好友/隔几分钟）`}],{max:256,side:true,temp:.3})).replace(/<think[\s\S]*?<\/think>/gi,'');
     const r=paceRead(out);if(r&&S.chars.includes(c)){for(const k of['n','cn','cg','fn','fg','pk'])delete c.pace[k];Object.assign(c.pace,r);save()}else if(!r)c.pace.at=Date.now()-6*864e5}
   catch(e){c.pace.at=Date.now()-7*864e5+3600e3}finally{paceBusy=false}}
 function beats(c,from,to){const n=paceOf(c).n,s=defSched(c),L=locDate(to,c?.loc||S.loc),mid=to-(L.getHours()*3600+L.getMinutes()*60+L.getSeconds())*1e3,out=[];
@@ -2164,7 +2162,7 @@ let memDay='',postBusy=false,frBusy=false;
 async function askBack(t,c){if(frBusy)return;frBusy=true;const dm=()=>S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);t=t||dm()||{id:uid(),type:'dm',chars:[c.id],title:'',mode:'online',msgs:[],unread:0,t:Date.now()};
   const r=rel(c),me=mask(t).name,sent=r.frSent,at=r.blockAt||=Date.now();r.frN=(r.frN||0)+1;r.frAt=Date.now();r.frJ=Math.random();save();
   try{if(t.mode!=='offline')await meetSum(t);const ctx=buildCtx(t,{pro:1});
-    const out=await callAI(ctx.system,[...ctx.msgs,{role:'user',content:`（现在是${nowText()}。${sent?`${me}还没通过你的好友申请。想再发`:`${me}把你拉黑了，消息发不过去。想加回来`}，就单独写一行 [好友申请:理由]。发不发看你。）`}],{thoughts:true,tag:'auto',side:true});
+    const out=await callAI(ctx.system,[...ctx.msgs,{role:'user',content:`（${sent?`${me}还没通过你的好友申请，想再发`:`${me}把你拉黑了，想加回来`}就单独写一行 [好友申请:理由]，不想就算了。）`}],{thoughts:true,tag:'auto',side:true});
     if(!r.youBlocked||r.blockAt!==at||!S.chars.includes(c)||(dm()?.mode||'online')!=='online')return;
     const ex=extractExtras(out.text,true,ctx.chars.some(langOf),true);applyMood(ctx,ex);if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}
     if(ex.fr!=null){t=dmFor(c.id);t.msgs.push({id:uid(),from:'sys',type:'sys',bk:1,content:`${dn(c)} 申请加你为好友`,why:ex.fr,ai:`你给${me==='user'?'用户':me}发了好友申请${ex.fr?`：「${ex.fr}」`:''}`,t:Date.now()});r.frSent=1;t.t=Date.now();if(!viewing(t))t.unread=(t.unread||0)+1;onThreadUpdate(t)}
@@ -2174,7 +2172,7 @@ function unblockDo(t,c){const r=rel(c),sent=r.frSent;r.youBlocked=false;for(cons
   if(t&&sent&&(t.mode||'online')==='online'&&api()?.key&&!busy.has(t.id)&&!call)setTimeout(()=>{if(!rel(c).youBlocked&&S.threads.includes(t))reply(t,`（${mask(t).name}通过了你的好友申请。）`,null,1)},1200)}
 function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(d.getFullYear());if(d.getMonth()===11)ensureHolidays(d.getFullYear()+1)}
   if(memDay!==dayKey()&&api()?.key){memDay=dayKey();}
-  for(const t of S.threads){if(t.pending&&now>=t.pending&&!busy.has(t.id)&&!call&&!blockedT(t)){const g=now-(t.msgs.filter(m=>m.from==='me').slice(-1)[0]?.t||now);const why=g>90e3?`（你刚才在忙，过了${gapText(g)}才看到消息。）`:'';t.pending=0;save();reply(t,why);return}}
+  for(const t of S.threads){if(t.pending&&now>=t.pending&&!busy.has(t.id)&&!call&&!blockedT(t)){const g=now-(t.msgs.filter(m=>m.from==='me').slice(-1)[0]?.t||now);const why=g>90e3?`（过了${gapText(g)}你才看到消息。）`:'';t.pending=0;save();reply(t,why);return}}
   if(api()?.key&&!document.hidden&&!postBusy){const gap=(+S.chat.postDays||4)*864e5,c=S.chars.filter(visible).find(c=>{const t=S.threads.find(x=>x.type==='dm'&&x.chars[0]===c.id);let l=0;for(const p of S.feed)if(p.author===c.id&&p.t>l)l=p.t;return now-l>gap&&now>(postWait.get(c.id)||0)&&statusOf(c)!=='sleep'&&now-(t?.msgs?.[0]?.t||now)>12*3600e3});
     if(c&&Math.random()<1-Math.pow(1-1/120,mins)){postBusy=true;charPost(c).then(()=>{if(onFeed())render(true)}).catch(()=>postWait.set(c.id,Date.now()+3600e3)).finally(()=>postBusy=false)}}
   if(api()?.key&&!document.hidden&&!paceBusy){const c=S.chars.find(c=>!c.rel?.youDeleted&&String(c.persona||'').trim()&&(c.pace?.k!==paceKey(c)||now-(c.pace.at||0)>7*864e5)&&S.threads.some(t=>t.type==='dm'&&t.chars[0]===c.id&&t.msgs.length));if(c)askPace(c)}
@@ -2192,7 +2190,7 @@ function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(
     const g=S.threads.filter(x=>x.type==='group'&&x.chars.includes(c.id)&&x.msgs.some(m=>m.from==='me')).sort((a,b)=>(b.t||0)-(a.t||0))[0];if(!old&&(c.helloAt||g&&now-(g.t||0)<10*60e3))continue;
     if(Math.random()>1-Math.pow(1-.04,mins))continue;
     const t=dmFor(c.id);c.helloAt=now;t.proAt=now;save();
-    reply(t,`（现在是${nowText()}，你${STATUS_TXT[statusOf(c)]}。${old?`你想找${mask(c).name}了`:g?`你和${mask(c).name}在群「${threadTitle(g)}」里聊过，还没私下说过话，你想私聊TA`:`你和${mask(c).name}刚加上好友，还没说过话，你想找TA`}。${whyReach(c)}）`);return}
+    reply(t,`（${old?`想找${mask(c).name}了`:g?`你和${mask(c).name}在群「${threadTitle(g)}」聊过，还没私聊过，想找TA`:`你和${mask(c).name}刚加上好友，想找TA`}。）`);return}
   for(const t of dms){const c=charById(t.chars[0]),me=mask(c).name;if(!visible(c)||statusOf(c)==='sleep')continue;
     const last=[...t.msgs].reverse().find(m=>m.type!=='sys');if(!last)continue;const gap=now-last.t;
     const lastMe=t.msgs.filter(m=>m.from==='me').slice(-1)[0]?.t||0;
@@ -2200,17 +2198,17 @@ function lifeTick(mins){const now=Date.now();{const d=new Date();ensureHolidays(
       if(!t.chase||t.chase.me!==lastMe)t.chase={me:lastMe,n:0,j:Math.random()};const ch=t.chase;
       if(ch.n<pc.cn&&gap>=(ch.n?2:1)*pc.cg*(.75+.75*ch.j)*60e3){ch.n++;ch.j=Math.random();save();
         reply(t,ch.n===1||ch.n<pc.cn
-          ?`（现在是${nowText()}，${me}过了${gapText(gap)}还没回。追不追，看你。）`
+          ?`（${me}过了${gapText(gap)}还没回。追不追看你。）`
           :`（${me}还没回。最后一次，追不追看你。）`,null,1);return}}
     const b=beats(c,now-90*60e3,now).filter(x=>x.at>(c.beatDone||0)).pop();if(!b)continue;
     c.beatDone=b.at;save();if(gap<3600e3)continue;
     t.proAt=now;save();
-    if(last.from==='me'){reply(t,`（现在是${nowText()}。${me}的消息你过了${gapText(gap)}才看到。）`);return}
-    reply(t,`（现在是${nowText()}${b.k?'，'+(b.k==='刚醒'||b.k==='要睡了'?'你':'')+b.k:''}。想找${me}就找。${whyReach(c)}）`,null,1);return}
+    if(last.from==='me'){reply(t,`（${me}的消息你过了${gapText(gap)}才看到。）`);return}
+    reply(t,`（${b.k?(b.k==='刚醒'||b.k==='要睡了'?'你':'')+b.k+'，':''}想找${me}就找。）`,null,1);return}
   for(const g of S.threads.filter(x=>x.type==='group'&&(x.mode||'online')==='online'&&!x.pending&&x.msgs.some(m=>m.from==='me')).sort(()=>Math.random()-.5)){
     const cs=g.chars.map(charById).filter(c=>visible(c)&&statusOf(c)!=='sleep');if(!cs.length)continue;const gap=now-(g.t||0);
     if(gap<3600e3||(g.proAt&&now-g.proAt<4*3600e3))continue;if(Math.random()>1-Math.pow(1-.03,mins))continue;g.proAt=now;save();
-    reply(g,`（现在是${nowText()}，群里${gapText(gap)}没人说话了。${g.chars.map(charById).filter(Boolean).map(c=>c.name+STATUS_TXT[statusOf(c)]).join('，')}。）`);return}}
+    {const z=g.chars.map(charById).filter(c=>c&&statusOf(c)==='sleep').map(c=>c.name);reply(g,`（群里${gapText(gap)}没人说话了。${z.length?z.join('、')+'在睡觉。':''}）`)};return}}
 function awayCatch(from,now){
   if(!api()?.key||busy.size||call||document.hidden)return false;
   const dms=S.threads.filter(t=>t.type==='dm'&&!t.pending&&(t.mode||'online')==='online'&&t.msgs.some(m=>m.type!=='sys')).sort((a,b)=>(b.t||0)-(a.t||0));
@@ -2219,20 +2217,16 @@ function awayCatch(from,now){
     const st=beats(c,Math.max(from,last.t)+10*60e3,now-3*60e3).filter(x=>x.at>(c.beatDone||0)).slice(-6);if(!st.length)continue;
     const lab=x=>{const k=dayDiff(x.at);return(k>0?dayWord(k):'')+hm(x.at)+(x.k?' '+x.k:'')};
     c.beatDone=st[st.length-1].at;t.proAt=now;save();
-    reply(t,`（现在是${nowText()}，${me}${gapText(now-Math.max(from,last.t))}没看手机了。这期间：${st.map((x,i)=>'#'+(i+1)+' '+lab(x)).join('、')}。想发的那次，先单独一行写 #几，下面写发的。）`,st.map(x=>x.at));return true}
+    reply(t,`（${me}${gapText(now-Math.max(from,last.t))}没看手机。这期间：${st.map((x,i)=>'#'+(i+1)+' '+lab(x)).join('、')}。想在哪次发，先单独一行写 #几，下面写发的。）`,st.map(x=>x.at));return true}
   for(const g of S.threads.filter(t=>t.type==='group'&&!t.pending&&(t.mode||'online')==='online'&&t.msgs.some(m=>m.from==='me'))){const cs=g.chars.map(charById).filter(visible);if(!cs.length)continue;
     const last=[...g.msgs].reverse().find(m=>m.type!=='sys');if(!last||last.from==='me'||now-last.t>3*864e5)continue;const a=Math.max(from,last.t)+10*60e3,b=now-3*60e3;if(b-a<90*60e3)continue;
     const n=Math.min(3,1+Math.floor((b-a)/(180*60e3))),st=[];for(let i=0;i<60&&st.length<n;i++){const x=a+Math.random()*(b-a);if(cs.some(c=>statusOf(c,new Date(x))!=='sleep')&&st.every(y=>Math.abs(y-x)>20*60e3))st.push(x)}
-    if(!st.length)continue;st.sort((x,y)=>x-y);const lab=x=>{const k=dayDiff(x);return(k>0?dayWord(k):'')+hm(x)+'（'+cs.map(c=>c.name+STATUS_TXT[statusOf(c,new Date(x))]).join('，')+'）'};
-    g.proAt=now;save();reply(g,`（现在是${nowText()}。${mask(g).name}已经${gapText(now-Math.max(from,last.t))}没看手机，到现在还没回。这期间群里有人说过${st.length}次话：${st.map((x,i)=>'#'+(i+1)+' '+lab(x)).join('、')}。按顺序写，每次先单独一行写 #1、#2…，下面是那次的。）`,st);return true}
+    if(!st.length)continue;st.sort((x,y)=>x-y);const lab=x=>{const k=dayDiff(x);const z=cs.filter(c=>statusOf(c,new Date(x))==='sleep').map(c=>c.name);return(k>0?dayWord(k):'')+hm(x)+(z.length?`（${z.join('、')}在睡觉）`:'')};
+    g.proAt=now;save();reply(g,`（${mask(g).name}${gapText(now-Math.max(from,last.t))}没看手机。这期间群里说过${st.length}次话：${st.map((x,i)=>'#'+(i+1)+' '+lab(x)).join('、')}。按顺序写，每次先单独一行写 #1、#2…，下面是那次的。）`,st);return true}
   return false}
-function whyReach(c){const me=mask(c).name,L=[];
-  {const w=wxNow(S.loc);if(w&&/雨|雪|雷|雾|冻/.test(w.desc))L.push(`${me}那边现在${w.desc}`);if(w&&(w.max>=33||w.min<=2))L.push(`${me}那边今天${w.min}~${w.max}°C`);
-    upcomingFest(1).forEach(f=>L.push((f.in?'明天是':'今天是')+f.name));myDays(mask(c)).filter(x=>x.in<=1&&(x.who===null||x.who===c.id)).forEach(x=>L.push((x.in?'明天是':'今天是')+x.name))}
-  return L.length?L.join('；')+'。':''}
 const bkJSON=()=>JSON.stringify(S);
 function dlJSON(o,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
-function extraFor(c){const e=elsewhere(c);return(e.length?'\n\n【最近在别处发生的事】\n'+e.join('\n'):'')+'\n\n【现在】'+nowText()}
+function extraFor(c){const e=elsewhere(c);return(e.length?'\n\n【最近别处的事】\n'+e.join('\n'):'')+'\n\n现在是'+nowText()}
 // 他不翻手机了。以前翻过的记录还能看，不再拿给他
 const isPeek=m=>m?.type==='sys'&&(!!m.pk||/ (查了|翻了|看了|动了)你的手机/.test(m.content||''));
 const peekOf=m=>{if(m.type!=='sys')return null;if(m.pk)return m.pk;if(!/手机里看到的：/.test(m.ai||'')||!/(翻了|看了)你的手机$/.test(m.content||''))return null;
