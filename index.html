@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.17';</script>
+<script>window.BYJ_VER='2026.12.26.18';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1817,8 +1817,8 @@ function msgsHTML(t){
 {let timer,fired=false,sx=0,sy=0;
  const open=el=>{fired=true;closeSheet();if(el.dataset.hold)A[el.dataset.hold](el);else A.msg({dataset:{i:el.dataset.mi},hold:1})};
  const down=e=>{fired=false;clearTimeout(timer);const el=e.target.closest?.('[data-hold],[data-mi]');if(!el||(!el.dataset.hold&&cur()?.v!=='chat'))return;
-   sx=e.clientX||0;sy=e.clientY||0;timer=setTimeout(()=>open(el),el.dataset.hold?480:600)};
- const move=e=>{if(Math.abs((e.clientX||0)-sx)>8||Math.abs((e.clientY||0)-sy)>8)clearTimeout(timer)};
+   sx=e.clientX||0;sy=e.clientY||0;timer=setTimeout(()=>open(el),el.dataset.hold?480:500)};
+ const move=e=>{if(Math.abs((e.clientX||0)-sx)>16||Math.abs((e.clientY||0)-sy)>16)clearTimeout(timer)};
  const up=()=>clearTimeout(timer);
  addEventListener('pointerdown',down,true);addEventListener('pointermove',move,true);
  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
@@ -1862,7 +1862,7 @@ const awSeg=(x,n)=>{const out=[],put=()=>{if(b.join('').trim())out.push([cur,b.j
   put();return out};
 const STOP=new Map();
 const HV_JS=`<script>(()=>{const s=()=>{const d=document.documentElement,b=document.body;parent.postMessage({hv:1,w:Math.ceil(Math.max(d.scrollWidth,b?b.scrollWidth:0)),h:Math.ceil(d.scrollHeight>innerHeight+1?Math.max(d.scrollHeight,b?b.scrollHeight:0):d.getBoundingClientRect().height)},'*')};addEventListener('load',s);try{new ResizeObserver(s).observe(document.documentElement)}catch(e){}setTimeout(s,400);setTimeout(s,1500);
-let T,x,y;addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;clearTimeout(T);T=setTimeout(()=>parent.postMessage({hv:2},'*'),480)},true);addEventListener('pointermove',e=>{if(Math.abs(e.clientX-x)>8||Math.abs(e.clientY-y)>8)clearTimeout(T)},true);['pointerup','pointercancel'].forEach(k=>addEventListener(k,()=>clearTimeout(T),true))})()<\/script>`;
+let T,x,y;addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;clearTimeout(T);T=setTimeout(()=>parent.postMessage({hv:2},'*'),500)},true);addEventListener('pointermove',e=>{if(Math.abs(e.clientX-x)>16||Math.abs(e.clientY-y)>16)clearTimeout(T)},true);['pointerup','pointercancel'].forEach(k=>addEventListener(k,()=>clearTimeout(T),true))})()<\/script>`;
 const hvDoc=h=>'<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}</style>'+h+HV_JS;
 const hvBody=(m,i)=>`<div class="hvw"${m.hh?` style="height:${m.hh}px"`:''}><iframe class="hvf" sandbox="allow-scripts" scrolling="no" srcdoc="${esc(hvDoc(m.content))}"></iframe></div>`;
 function hvFit(f,w,h){const W=f.parentNode.clientWidth||1,k=w>W+1?W/w:1;f.style.width=(k<1?w:W)+'px';f.style.height=h+'px';f.style.transform=k<1?`scale(${k})`:'';f.parentNode.style.height=Math.ceil(h*k)+'px';return Math.ceil(h*k)}
