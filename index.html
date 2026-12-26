@@ -1153,7 +1153,7 @@ const hpHid=id=>(S.look.hid||[]).includes(id),hpL=()=>hpEd?HP:HP.filter(id=>!hpH
 const hpIcons=L=>`<nav class="icons" aria-label="应用">${L.map(id=>safe(()=>appIcon(APPS.find(a=>a.id===id)))).join('')}</nav>`;
 const hpOff=()=>{clearTimeout(hpD?.lt);hpD=null};
 function hpEdit(on){if(hpEd===on)return;hpEd=on;homeEl.classList.toggle('ed',on)}
-function hpTog(b){const id=b.dataset.id,H=S.look.hid||(S.look.hid=[]),i=H.indexOf(id);if(i<0)H.push(id);else H.splice(i,1);b.classList.toggle('off',i<0);save()}
+function hpTog(b){const id=b.dataset.id,H=S.look.hid||(S.look.hid=[]),i=H.indexOf(id);if(i<0)H.push(id);else H.splice(i,1);b.classList.toggle('off',i<0);if(tapOn())TAP.play(tapPhrase(b));save()}
 function hpMove(e){const d=hpD;if(d&&e.pointerId===d.id&&!d.lp&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8)hpOff()}
 function hpEnd(e){const d=hpD;if(!d||e.pointerId!==d.id)return;hpOff();if(d.lp){hpNo=performance.now();if(d.re||S.look.hid?.length)renderHome()}}
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):a.id==='letters'?ltNew().length:0;
@@ -1279,6 +1279,40 @@ const KAO=["^_^", "ovo", "(☆_☆)", "(´-ω-`)", "⁄(⁄ ⁄ ⁄ω⁄ ⁄ ⁄
 const kaoN=x=>String(x||'').normalize('NFKC').replace(/\s/g,'').toLowerCase(),kaoB=x=>kaoN(x).replace(/[()]/g,'');
 const kaoFix=x=>{x=String(x||'').trim();if(!x)return'';if(KAO.includes(x))return x;const n=kaoN(x),b=kaoB(x);return KAO.find(k=>kaoN(k)===n)||b.length>1&&KAO.find(k=>kaoB(k)===b)||''};
 const kaoOf=c=>kaoFix(c?.mood);
+// 点击声：每个按钮有自己的一小句钢琴。琴声改自 Salamander Grand Piano（Alexander Holm，CC BY 3.0）
+const TAP=(()=>{const SRC=[57,60,63,66,69,72,75,78,81,84],CELL=2.3,VOL=.4;let buf=null,job=null,off=0,ac=null,out=null,last=-1e9,live=[];
+  const load=()=>job||(job=fetch('snd/piano.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;new O(1,1,44100).decodeAudioData(b,ok,no)})).then(b=>{const d=b.getChannelData(0);let k=0;while(k<d.length&&Math.abs(d[k])<.006)k++;off=Math.max(0,k/b.sampleRate-.004);buf=b}).catch(()=>{job=null}));
+  const note=(m,t,v)=>{let i=0;SRC.forEach((x,k)=>{if(Math.abs(x-m)<Math.abs(SRC[i]-m))i=k});const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.playbackRate.value=2**((m-SRC[i])/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);s.connect(g).connect(out);s.start(t,off+i*CELL,CELL-.12);live.push({s,g});s.onended=()=>{live=live.filter(x=>x.s!==s)}};
+  const say=ph=>{const t=ac.currentTime+.001;while(live.length>7){const o=live.shift();o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.05);o.s.stop(t+.35)}for(const[m,d,v]of ph)note(m,t+d,v*(.95+Math.random()*.1))};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac?.state==='running')ac.suspend()});
+  return{load,play(ph){const at=performance.now();if(at-last<70)return;last=at;if(!buf){load();return}
+    try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=VOL;out.connect(ac.destination)}}catch(e){return}
+    if(ac.state==='running')return say(ph);const a=ac;a.resume().then(()=>{if(a===ac&&performance.now()-at<400)say(ph)},()=>{});setTimeout(()=>{if(a===ac&&a.state!=='running'&&!document.hidden){a.close?.().catch(()=>{});ac=null}},900)}}})();
+// 音,第几秒,轻重
+const TN={A3:57,C4:60,D4:62,E4:64,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,G5:79,A5:81,B5:83,C6:84},TP=s=>s.split(' ').map(x=>{const[n,t,v]=x.split(',');return[TN[n],+t,+v]});
+const TAP_HOME={messages:'E5,0,.8 A5,.15,.65',weather:'A5,0,.62 G5,.08,.56 E5,.16,.5 C5,.25,.44 A4,.35,.4',cal:'C5,0,.75 D5,.14,.7 E5,.28,.7',sleep:'E4,0,.85 C5,.32,.6 B4,.66,.5',
+  bill:'C6,0,.6 G5,.07,.5 C6,.16,.62',library:'A3,0,.8 E4,.07,.6 A4,.14,.56 C5,.21,.54 E5,.28,.54',preset:'D5,0,.75 G4,.12,.6 D5,.24,.65 E5,.36,.65',settings:'A3,0,.95 A4,0,.55',
+  letters:'C5,0,.6 E5,0,.6 G5,.26,.55 E5,.54,.5',jar:'E5,0,.7 C5,.2,.6 D5,.4,.6 A4,.62,.55',theater:'G4,0,.7 C5,.11,.6 E5,.22,.6 G5,.42,.75',forum:'A4,0,.7 A4,.1,.5 C5,.2,.65 A4,.31,.5',
+  tape:'A4,0,.6 C5,.1,.58 E5,.2,.58 A5,.3,.6 G5,.48,.55',shop:'E5,0,.65 C5,.13,.55 E5,.26,.6 G5,.33,.6',hts:'E5,0,.75 E4,.13,.8',fix:'D4,0,.85 D5,.09,.6'};
+const TAP_ROW=['C5,0,.65 E5,.12,.6','D5,0,.65 A4,.12,.6','G4,0,.7 D5,.12,.55'],TAP_OWN={him:'A3,0,.7 E4,.035,.55 C5,.07,.55 G5,.105,.5',back:'E5,0,.7 C5,.1,.55',send:'C5,0,.6 G5,.08,.7'};
+const TSC=[57,60,62,64,67,69,72,74,76,79,81,84],TPT=[[0,1],[0,2],[0,3],[0,4],[0,-1],[0,-2],[0,-3],[0,-4],[0,0],[0,5],[0,1,2],[0,2,4],[0,-1,-2],[0,-2,-4],[0,2,1],[0,1,-1],[0,-1,1],[0,-2,-1],[0,3,2],[0,-3,-2],[0,3,1],[0,-3,1],[0,2,-1],[0,-2,1],[0,0,1],[0,0,-1],[0,1,1],[0,-1,-1]];
+const tapAt=i=>{while(i>11)i-=5;while(i<0)i+=5;return TSC[i]};
+// 别的按钮：先排出几百句互不相同的，每种动作领一句；同一种动作的一排按钮，再各领各的
+const TW=(()=>{const seen=new Set(),o=[];for(const g of[.09,.17])for(let r=2;r<11;r++)for(const p of TPT){const w=p.map((x,i)=>[tapAt(r+x),i*g,i?.55:.7]),k=w+'';if(!seen.has(k)){seen.add(k);o.push(w)}}return o})();
+const tapHash=s=>{let h=7;for(const c of String(s))h=(h*31+c.codePointAt(0))>>>0;return h},PICK='.tabbar>button,.tabs>button,.lights>button,.seg>button,.chips>button',KEYS=[72,74,76,79,81,84,69,67,64,62,60,57];
+let tapIx=null;
+function tapPhrase(b){const d=b.dataset||{},home=b.closest('#home');
+  if(home){if(b.matches('.ic-app'))return TP(TAP_HOME[d.id]||TAP_HOME.messages);if(b.matches('.hav'))return TP(TAP_OWN.him);const k=[...home.querySelectorAll('.hl2 button')].indexOf(b);if(k>=0)return TP(TAP_ROW[k%3])}
+  if(TAP_OWN[d.a])return TP(TAP_OWN[d.a]);
+  const box=b.closest('.sheet-in,#mpop,.app')||document;
+  // 一排里选一个的（标签、选项）：从左到右像琴键，一格一个音
+  if(b.matches(PICK)){const k=[...box.querySelectorAll(PICK)].indexOf(b);if(k<12)return[[KEYS[k],0,.8]]}
+  if(!tapIx){tapIx={};Object.keys(A).forEach((x,i)=>tapIx[x]=i)}
+  const k=Math.max(0,[...box.querySelectorAll(d.a?`[data-a="${d.a}"]`:b.tagName)].filter(x=>d.a||!x.dataset.a).indexOf(b)),n=d.a in tapIx?tapIx[d.a]:tapHash(b.tagName+(b.getAttribute('class')||''));
+  const w=TW[(n*131+k*37)%TW.length];return b.matches('.ion.on')?w.map((x,i)=>[w[w.length-1-i][0],x[1],x[2]]):w}
+const tapOn=()=>S.look.sfx!=='off';
+document.addEventListener('click',e=>{if(!e.isTrusted||!tapOn())return;const b=e.target.closest?.('button,[data-a],[role=button],a[href],summary,label,select,input[type=checkbox],input[type=radio],input[type=file]');if(!b||b.disabled||e.target.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file])')||b.tagName==='LABEL'&&!b.querySelector('[type=checkbox],[type=radio],[type=file]')||b.closest('.voice,[data-a=tryVoice],[data-a=testTts],[data-a=lookSfx]')||call||muOn()||vAudio&&!vAudio.paused||isOpen()&&cur()?.v==='music')return;TAP.play(tapPhrase(b))},true);
+setTimeout(()=>{if(tapOn())TAP.load()},1200);
 homeEl.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;hpOff();const d=hpD={id:e.pointerId,x:e.clientX,y:e.clientY};if(!hpEd)d.lt=setTimeout(()=>{if(hpD===d&&!isOpen()){d.lp=1;hpEdit(true)}},480)},{passive:true});
 homeEl.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('pointermove',hpMove,{passive:true});addEventListener('pointerup',hpEnd);addEventListener('pointercancel',hpEnd);
@@ -3238,7 +3272,7 @@ settings(v){
     <div class="panel"><h2>壁纸</h2>${L.wallpaper?`<div class="wpv" style="background-image:url(${L.wallpaper})"></div>`:''}
       <div class="btns">${fileBtn(L.wallpaper?'换一张':'选一张','accept="image/*" data-img="wall"')}${L.wallpaper?'<button class="btn o" data-a="clrWall">去掉</button>':''}</div>
       </div>
-    <div class="panel"><h2>夜间</h2><div class="chips">${[['auto','自动'],['off','日间'],['on','夜间']].map(([k,n])=>`<button class="${(L.theme||'auto')===k?'on':''}" data-a="lookTheme" data-v="${k}">${n}</button>`).join('')}</div></div><div class="panel"><h2>主题</h2><div class="chips">${[['old','WeChat'],['new','Muse']].map(([k,n])=>`<button class="${(S.look.cs||'old')===k?'on':''}" data-a="lookCs" data-v="${k}">${n}</button>`).join('')}</div></div>`}}
+    <div class="panel"><h2>夜间</h2><div class="chips">${[['auto','自动'],['off','日间'],['on','夜间']].map(([k,n])=>`<button class="${(L.theme||'auto')===k?'on':''}" data-a="lookTheme" data-v="${k}">${n}</button>`).join('')}</div></div><div class="panel"><h2>主题</h2><div class="chips">${[['old','WeChat'],['new','Muse']].map(([k,n])=>`<button class="${(S.look.cs||'old')===k?'on':''}" data-a="lookCs" data-v="${k}">${n}</button>`).join('')}</div></div><div class="panel"><h2>点击声</h2><div class="chips">${[['','琴'],['off','关']].map(([k,n])=>`<button class="${(S.look.sfx==='off')===(k==='off')?'on':''}" data-a="lookSfx" data-v="${k}">${n}</button>`).join('')}</div></div>`}}
   if(tab==='chat'){
     const card=p=>`<div class="row apic${p.id===S.api.active?' on':''}"><span class="pv">${esc((p.name||p.model||'?')[0])}</span><button class="meta" data-a="editApi" data-id="${p.id}"${p.id===S.api.active?'':' style="opacity:.45"'}><b>${nm0(p.name,p.model)}${(b=>b.length?`<span style="font-weight:400;font-size:13px;opacity:.55;margin-left:8px">${esc(b.join('、'))}</span>`:'')(S.chars.filter(c=>c.api===p.id).map(dn))}</b>${p.model&&p.name?`<small>${esc(p.model)}</small>`:''}</button><span class="side h"><button class="tb ion${p.id===S.api.active?' on':''}" data-a="useApiId" data-id="${p.id}">${p.id===S.api.active?'开':'关'}</button></span></div>`;
     return{title:'设置',right:`<button class="tb" data-a="newApi" aria-label="加一个">${ICONS.plus}</button>`,body:head+`
@@ -3538,6 +3572,7 @@ const A={
     finally{if(el.isConnected){el.disabled=false;el.textContent='测试连接'}}},
   lookTheme(el){S.look.theme=el.dataset.v;save();applyLook();render(true)},
   lookCs(el){S.look.cs=el.dataset.v;save();applyLook();render(true)},
+  lookSfx(el){if(el.dataset.v)S.look.sfx='off';else{delete S.look.sfx;TAP.play(TP(TAP_OWN.him))}save();render(true)},
   clrWall(){S.look.wallpaper='';save();applyLook();render(true)},
   useMask(el){S.activeMask=el.dataset.id;save();closeSheet();render(true)},
   editMask(el){closeSheet();go({v:'maskEdit',id:el.dataset.id})},
