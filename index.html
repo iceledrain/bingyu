@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.8';</script>
+<script>window.BYJ_VER='2026.12.26.9';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2770,7 +2770,7 @@ const A={
     const zo=m.from!=='me'&&(m.type||'text')==='text'&&!m.recalled&&abroad(m.content),zc=m.zo&&m.zh;
     if(S.look.cs==='new'&&plain&&m.img&&(m.type==='pic'||m.type==='img')&&el.classList?.contains('pmsg')){pvOpen(i);return}
     const L=[],x=`data-i="${i}"`;if(plain&&m.img&&(m.type==='pic'||m.type==='img'))L.push(['picView',m.vid?tr('播放','Play'):tr('看大图','View Photo'),x]);if(zo)L.push(['mZh',zc?tr('收起翻译','Hide Translation'):tr('翻译','Translate'),x]);if(m.recalled&&m.was)L.push(['mReEdit',tr('重新编辑','Edit Again'),x]);
-    if(m.type!=='sys'&&!m.recalled&&!blockedT(t))L.push(['mRegen',tr('换句','Regenerate'),x]);L.push(['mDelAfter',tr('删掉','Delete'),x]);
+    if(m.type!=='sys'&&!m.recalled&&!blockedT(t))L.push(['mRegen',tr('换句','Regenerate'),x]);if(plain&&String(m.content||'').trim())L.push(['mCopy',tr('复制','Copy'),x]);L.push(['mDelAfter',tr('删掉','Delete'),x]);
     const r=$(`#content [data-mi="${i}"]`);if(r)popMenu(r.matches('[data-a=msg]')?r:r.querySelector('.col>[data-a=msg]')||r.querySelector('[data-a=msg]')||r,L,m.from==='me'?'r':'l')},
   lpClose(){$('#lp')?.remove()},
   mZh(el){const t=thread(cur().id),m=t?.msgs[+el.dataset.i];$('#lp')?.remove();closeSheet();if(m)zhTap(t,m)},
@@ -2805,7 +2805,7 @@ const A={
   mQuote(el){const t=thread(cur().id),m=t.msgs[+el.dataset.i];if(!m)return;cur().quote={who:m.from==='me'?mask(t).name:dn(charById(m.from)),text:pv(m).replace(/\s+/g,' ').slice(0,60)};closeSheet();render(true);$('#msgIn')?.focus()},
   qUnq(){cur().quote=null;render(true)},
   keyCopy(el){const t=document.getElementById(el.dataset.t)?.value;if(t)copy(t,'复制好了')},
-  mCopy(el){copy(thread(cur().id).msgs[+el.dataset.i].content,'复制好了');closeSheet()},
+  mCopy(el){copy(thread(cur().id).msgs[+el.dataset.i].content,tr('复制好了','Copied'));closeSheet()},
   mEdit(el){const m=thread(cur().id).msgs[+el.dataset.i];sheet(`<h3>编辑</h3><textarea id="editTa" class="tall" aria-label="编辑消息">${esc(m.content)}</textarea><button class="btn" data-a="mSave" data-i="${el.dataset.i}">保存</button>${CANCEL}`)},
   mSave(el){const m=thread(cur().id).msgs[+el.dataset.i];const v=$('#editTa').value;if(v!==m.content){delete m.zh;delete m.zo}m.content=v;save();closeSheet();refreshChat()},
   mDel(el){const t=thread(cur().id);const i=+el.dataset.i,out=t.msgs.splice(i,1);if(i<(t.sumUpTo||0))t.sumUpTo--;afterCut(t,out);save();closeSheet();refreshChat()},
