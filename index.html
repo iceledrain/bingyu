@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.1';</script>
+<script>window.BYJ_VER='2026.12.26.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -792,7 +792,7 @@ const BACK_ALL=[['陪着','{{user}}来找你，就放下手里的事陪着，聊
 ],REL_GONE=[INTIM,BACK_ALL[0][1],BACK_ALL[4][1],BACK_OLD[0],BACK_OLD[4]];
 const DEFAULT_ITEMS=()=>BACK_ITEMS();
 const inChat=i=>i.depth!=null&&i.depth!==''&&isFinite(+i.depth);
-const CHAT_DEF=()=>({ctx:40,sumEvery:30,scan:8,postDays:4});
+const CHAT_DEF=()=>({ctx:20,sumEvery:30,scan:8,postDays:4});
 const API_BLANK=id=>({id,name:'接口',key:'',base:'',model:'',temp:1,topP:null,topK:null,maxTokens:32000,stream:true});
 const isOldExample=p=>p&&p.name==='Claude'&&!String(p.key||'').trim()&&/anthropic\.com/.test(p.base||'')&&/^claude-/.test(p.model||'');
 const def=()=>({v:4,loc:null,wx:{},
@@ -813,7 +813,7 @@ function mergeState(d){
   const b=def();if(!d||typeof d!=='object'||![2,3,4].includes(d.v))d=def();
   const s=Object.assign(b,d);
   s.look=Object.assign(def().look,d.look||{});for(const k of['alpha','clear','clV','font','customFont','zt','appWalls','dark','icons','homeIcon','order','caption','v5'])delete s.look[k];
-  s.chat=Object.assign(CHAT_DEF(),d.chat||{});delete s.chat.ban;delete s.banV;if(!s.ctxV){if(+s.chat.ctx===40)s.chat.ctx=80;s.ctxV=1}if(!s.sumV){if(+s.chat.sumEvery===30)s.chat.sumEvery=60;s.sumV=1}if(!s.ctxV2){if(+s.chat.ctx===80)s.chat.ctx=40;if(+s.chat.sumEvery===60)s.chat.sumEvery=30;s.ctxV2=1}
+  s.chat=Object.assign(CHAT_DEF(),d.chat||{});delete s.chat.ban;delete s.banV;if(!s.ctxV){if(+s.chat.ctx===40)s.chat.ctx=80;s.ctxV=1}if(!s.sumV){if(+s.chat.sumEvery===30)s.chat.sumEvery=60;s.sumV=1}if(!s.ctxV2){if(+s.chat.ctx===80)s.chat.ctx=40;if(+s.chat.sumEvery===60)s.chat.sumEvery=30;s.ctxV2=1}if(!s.ctxV3){s.chat.ctx=20;s.ctxV3=1}
   s.api=d.api&&Array.isArray(d.api.profiles)&&d.api.profiles.length?d.api:def().api;
   s.offline=Object.assign(def().offline,d.offline||{});
   for(const k of ['chars','books','presets','masks','threads','feed','events','days'])if(!Array.isArray(s[k]))s[k]=def()[k];
@@ -1270,6 +1270,8 @@ function normalize(msgs){
 const num=v=>v===null||v===undefined||v===''||isNaN(+v)?null:+v;
 const isMM=model=>/minimax-m(3\.1|4)/i.test(model||''),mmEff=model=>/minimax-m4/i.test(model||'')?'high':'low';
 const EFFS=['low','medium','high','xhigh','max'];
+// GLM 5.2 只有三档：不想、高、最高（低和中在它那边都算高），不说就是最高。默认：手机上聊天不想，见面写长的才想
+const isG52=m=>/(?:^|\/)glm-5\.2(?!\d)/i.test(m||''),g52Eff=(p,eff,o)=>p.effort==='none'||!o.thoughts?'none':eff?(eff==='max'||eff==='xhigh'?'max':'high'):o.meet?'high':'none';
 const rzOf=d=>d.reasoning_content||(typeof d.reasoning==='string'?d.reasoning:'')||(Array.isArray(d.reasoning_details)?d.reasoning_details.map(x=>x?.text||'').join(''):'')||'';
 const antCur=m=>/claude-(opus|sonnet|haiku|fable|mythos)-(5|4-[78])/.test(m||'');
 const antHdr=(base,key,old)=>/anthropic\.com/.test(base)?{'x-api-key':key,'anthropic-version':old?'2023-06-01':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+key};
@@ -1279,8 +1281,8 @@ const isDS=p=>/deepseek/i.test((p?.base||'')+' '+(p?.model||''));
 const canSee=m=>/^glm-/i.test(m||'')?/^glm-(\d[\d.]*v|5\.3-flash|5\.4)/i.test(m):!/deepseek/i.test(m||'')||/flash|vl|vision|ocr|janus/i.test(m);
 const isKimi=base=>/moonshot\.(cn|ai)|kimi\.(com|ai)/.test(base||'');
 const isGLM=base=>/bigmodel\.cn/.test(base||'');
-function addTok(tag,i,o,c=0,w=0){if(!i&&!o)return;const T=S.tok||(S.tok=def().tok);T.n++;T.i+=i;T.o+=o;T.c=(T.c||0)+c;T.w=(T.w||0)+w;
-  const b=T.by[tag]||(T.by[tag]={n:0,i:0,o:0});b.n++;b.i+=i;b.o+=o;b.c=(b.c||0)+c;if(tag==='chat'){T.last={i,o,c,t:Date.now()};(T.rc=T.rc||[]).push([i,c]);if(T.rc.length>30)T.rc.shift()}save()}
+function addTok(tag,i,o,c=0,w=0,r){if(!i&&!o)return;const T=S.tok||(S.tok=def().tok);T.n++;T.i+=i;T.o+=o;T.c=(T.c||0)+c;T.w=(T.w||0)+w;
+  const b=T.by[tag]||(T.by[tag]={n:0,i:0,o:0});b.n++;b.i+=i;b.o+=o;b.c=(b.c||0)+c;if(tag==='chat'){T.last={i,o,c,r,t:Date.now()};(T.rc=T.rc||[]).push([i,c]);if(T.rc.length>30)T.rc.shift()}save()}
 const mdlKey=x=>String(x||'').toLowerCase().replace(/^.*\//,'').replace(/[^a-z0-9]/g,'');
 const mdlSame=(a,b)=>{a=mdlKey(a);b=mdlKey(b);return!a||!b||a.includes(b)||b.includes(a)};
 const servedSeen=new Set();
@@ -1327,12 +1329,12 @@ async function callAI0(system,messages,o={}){
     if(p.provider==='openai'){
       const b={model,max_tokens:max,...(p.stream?{stream:true,stream_options:{include_usage:true}}:{}),...(isKimi(base)?{prompt_cache_options:{mode:'implicit',ttl:p.cache==='1h'?'1h':'5m'}}:{}),messages:[{role:'system',content:system},...m.map(x=>({role:x.role,content:x.imgs&&x.imgs.length?[{type:'text',text:x.content},...x.imgs.map(u=>({type:'image_url',image_url:{url:u}}))]:x.content}))]};if(temp!==null)b.temperature=temp;if(topP!==null)b.top_p=topP;if(topK!==null)b.top_k=topK;
       if(ckK)b.messages[0].content=sysBlocks(system,ccS,mark(b.messages,1).a);
-      if(isMM(model))b.reasoning_effort=eff||mmEff(model);else if(eff)b.reasoning_effort=eff==='max'&&!/claude/i.test(model)&&!isDS(p)?'xhigh':eff;
+      if(isG52(model)){if(!fx.noEff)b.reasoning_effort=g52Eff(p,eff,o)}else if(isMM(model))b.reasoning_effort=eff||mmEff(model);else if(eff)b.reasoning_effort=eff==='max'&&!/claude/i.test(model)&&!isDS(p)?'xhigh':eff;
       if(isDS(p)&&!o.thoughts)b.thinking={type:'disabled'};
       if(!o.noWeb&&webOk(p)&&system.includes(WEB_SAY)){web=1;b.tools=[{type:'deepseek_web_search'}]}
       if(isGLM(base)){delete b.stream;delete b.stream_options;delete b.top_k;delete b.reasoning_effort;['temperature','top_p'].forEach(k=>{if(b[k]!=null)b[k]=Math.min(Math.max(b[k],.01),1)});
         const gv=+(model.match(/^glm-(\d+(?:\.\d+)?)/i)||[])[1]||0;
-        if(gv>=5.2){if(!fx.noEff)b.reasoning_effort=eff?{low:'low',xhigh:'max',max:'max'}[eff]||'high':o.thoughts||gv>=5.3?'low':'none'}else if(!o.thoughts)b.thinking={type:'disabled'};
+        if(gv>=5.2){if(!fx.noEff)b.reasoning_effort=isG52(model)?g52Eff(p,eff,o):eff?{low:'low',xhigh:'max',max:'max'}[eff]||'high':'low'}else if(!o.thoughts)b.thinking={type:'disabled'};
         if(gv>=5.3||b.reasoning_effort&&b.reasoning_effort!=='none'||o.thoughts)b.max_tokens=Math.min(Math.max(b.max_tokens,16384),+fx.cap||Infinity);
         const H={Authorization:'Bearer '+key};
         res=await fetch(base+'/async/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...H},body:JSON.stringify(b),signal:sig});
@@ -1353,6 +1355,7 @@ async function callAI0(system,messages,o={}){
       if(eff&&(ad||/claude-opus-4-5/.test(model))){b.output_config={effort:(/claude-opus-4-5/.test(model)&&EFFS.indexOf(eff)>2)||(/claude-(opus|sonnet)-4-6/.test(model)&&eff==='xhigh')?'high':eff};if(/claude-(opus|sonnet)-4-[678]/.test(model))b.thinking={type:'adaptive'}}
       let km;if(ckK){km=mark(b.messages,0);b.system=sysBlocks(system,ccS,km.a)}
       if(isMM(model))b.output_config={effort:eff||mmEff(model)};
+      if(isG52(model)&&!fx.noEff&&g52Eff(p,eff,o)==='none')b.thinking={type:'disabled'};
       if(isDS(p)){if(!o.thoughts)b.thinking={type:'disabled'};else if(eff&&!b.output_config)b.output_config={effort:eff}}
       const samp=!cur&&(!b.thinking||b.thinking.type==='disabled')&&temp!==null;if(samp)b.temperature=Math.min(temp,1);
       const u=base.replace(/\/v1$/,'')+'/v1/messages',hd={'content-type':'application/json',...antHdr(base,key,samp),...(fb?{'anthropic-beta':'server-side-fallback-2026-07-01'}:{})};
@@ -1366,11 +1369,11 @@ async function callAI0(system,messages,o={}){
   if(res.ok&&data.error&&!data.choices?.length&&!data.content?.length&&!data.candidates){const er=new Error('接口出错：'+(data.error.message||data.error.type||''));er.status=503;throw er}
   if(!res.ok){const msg=String(data.error?.message||data.message||JSON.stringify(data).slice(0,160));
     if(web&&(res.status===400||res.status===403)&&/web.?search|tool/i.test(msg)){WEB_OFF.add(p.id);return callAI(system,messages,o)}
-    if(res.status===400&&!o._fix&&(/temperature|top_?p|top_?k|max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)||(eff&&/effort|thinking|reasoning/i.test(msg)))){const P=apiById(p.id),f={...(P?.fix?.model===model?P.fix:{}),model};let why='';
+    if(res.status===400&&!o._fix&&(/temperature|top_?p|top_?k|max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)||((eff||isG52(model))&&/effort|thinking|reasoning/i.test(msg)))){const P=apiById(p.id),f={...(P?.fix?.model===model?P.fix:{}),model};let why='';
       if(/temperature/i.test(msg)&&temp!==null){const one=/only\s*1\b|must\s*be\s*1\b|only\s*(the\s*)?default\s*\(?1|1\s*is\s*the\s*only/i.test(msg);f.temp=one?1:null;why=one?'温度只能是 1':'不能设温度';if(P&&one)P.temp=1}
       if(/top_?p/i.test(msg)&&topP!==null){f.noTopP=true;why=why||'不能设 top_p'}
       if(/top_?k/i.test(msg)&&topK!==null){f.noTopK=true;why=why||'不能设 top_k'}
-      if(eff&&/effort|thinking|reasoning/i.test(msg)){if(EFFS.indexOf(eff)>2){f.eff='high';why=why||'思考深度最高只到「高」'}else{f.noEff=true;why=why||'不能设思考深度'}}
+      if((eff||isG52(model))&&/effort|thinking|reasoning/i.test(msg)){if(EFFS.indexOf(eff)>2){f.eff='high';why=why||'思考深度最高只到「高」'}else{f.noEff=true;why=why||'不能设思考深度'}}
       if(/max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)){const cap=Math.max(0,...(msg.replace(/(\d),(?=\d{3})/g,'$1').match(/\d+/g)||[]).map(Number).filter(n=>n>=256&&n<max));if(cap){f.cap=cap;why=why||'最大长度只到 '+cap}}
       if(why){if(P){P.fix=f;save()}return callAI(system,messages,{...o,_fix:1})}}
     if(isGLM(base)){const c=+data.error?.code||0,G={1000:'Key 不对，检查一下',1001:'Key 没带上，检查一下',1003:'Key 过期了，去智谱后台重新生成',1113:'智谱账户欠费了，去充一下',1211:'没有这个模型，检查模型名',1212:'这个模型不能这样用，换一个',1220:'这个 Key 没有权限用它',1261:'内容太长了，把记忆条数调小一点',1301:'被智谱的内容审核拦了，换个说法',1302:'发太快被限流了，等几秒再发',1305:'这个模型现在人太多，稍后再试',1309:'编码套餐到期了',1311:'你的套餐用不了这个模型，换一个',1315:'这个 Key 是企业编程套餐专用的，换一个普通的 Key'};
@@ -1380,7 +1383,7 @@ async function callAI0(system,messages,o={}){
   {const tag=o.tag||(o.side?'bg':'chat'),who=o.who||whoOf(system),seen=n=>{if(!ckK)return;LAST.set(ckK,t0);if(ka&&n>0){KA.delete(ckK);KA.set(ckK,{u:ka.u,hd:ka.hd,b:{...ka.b,messages:ka.m},t:t0,k:who});if(KA.size>8)KA.delete(KA.keys().next().value)}};
     if(p.provider==='gemini'){const u=data.usageMetadata||{};addTok(tag,+u.promptTokenCount||0,(+u.candidatesTokenCount||0)+(+u.thoughtsTokenCount||0),+u.cachedContentTokenCount||0)}
     else if(p.provider==='claude'){const u=data.usage||{},cr=+u.cache_read_input_tokens||0,cw=+u.cache_creation_input_tokens||0;addTok(tag,(+u.input_tokens||0)+cr+cw,+u.output_tokens||0,cr,cw);seen(cr+cw)}
-    else{const u=data.usage||{},d=u.prompt_tokens_details||u.input_tokens_details||{};const cr=+d.cached_tokens||+u.cached_tokens||+u.prompt_cache_hit_tokens||+u.cache_read_input_tokens||0,cw=+d.cache_write_tokens||+u.cache_creation_input_tokens||0;addTok(tag,+u.prompt_tokens||+u.input_tokens||0,+u.completion_tokens||+u.output_tokens||0,cr,cw);seen(cr+cw)}
+    else{const u=data.usage||{},d=u.prompt_tokens_details||u.input_tokens_details||{};const cr=+d.cached_tokens||+u.cached_tokens||+u.prompt_cache_hit_tokens||+u.cache_read_input_tokens||0,cw=+d.cache_write_tokens||+u.cache_creation_input_tokens||0;addTok(tag,+u.prompt_tokens||+u.input_tokens||0,+u.completion_tokens||+u.output_tokens||0,cr,cw,(u.completion_tokens_details||u.output_tokens_details)?.reasoning_tokens);seen(cr+cw)}
     servedChk(model,String(data.model||data.modelVersion||''),tag)}
   {const br=data.base_resp,sc=+br?.status_code||0;if(sc){const M={1002:'发太快被限流了，等几秒再发',1004:'Key 不对，检查一下',2049:'Key 不对，检查一下',1008:'余额不够了，去充一下',2053:'积分不够了',2067:'套餐额度用完了',1026:'被审核拦了',1027:'被审核拦了',1039:'太长了，把最大长度调小一点',2013:'参数不对：'+(br.status_msg||''),2064:'那边太忙，稍后再试',2066:'那边超时了，再试一次',1001:'那边超时了，再试一次',1000:'那边出了点问题，再试一次',1024:'那边出了点问题，再试一次',1033:'那边出了点问题，再试一次'};
     const er=new Error(M[sc]||('接口报错 '+sc+'：'+(br.status_msg||'')));if([1000,1001,1002,1024,1033,2064,2066].includes(sc))er.status=sc===1002?429:503;throw er}
@@ -1474,8 +1477,8 @@ function buildCtx(t,o={}){
   const chars=t.chars.map(charById).filter(Boolean),me=mask(t),P=presetOf(t.type==='group'?[]:chars),mode=o.mode||t.mode||'online',group=t.type==='group',C=S.chat,im=mode==='call'?'online':mode;
   const cname=chars.length===1?chars[0].name:chars.map(c=>c.name).join('、');
   const mac=s=>String(s||'').replaceAll('{{char}}',cname).replaceAll('{{user}}',me.name);
-  const n=Math.max(4,num(C.ctx)||40),every=20;
-  const hist=t.msgs.slice(Math.floor(Math.max(0,t.msgs.length-n-every,Math.min(t.sumUpTo||0,t.msgs.length-n))/20)*20);
+  const n=Math.max(4,num(C.ctx)||20),every=20;
+  const hist=t.msgs.slice(Math.floor(Math.max(0,t.msgs.length-n-every,Math.min(t.sumUpTo||0,t.msgs.length-n))/40)*40),held=jyHold(t,hist[0]?.id||'');
   const meetAt=(()=>{for(let i=t.msgs.length-1;i>=0;i--){const m=t.msgs[i];if(isMark(m)&&/见面|线下$/.test(m.content||''))return i}return -1})();
   const lastMeet=meetAt<0?[]:t.msgs.slice(meetAt+1).filter(m=>m.type==='narr'),histStart=t.msgs.length-hist.length;
   const isMeet=m=>isMark(m)&&/见面|线下$/.test(m.content||''),curAt=(()=>{let cs=meetAt;for(let i=cs-1;i>=0;i--){const m=t.msgs[i];if(m.type==='narr'){cs=-1;for(let j=i;j>=0;j--)if(isMeet(t.msgs[j])){cs=j;break}i=cs}else if(m.type!=='sys'&&!m.recalled)break}return cs})();
@@ -1550,14 +1553,14 @@ function buildCtx(t,o={}){
   const msgs=[...pre,...rows.filter(r=>r.imgs||String(r.content||'').trim()),...(o.lines||[])];
   [...items.filter(inChat),...LH.filter(e=>e.pos==='depth').map(e=>({depth:+e.depth||0,content:'【世界书】\n'+loreTx(e)}))].map(i=>({i,d:Math.max(0,Math.floor(+i.depth))})).sort((a,b)=>b.d-a.d).forEach(({i})=>{const x=mac(i.content);if(String(x).trim())late.push(x)});
   {const L=chars.filter(langOf);if(L.length)rules.push(`语言：${L.map(c=>`${c.name}开口只说${langOf(c)}`).join('，')}，方括号里的标签名照写`)}
-  const rc=jyRecall(t,chars,me,hist,o),rk=jyKeep(t).map(x=>x.id);if(rc.x)tail.push(rc.x);
+  const rc=jyRecall(t,chars,me,hist,{...o,held}),rk=held.map(x=>x.id);if(rc.x)tail.push(rc.x);
   if(tail.length){let k=msgs.length;while(k>0&&(msgs[k-1].dep||msgs[k-1].role==='user'&&!msgs[k-1].bg)&&k>pre.length)k--;const last=msgs.slice(k).some(x=>!x.dep);
     msgs.splice(k,0,{role:'user',content:`（此刻的情况）\n`+tail.join('\n\n')+(last?`\n\n（下面是${me.name}${mode==='online'?'刚发的':'发的'}）`:'')})}
   if(mode==='offline'&&num(off.words)>0){const w=num(off.words),note=`（${w}字左右）`,last=msgs[msgs.length-1];
     if(last&&last.role==='user')last.content+='\n\n'+note;else msgs.push({role:'user',content:note})}
   const tx=a=>a.map(o=>o.x).filter(Boolean);
   const head=[...items.filter(i=>i.role==='system'&&!inChat(i)).map(i=>({s:'预设',x:mac(i.content)})),...lore.map(x=>({s:'世界书',x})),...who.map(x=>({s:'人设',x}))],cut=tx(head).join('\n\n').length;
-  const s1=[...tx(head),...rules].join('\n\n'),s2=[s1,...ctxs,...late].join('\n\n'),sum=sumBlock(t),sys=sum?s2+'\n\n'+sum:s2;
+  const s1=[...tx(head),...rules].join('\n\n'),s2=[s1,...ctxs,...late].join('\n\n'),sum=sumBlock(t,held),sys=sum?s2+'\n\n'+sum:s2;
   SYSCUT.set(sys,[cut,s2.length]);if(SYSCUT.size>60)SYSCUT.delete(SYSCUT.keys().next().value);
   return{system:whoTag(sys,t.id),msgs,chars,group,mode,t,perSaid,rc:rc.ids,rk};
 }
@@ -1838,7 +1841,7 @@ async function reply(t,extra,stamps,free){
     if(stamps&&[...t.msgs].reverse().find(m=>m.type!=='sys')?.from==='me')return;
     if(t.mode!=='offline')await meetSum(t);
     await linkLoad(t);if(sc.off)return;const ctx=buildCtx(t,{ev:1,pro:!!extra}),at=t.msgs.length,tg=extra?{tag:'auto'}:{};if(extra)ctx.msgs.push({role:'user',content:extra});
-    const offMax=ctx.mode==='offline'&&num(S.offline.words)>0?{max:Math.max((num(api()?.maxTokens)||2048)-4096,Math.round((num(S.offline.words)||1000)*3)+2000)}:{};
+    const offMax=ctx.mode!=='offline'?{}:!(num(S.offline.words)>0)?{meet:1}:{meet:1,max:Math.max((num(api()?.maxTokens)||2048)-4096,Math.round((num(S.offline.words)||1000)*3)+2000)};
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off||blockedT(t))return;
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（写到一半断了，从断的那个字接着写。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
@@ -1895,7 +1898,9 @@ const jyDay=t=>{const d=locDate(t),n=locNow();return(d.getFullYear()!==n.getFull
 const jyWho=(q,me)=>q==='me'?me:q?charById(q)?.name||'?':'',jyLine=(x,me)=>(x.s?.length?jyDay(x.t)+' ':'')+(x.q?jyWho(x.q,me)+'说：「'+x.x+'」':x.x);
 // 一直带在身上的：她点名要记的、忘不掉的，还有这几天的
 function jyKeep(t){const L=jyOf(t),now=Date.now(),by=(a,b)=>(b.n||0)-(a.n||0)||b.t-a.t;return[...new Set([...L.filter(x=>x.p).slice(-20),...L.filter(x=>x.b&&!x.p).sort(by).slice(0,12),...L.filter(x=>!x.p&&!x.b&&now-x.t<4*864e5).sort((a,b)=>b.t-a.t).slice(0,8)])].sort((a,b)=>a.t-b.t)}
-const jyBlock=t=>{const L=jyKeep(t);return L.length?'【记得】\n'+L.map(x=>jyLine(x,mask(t).name)).join('\n'):''};
+// 放在聊天前面的那份，等起点挪动的时候才换新的：中途一换，后面的聊天就全得按原价重读。新记的事这时候原话还在眼前，不会漏
+function jyHold(t,k){const h=t.jh;if(!h||h.k!==k)t.jh={k,ids:jyKeep(t).map(x=>x.id)};const I=new Set(t.jh.ids);return jyOf(t).filter(x=>I.has(x.id)).sort((a,b)=>a.t-b.t)}
+const jyBlock=(t,L=jyKeep(t))=>{return L.length?'【记得】\n'+L.map(x=>jyLine(x,mask(t).name)).join('\n'):''};
 // 「上次」「12月3号」「第一次」说的是哪几天
 function jyWhen(x){const N=locNow(),day=(y,m,d)=>{const a=dayAt(ds(new Date(y,m,d)));return[a,a+864e5]},ago=n=>day(N.getFullYear(),N.getMonth(),N.getDate()-n),R=[],num1=s=>/^\d+$/.test(s)?+s:s==='两'?2:s==='半'?.5:s.length===1?'零一二三四五六七八九十'.indexOf(s):s[0]==='十'?10+'零一二三四五六七八九'.indexOf(s[1]):0;let m;
   if(/大前天/.test(x))R.push(ago(3));else if(/前天|前晚/.test(x))R.push(ago(2));if(/昨天|昨晚|昨夜/.test(x))R.push(ago(1));
@@ -1909,7 +1914,7 @@ function jyWhen(x){const N=locNow(),day=(y,m,d)=>{const a=dayAt(ds(new Date(y,m,
   return R}
 const JYA=/记得|记不记|忘了|忘记|说过|提过|讲过|聊过|答应过|上次|上回|那次|那天|那晚|以前|之前|当时|第一次|刚认识|最开始|一开始|多久/;
 function jyRecall(t,chars,me,hist,o={}){const c=t.type==='dm'?chars[0]:null,win=new Set(hist),real=t.msgs.filter(m=>m.type!=='sys'&&!m.recalled),now=Date.now(),F=c?.evFrom||0;let k=real.length;while(k>0&&real[k-1].from==='me')k--;
-  const mine=real.slice(k),keep=jyKeep(t),kid=new Set(keep.map(x=>x.id)),src=c?S.threads.filter(x=>x.id===t.id||x.type==='group'&&x.chars.includes(c.id)):[t],items=src.flatMap(x=>jyOf(x)).filter(x=>!kid.has(x.id)&&x.t>=F),nm=m=>m.from==='me'?me.name:charById(m.from)?.name||'?',sh=(x,n)=>{x=String(x).replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,n)+'…':x};
+  const mine=real.slice(k),keep=o.held||jyKeep(t),kid=new Set(keep.map(x=>x.id)),src=c?S.threads.filter(x=>x.id===t.id||x.type==='group'&&x.chars.includes(c.id)):[t],items=src.flatMap(x=>jyOf(x)).filter(x=>!kid.has(x.id)&&x.t>=F),nm=m=>m.from==='me'?me.name:charById(m.from)?.name||'?',sh=(x,n)=>{x=String(x).replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,n)+'…':x};
   // 他自己来找她：心里先冒出一件旧的
   if(!mine.length){if(!o.pro||Math.random()<.4)return{x:'',ids:[]};const P=[...keep,...items].filter(x=>now-x.t>20*3600e3&&now-(x.l||0)>2*864e5).map(x=>({x,w:(/答应|约好|说好|下次|要带|一起|还没|欠/.test(x.x)?3:1)*(x.b||x.p?2:1)*Math.random()})).sort((a,b)=>b.w-a.w).slice(0,1).map(p=>p.x);return P.length?{x:'【想起来的】\n'+P.map(x=>jyLine(x,me.name)).join('\n'),ids:P.map(x=>x.id)}:{x:'',ids:[]}}
   const said=mine.map(jyTx).join('\n'),ask=JYA.test(said),Q=new Map(),add=(L,w)=>L.forEach(q=>Q.set(q,Math.max(Q.get(q)||0,w)));real.slice(Math.max(0,k-3),k).forEach(m=>add(jyTok(m,jyTx(m)),.42));mine.slice(-6).forEach(m=>add(jyTok(m,jyTx(m)),1));
@@ -2643,6 +2648,7 @@ data(v){
       <div class="btns"><button class="btn" data-a="dl">下载</button>${fileBtn('恢复','accept=".json,application/json,text/plain" id="impFile"')}</div></div>
     <div class="panel"><h2>用量<button class="tb" data-a="tokClr">清零</button></h2>
       <div class="grid2" style="grid-template-columns:repeat(3,1fr)">${[['输入',kn(T.i)],['输出',kn(T.o)],['缓存率',rt(T.c,T.i)]].map(([k,n])=>`<div class="mi"><b>${n}</b><span>${k}</span></div>`).join('')}</div>
+      ${T.last?`<p class="hint">上一条：读 ${kn(T.last.i)}，缓存 ${rt(T.last.c,T.last.i)}，写 ${kn(T.last.o)}${T.last.r!=null?`，其中想了 ${kn(T.last.r)}`:''}</p>`:''}
       ${T.last?.m&&!mdlSame(T.last.q,T.last.m)?`<p class="hint">⚠ ${esc(T.last.m)}</p>`:''}</div>
     <div class="panel"><h2>版本<span class="pill">${esc(window.BYJ_VER||'')}</span></h2>
       <button class="btn" data-a="reloadNew" style="align-self:flex-start">刷新</button></div>
@@ -2701,7 +2707,7 @@ apiEdit(v){
     <label class="f">地址<input type="url" id="a-base" data-s="api" data-k="base" value="${esc(p.base)}" autocomplete="off"></label>${dsBal(p)}</div>
   <div class="panel"><h2>模型<button class="tb" data-a="fetchModels">拉取</button></h2>
     <input type="text" id="a-model" data-s="api" data-k="model" value="${esc(p.model)}" autocomplete="off" aria-label="模型">
-    <label class="f">思考<select id="a-eff" data-s="api" data-k="effort">${[['','默认'],['low','低'],['medium','中'],['high','高'],['xhigh','超高'],['max','最高']].map(([k,l])=>`<option value="${k}" ${(p.effort||'')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
+    <label class="f">思考<select id="a-eff" data-s="api" data-k="effort">${(isG52(p.model)?[['','默认（聊天不想，见面想）'],['none','不想'],['high','高'],['max','最高']]:[['','默认'],['low','低'],['medium','中'],['high','高'],['xhigh','超高'],['max','最高']]).map(([k,l])=>`<option value="${k}" ${(isG52(p.model)?{low:'high',medium:'high',xhigh:'max'}[p.effort]||p.effort||'':p.effort||'')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
   <button class="tb" data-a="apiMore" style="align-self:center">${v.more?'收起':'更多'}</button>
   ${v.more?`<div class="panel"><h2>输出</h2><div class="seg">${[[false,'非流式'],[true,'流式']].map(([k,l])=>`<button class="${!!p.stream===k?'on':''}" data-a="setStream" data-v="${k?1:''}">${l}</button>`).join('')}</div></div>
   ${isKimi(p.base)||/claude/i.test(p.model||'')?`<div class="panel"><h2>缓存</h2><div class="seg">${[['5m','5分'],['1h','1时']].map(([k,l])=>`<button class="${(['5m','1h'].includes(p.cache)?p.cache:/claude/i.test(p.model||'')?'1h':'5m')===k?'on':''}" data-a="setCache" data-v="${k}">${l}</button>`).join('')}</div>
