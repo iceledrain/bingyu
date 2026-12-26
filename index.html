@@ -3376,14 +3376,13 @@ const A={
     if(S.look.cs==='new'&&plain&&m.img&&(m.type==='pic'||m.type==='img')&&el.classList?.contains('pmsg')){pvOpen(i);return}
     if(S.look.cs!=='new'){const o=(a,l,cls='')=>`<button class="opt ${cls}" data-a="${a}" data-i="${i}">${l}</button>`;
     sheet(`${plain&&m.img&&(m.type==='pic'||m.type==='img')?o('picView',m.vid?'播放':'看大图'):''}
-      ${zo?o('mZh',zc?'收起翻译':'翻译'):''}${plain?o('mQuote','引用')+(m.type!=='html'?o('jyPin',jyPinned(t,m)?'不用记了':dmT?'要他记住':'要他们记住'):'')+o('mCopy','复制')+o('mEdit','编辑'):''}${o('selOn','多选')}
-      ${!m.recalled&&m.type!=='sys'?o('mRecall','撤回'):''}
+      ${zo?o('mZh',zc?'收起翻译':'翻译'):''}${plain?o('mQuote','引用')+(m.from==='me'?o('mEdit','编辑'):''):''}
       ${m.recalled&&m.was?o('mReEdit','重新编辑'):''}
       ${lastTheirs?'<button class="opt" data-a="mRegen">重新生成</button>':''}
       ${o('mDel','删除这条','red')}${o('mDelAfter','从这条往下全删','red')}${CANCEL}`);return}
     const o=(a,l,cls='')=>`<button class="${cls}" data-a="${a}" data-i="${i}">${l}</button>`;
     const q=(a,ic,l,cls='')=>`<button class="${cls}" data-a="${a}" data-i="${i}">${ICONS[ic]}${l}</button>`;
-    lpOpen(i,m,`${plain&&m.img&&(m.type==='pic'||m.type==='img')?q('picView',m.vid?'play':'image',m.vid?'Play':'View Photo'):''}${zo?q('mZh','zh',zc?'Hide Translation':'Translate'):''}${plain?q('mQuote','reply','Reply')+(m.type!=='html'?q('jyPin','jyst',jyPinned(t,m)?'Forget':'Remember'):'')+q('mCopy','copy','Copy'):''}${q('selOn','sel','Select')}${plain?q('mEdit','pen','Edit'):''}${!m.recalled&&m.type!=='sys'?q('mRecall','undo','Unsend'):''}${m.recalled&&m.was?q('mReEdit','pen','Edit Again'):''}${lastTheirs?q('mRegen','redo','Regenerate'):''}<i class="sep"></i>${q('mDel','trash','Delete','red')}${q('mDelAfter','trash','Delete All Below','red')}`)},
+    lpOpen(i,m,`${plain&&m.img&&(m.type==='pic'||m.type==='img')?q('picView',m.vid?'play':'image',m.vid?'Play':'View Photo'):''}${zo?q('mZh','zh',zc?'Hide Translation':'Translate'):''}${plain?q('mQuote','reply','Reply')+(m.from==='me'?q('mEdit','pen','Edit'):''):''}${m.recalled&&m.was?q('mReEdit','pen','Edit Again'):''}${lastTheirs?q('mRegen','redo','Regenerate'):''}<i class="sep"></i>${q('mDel','trash','Delete','red')}${q('mDelAfter','trash','Delete All Below','red')}`)},
   lpClose(){$('#lp')?.remove()},
   mZh(el){const t=thread(cur().id),m=t?.msgs[+el.dataset.i];$('#lp')?.remove();closeSheet();if(m)zhTap(t,m)},
   picUnstage(el){const v=cur();v.pics?.splice(+el.dataset.i,1);render(true)},
