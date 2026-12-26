@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.9';</script>
+<script>window.BYJ_VER='2026.12.26.10';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -587,7 +587,7 @@ html.cs2 .chat .stamp{background:none!important;border:0!important;box-shadow:no
 .fpic{flex:none;width:76px;height:76px;border-radius:14px;overflow:hidden;position:relative}.fpic img{width:100%;height:100%;object-fit:cover;display:block}
 .fpic button{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:22px}
 .frow{display:flex;align-items:flex-end;gap:0}
-.foot.cmp textarea{border:0;background:none;box-shadow:none;border-radius:0;padding:9px 6px}
+.foot.cmp textarea{border:0;background:none;box-shadow:none;border-radius:0;padding:9px 6px}.foot.cmp textarea:focus-visible{outline:0}
 .foot.cmp .sq{width:40px;height:40px;background:none}
 .foot.cmp .sq.go{width:34px;height:34px;margin:3px;background:#2c2c2e;color:#fff}html.dark .foot.cmp .sq.go{background:#f2f2f2;color:#111}.foot.cmp .sq.go svg{width:18px;height:18px}
 #lp{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}html.dark #lp{background:rgba(0,0,0,.4)}
@@ -1251,11 +1251,13 @@ function render(keep){$('#mpop')?.remove();$('#lp')?.remove();
 }
 function fitTp(r=appEl){for(const b of r.querySelectorAll('.mo-g:not(.one) .mo-pic.tp')){const s=b.querySelector('span');if(!s)continue;let f=11;b.style.fontSize='';const room=()=>b.clientHeight-14-20;while(f>6&&s.offsetHeight>room()){f-=.5;b.style.fontSize=f+'px'}}}
 let painted;
+// 有壁纸时打字，键盘后面露出来的那条跟着壁纸走，不留白
+for(const k of['focusin','focusout'])appEl.addEventListener(k,()=>setTimeout(paintCanvas));
 let wpTone='',wpToneOf='';
 function wpToneLoad(){const wp=S.look.wallpaper||'';if(wpToneOf===wp)return;wpToneOf=wp;wpTone='';if(!wp)return;const im=new Image();im.onload=()=>{if(wpToneOf!==wp)return;try{const W=24,H=52,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);
   const d=g.getImageData(0,0,W,7).data,n=d.length/4,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j];wpTone='rgb('+a.map((v,j)=>Math.round(v/n*.36+[28,28,30][j]*.4)).join(',')+')';paintCanvas()}catch(e){}};im.src=wp}
 const FLAT=new Set(['settings','chatPrefs','stickers','apiEdit','presets','presetEdit','itemEdit','data','charEdit','maskEdit','books','bookEdit','entryEdit','groupEdit','summaryEdit','cal','fixEdit']);
-function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&!r.classList.contains('wp')&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:appEl.querySelector('.bar.cav')?'#000':'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?'#fafafa':'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
+function paintCanvas(){const r=document.documentElement,open=isOpen(),sky=open&&!r.classList.contains('wp')&&appEl.querySelector('.content.wxbg')?getComputedStyle(appEl).getPropertyValue('--sky0').trim():'',tone=sky||open&&r.classList.contains('dark')?sky||(r.classList.contains('wp')?wpTone:appEl.querySelector('.bar.cav')?'#000':'#1a1a1c'):'',c=tone||(open&&appEl.querySelector('.foot:not(.tabbar)')?(r.classList.contains('wp')&&document.activeElement?.matches?.('.foot textarea')&&wpTone||'#fafafa'):'');if(painted===c)return;painted=c;r.style.removeProperty('background-color');if(tone)r.style.setProperty('background-color',c,'important');else r.style.backgroundColor=c}
 const tabs=(list,on,act='tab')=>`<div class="tabs" role="tablist">${list.map(([k,l])=>`<button class="${k===on?'on':''}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
 const WEB_SAY='你能上网查东西。',WEB_OFF=new Set(),webOk=p=>!!p&&(/api\.anthropic\.com/.test(p.base||'')||/api\.deepseek\.com/.test(p.base||'')&&/deepseek/i.test(p.model||'')||/api\.minimaxi?\.(cn|com|io)\/anthropic/.test(p.base||''))&&!WEB_OFF.has(p.id);
