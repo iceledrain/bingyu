@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.18';</script>
+<script>window.BYJ_VER='2026.12.26.19';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1554,7 +1554,9 @@ function buildCtx(t,o={}){
       ?`视频电话。第一行用（）写镜头里你的样子，下面写你说的话，一句一行。要挂就写 [挂断]。`
       :`语音电话，只写你说出口的话，一句一行。要挂就写 [挂断]。`);
   }else if(mode==='offline'){
-    rules.push(`${group?cname:'你'}和${me.name}现在面对面。`,`写成小说，叙述里${cname}用第三人称，${me.name}用「你」。引号里是${cname}亲口说的话，${group?'各自':''}自称「我」，不叫自己的名字。`,`${me.name}的部分留给${me.name}写。`);
+    rules.push(`${group?cname:'你'}和${me.name}现在面对面。`,`写成小说，叙述里${cname}用第三人称，${me.name}用「你」。引号里是${cname}亲口说的话，${group?'各自':''}自称「我」，不叫自己的名字。`,`${me.name}的部分留给${me.name}写。`,`人称别读反：${me.name}发来的话，是${me.name}站在自己这边写的，里面的「我」是${me.name}，「你」是${group?`${me.name}正对着的那个人`:cname}。轮到你写叙述，「你」才是${me.name}。`);
+    // 她写的「我」是她、「你」是他；他写叙述时正好反过来。挨着她那句再说一遍，不然走久了会读反
+    if(curNarr[curNarr.length-1]?.from==='me')tail.push(`【人称】${me.name}下面写的「我」是${me.name}，「你」是${group?`${me.name}正对着的那个人`:cname}。谁做的动作就算谁的，别对调。`);
     {      const ln=curNarr[curNarr.length-1];if(ln&&ln.from!=='me')tail.push(`【接着写】${me.name}这轮没写，接着往后写。`)}
     {const phAll=t.msgs.filter((m,i)=>!m.recalled&&!isPeek(m)&&!isMark(m)&&(m.type!=='narr'||i<=curAt));let ph=phAll.filter(m=>hist.includes(m));if(ph.length<30)ph=phAll.slice(-30);
       const old=ph.some(m=>m.type==='narr'),who1=m=>m.from==='me'?me.name:charById(m.from)?.name||'?';let seg='';
