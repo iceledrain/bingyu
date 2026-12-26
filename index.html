@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.15';</script>
+<script>window.BYJ_VER='2026.12.26.16';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -138,7 +138,7 @@ html.wp .aside>p{color:#fff;text-shadow:var(--gt)}
 .empty{text-align:center;color:var(--muted);padding:44px 12px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .empty big{font:400 26px var(--display);color:var(--ink)}
 .chat{gap:10px}
-.msg,.narr,.stamp,[data-hold]{-webkit-touch-callout:none}[data-hold]{-webkit-user-select:none;user-select:none}
+.msg,.narr,.stamp,.aside,[data-hold]{-webkit-touch-callout:none}.chat [data-mi]{-webkit-user-select:none;user-select:none}[data-hold]{-webkit-user-select:none;user-select:none}
 .msg{display:flex;gap:8px;align-items:flex-start}
 .msg.me{justify-content:flex-end}
 .msg .who{font-size:11.5px;color:var(--muted);margin:0 0 2px 4px}
@@ -1166,7 +1166,7 @@ function tapPhrase(b){const d=b.dataset||{},home=b.closest('#home');
   const k=Math.max(0,[...box.querySelectorAll(d.a?`[data-a="${d.a}"]`:b.tagName)].filter(x=>d.a||!x.dataset.a).indexOf(b)),n=d.a in tapIx?tapIx[d.a]:tapHash(b.tagName+(b.getAttribute('class')||''));
   const w=TW[(n*131+k*37)%TW.length];return b.matches('.ion.on')?w.map((x,i)=>[w[w.length-1-i][0],x[1],x[2]]):w}
 const tapOn=()=>S.look.sfx!=='off';
-document.addEventListener('click',e=>{if(!e.isTrusted||!tapOn())return;const b=e.target.closest?.('button,[data-a],[role=button],a[href],summary,label,select,input[type=checkbox],input[type=radio],input[type=file]');if(!b||b.disabled||e.target.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file])')||b.tagName==='LABEL'&&!b.querySelector('[type=checkbox],[type=radio],[type=file]')||b.closest('.voice,[data-a=tryVoice],[data-a=testTts],[data-a=lookSfx]')||call||vAudio&&!vAudio.paused)return;TAP.play(tapPhrase(b))},true);
+document.addEventListener('click',e=>{if(!e.isTrusted||!tapOn())return;const b=e.target.closest?.('button,[data-a],[role=button],a[href],summary,label,select,input[type=checkbox],input[type=radio],input[type=file]');if(!b||b.disabled||e.target.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file])')||b.tagName==='LABEL'&&!b.querySelector('[type=checkbox],[type=radio],[type=file]')||b.closest('.voice,[data-a=msg],[data-a=tryVoice],[data-a=testTts],[data-a=lookSfx]')||call||vAudio&&!vAudio.paused)return;TAP.play(tapPhrase(b))},true);
 setTimeout(()=>{if(tapOn())TAP.load()},1200);
 homeEl.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;hpOff();const d=hpD={id:e.pointerId,x:e.clientX,y:e.clientY};if(!hpEd)d.lt=setTimeout(()=>{if(hpD===d&&!isOpen()){d.lp=1;hpEdit(true)}},480)},{passive:true});
 homeEl.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1812,9 +1812,9 @@ function msgsHTML(t){
     return h;
 }
 {let timer,fired=false,sx=0,sy=0;
- const open=el=>{fired=true;closeSheet();if(el.dataset.hold)A[el.dataset.hold](el);else A.msg({dataset:{i:el.dataset.mi}})};
+ const open=el=>{fired=true;closeSheet();if(el.dataset.hold)A[el.dataset.hold](el);else A.msg({dataset:{i:el.dataset.mi},hold:1})};
  const down=e=>{fired=false;clearTimeout(timer);const el=e.target.closest?.('[data-hold],[data-mi]');if(!el||(!el.dataset.hold&&cur()?.v!=='chat'))return;
-   sx=e.clientX||0;sy=e.clientY||0;timer=setTimeout(()=>open(el),480)};
+   sx=e.clientX||0;sy=e.clientY||0;timer=setTimeout(()=>open(el),el.dataset.hold?480:600)};
  const move=e=>{if(Math.abs((e.clientX||0)-sx)>8||Math.abs((e.clientY||0)-sy)>8)clearTimeout(timer)};
  const up=()=>clearTimeout(timer);
  addEventListener('pointerdown',down,true);addEventListener('pointermove',move,true);
@@ -1864,7 +1864,7 @@ const hvDoc=h=>'<meta name="viewport" content="width=device-width,initial-scale=
 const hvBody=(m,i)=>`<div class="hvw"${m.hh?` style="height:${m.hh}px"`:''}><iframe class="hvf" sandbox="allow-scripts" scrolling="no" srcdoc="${esc(hvDoc(m.content))}"></iframe></div>`;
 function hvFit(f,w,h){const W=f.parentNode.clientWidth||1,k=w>W+1?W/w:1;f.style.width=(k<1?w:W)+'px';f.style.height=h+'px';f.style.transform=k<1?`scale(${k})`:'';f.parentNode.style.height=Math.ceil(h*k)+'px';return Math.ceil(h*k)}
 addEventListener('message',e=>{const d=e.data;if(d&&d.type==='chat-input-fill'&&typeof d.text==='string'){const f=[...document.querySelectorAll('iframe.hvf')].some(f=>f.contentWindow===e.source),I=$('#msgIn');if(f&&I){I.value=d.text;I.dispatchEvent(new Event('input',{bubbles:true}))}return}if(!d||(d.hv!==1&&d.hv!==2))return;for(const f of document.querySelectorAll('iframe.hvf'))if(f.contentWindow===e.source){const r=f.closest('[data-mi]');
-  if(d.hv===2){if(r&&cur()?.v==='chat'){closeSheet();A.msg({dataset:{i:r.dataset.mi}})}return}
+  if(d.hv===2){if(r&&cur()?.v==='chat'){closeSheet();A.msg({dataset:{i:r.dataset.mi},hold:1})}return}
   const hh=hvFit(f,Math.max(1,+d.w||0),Math.max(20,+d.h||0)),m=r&&thread(cur()?.id)?.msgs[+r.dataset.mi];if(m&&m.type==='html')m.hh=hh}});
 async function reply(t,extra,stamps,free){
   if(busy.has(t.id)||blockedT(t))return;busy.add(t.id);const sc={off:0};STOP.set(t.id,sc);onThreadUpdate(t);
@@ -2797,6 +2797,8 @@ const A={
     const plain=m.type!=='sticker'&&m.type!=='sys'&&m.type!=='fwd'&&m.type!=='file'&&!m.recalled;
     if(cur().sel){const L=cur().sel,k=L.indexOf(i);if(k<0)L.push(i);else L.splice(k,1);render(true);return}
     if(S.look.cs==='new'&&plain&&m.img&&(m.type==='pic'||m.type==='img')&&el.classList?.contains('pmsg')){pvOpen(i);return}
+    // 轻点不出菜单，按住才出；图片轻点就是看大图
+    if(!el.hold){if(plain&&m.img&&(m.type==='pic'||m.type==='img'))A.picView(el);return}
     const L=[],x=`data-i="${i}"`;if(plain&&m.img&&(m.type==='pic'||m.type==='img'))L.push(['picView',m.vid?tr('播放','Play'):tr('看大图','View Photo'),x]);if(m.recalled&&m.was)L.push(['mReEdit',tr('重新编辑','Edit Again'),x]);
     // 顺序：复制、编辑、换句、删掉。会动到下面内容的放后面
     if(plain&&String(m.content||'').trim())L.push(['mCopy',tr('复制','Copy'),x]);if(canEdit(m))L.push(['mEdit',tr('编辑','Edit'),x]);if(m.type!=='sys'&&!m.recalled&&!blockedT(t))L.push(['mRegen',tr('换句','Regenerate'),x]);L.push(['mDelAfter',tr('删掉','Delete'),x]);
