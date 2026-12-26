@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.3';</script>
+<script>window.BYJ_VER='2026.12.26.4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1270,8 +1270,10 @@ function normalize(msgs){
 const num=v=>v===null||v===undefined||v===''||isNaN(+v)?null:+v;
 const isMM=model=>/minimax-m(3\.1|4)/i.test(model||''),mmEff=model=>/minimax-m4/i.test(model||'')?'high':'low';
 const EFFS=['low','medium','high','xhigh','max'];
-// GLM 5.2 只有三档：不想、高、最高（低和中在它那边都算高），不说就是最高。默认：手机上聊天不想，见面写长的才想
-const isG52=m=>/(?:^|\/)glm-5\.2(?!\d)/i.test(m||''),g52Eff=(p,eff,o)=>p.effort==='none'||!o.thoughts?'none':eff?(eff==='max'||eff==='xhigh'?'max':'high'):o.meet?'high':'none';
+// 不说就使劲想的那几家，默认都压到最低：能关的关掉，关不掉的用「低」。她自己选了档就照她的
+const EFK={off:[['','不想（默认）'],['high','高'],['max','最高']],m3:[['','不想（默认）'],['high','想']],k3:[['','低（默认）'],['high','高'],['max','最高']],gm:[['','低（默认）'],['medium','中'],['high','高']],'':[['','默认'],['low','低'],['medium','中'],['high','高'],['xhigh','超高'],['max','最高']]};
+const isG52=m=>/glm-5\.2(?!\d)/i.test(m||''),effKind=p=>{const m=p?.model||'';return/claude/i.test(m)?'':isG52(m)?'g52':/minimax-m3(?![.\d])/i.test(m)?'m3':/kimi-k3/i.test(m)?'k3':/gemini-[3-9]/i.test(m)?'gm':isDS(p)?'ds':''},effList=p=>{const k=effKind(p);return EFK[k==='g52'||k==='ds'?'off':k]};
+const effLv=(k,e,th)=>{const lo=k==='k3'||k==='gm'?'low':'none';if(!th||!EFFS.includes(e))return lo;if(lo==='low'&&e==='low')return lo;if(k==='gm')return e==='medium'?e:'high';return e==='max'||e==='xhigh'?(k==='m3'?'high':'max'):'high'},effNow=p=>{const k=effKind(p),e=p.effort||'';if(!k)return e;const v=effLv(k,e,1);return v==='none'||v==='low'?'':v};
 const rzOf=d=>d.reasoning_content||(typeof d.reasoning==='string'?d.reasoning:'')||(Array.isArray(d.reasoning_details)?d.reasoning_details.map(x=>x?.text||'').join(''):'')||'';
 const antCur=m=>/claude-(opus|sonnet|haiku|fable|mythos)-(5|4-[78])/.test(m||'');
 const antHdr=(base,key,old)=>/anthropic\.com/.test(base)?{'x-api-key':key,'anthropic-version':old?'2023-06-01':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+key};
@@ -1319,7 +1321,7 @@ async function callAI0(system,messages,o={}){
   if(!model)throw new Error('没填模型');
   if(!base)throw new Error('没填地址');
   const fx=p.fix?.model===model?p.fix:{},temp='temp' in fx?fx.temp:o.temp??num(p.temp),topP=fx.noTopP?null:num(p.topP),topK=fx.noTopK?null:num(p.topK),max=Math.min(o.max!=null?o.max+4096:(num(p.maxTokens)||2048),+fx.cap||Infinity);
-  const ef0=(o.thoughts||o.cache===2&&/claude/i.test(model))&&EFFS.includes(p.effort)?p.effort:'',eff=fx.noEff?'':fx.eff&&EFFS.indexOf(ef0)>EFFS.indexOf(fx.eff)?fx.eff:ef0;
+  const ef0=(o.thoughts||o.cache===2&&/claude/i.test(model))&&EFFS.includes(p.effort)?p.effort:'',eff=fx.noEff?'':fx.eff&&EFFS.indexOf(ef0)>EFFS.indexOf(fx.eff)?fx.eff:ef0,ek=effKind({base,model}),lv0=ek&&!fx.noEff?effLv(ek,p.effort,o.thoughts):'',lv=fx.eff&&lv0==='max'?fx.eff:lv0;
   const m=normalize(messages);if(!canSee(model))m.forEach(x=>{if(x.imgs?.length){x.imgs=[];x.content=x.content||'（图片）'}});let res,glm=null,web=0,gid='';
   const ckK=(o.thoughts||o.cache)&&/claude/i.test(model)?(o.who||whoOf(system))+'|'+model+'|'+base+(o.cache===1?'|call':''):'',t0=Date.now(),ccS={type:'ephemeral',...(p.cache==='5m'?{}:{ttl:'1h'})},hot=!!ccS.ttl&&t0-(LAST.get(ckK)||0)<4*60e3,ccE=hot?{type:'ephemeral'}:ccS;let ka=null;
   const mark=(M,lo)=>{const i=M.length-2-(o.back||0),h=i>=lo?M[i]:null,a=i>lo&&typeof M[i-1].content==='string'&&(!hot||M[i-1].content.length<=300)?M[i-1]:null,cc=(x,c)=>{if(typeof x.content==='string')x.content=[{type:'text',text:x.content,cache_control:c}];else x.content[x.content.length-1].cache_control=c};
@@ -1329,12 +1331,11 @@ async function callAI0(system,messages,o={}){
     if(p.provider==='openai'){
       const b={model,max_tokens:max,...(p.stream?{stream:true,stream_options:{include_usage:true}}:{}),...(isKimi(base)?{prompt_cache_options:{mode:'implicit',ttl:p.cache==='1h'?'1h':'5m'}}:{}),messages:[{role:'system',content:system},...m.map(x=>({role:x.role,content:x.imgs&&x.imgs.length?[{type:'text',text:x.content},...x.imgs.map(u=>({type:'image_url',image_url:{url:u}}))]:x.content}))]};if(temp!==null)b.temperature=temp;if(topP!==null)b.top_p=topP;if(topK!==null)b.top_k=topK;
       if(ckK)b.messages[0].content=sysBlocks(system,ccS,mark(b.messages,1).a);
-      if(isG52(model)){if(!fx.noEff)b.reasoning_effort=g52Eff(p,eff,o)}else if(isMM(model))b.reasoning_effort=eff||mmEff(model);else if(eff)b.reasoning_effort=eff==='max'&&!/claude/i.test(model)&&!isDS(p)?'xhigh':eff;
-      if(isDS(p)&&!o.thoughts)b.thinking={type:'disabled'};
+      if(ek){if(!lv);else if(ek==='m3')b.thinking={type:lv==='none'?'disabled':'adaptive'};else if(ek==='ds'&&lv==='none')b.thinking={type:'disabled'};else b.reasoning_effort=lv}else if(isMM(model))b.reasoning_effort=eff||mmEff(model);else if(eff)b.reasoning_effort=eff==='max'&&!/claude/i.test(model)?'xhigh':eff;
       if(!o.noWeb&&webOk(p)&&system.includes(WEB_SAY)){web=1;b.tools=[{type:'deepseek_web_search'}]}
       if(isGLM(base)){delete b.stream;delete b.stream_options;delete b.top_k;delete b.reasoning_effort;['temperature','top_p'].forEach(k=>{if(b[k]!=null)b[k]=Math.min(Math.max(b[k],.01),1)});
         const gv=+(model.match(/^glm-(\d+(?:\.\d+)?)/i)||[])[1]||0;
-        if(gv>=5.2){if(!fx.noEff)b.reasoning_effort=isG52(model)?g52Eff(p,eff,o):eff?{low:'low',xhigh:'max',max:'max'}[eff]||'high':'low'}else if(!o.thoughts)b.thinking={type:'disabled'};
+        if(gv>=5.2){if(!fx.noEff)b.reasoning_effort=ek==='g52'?lv:eff?{low:'low',xhigh:'max',max:'max'}[eff]||'high':'low'}else if(!o.thoughts)b.thinking={type:'disabled'};
         if(gv>=5.3||b.reasoning_effort&&b.reasoning_effort!=='none'||o.thoughts)b.max_tokens=Math.min(Math.max(b.max_tokens,16384),+fx.cap||Infinity);
         const H={Authorization:'Bearer '+key};
         res=await fetch(base+'/async/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...H},body:JSON.stringify(b),signal:sig});
@@ -1348,7 +1349,7 @@ async function callAI0(system,messages,o={}){
       }else res=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(b),signal:sig});
     }else if(p.provider==='gemini'){
       const g={maxOutputTokens:max};if(temp!==null)g.temperature=temp;if(topP!==null)g.topP=topP;if(topK!==null)g.topK=topK;
-      if(eff)g.thinkingConfig=/gemini-2\.5/i.test(model)?{thinkingBudget:{low:1024,medium:8192,high:24576}[eff]||32768}:{thinkingLevel:eff==='low'||eff==='medium'?eff:'high'};
+      if(ek==='gm'){if(lv)g.thinkingConfig={thinkingLevel:lv}}else if(eff)g.thinkingConfig=/gemini-2\.5/i.test(model)?{thinkingBudget:{low:1024,medium:8192,high:24576}[eff]||32768}:{thinkingLevel:eff==='low'||eff==='medium'?eff:'high'};
       res=await fetch(`${base}/models/${encodeURIComponent(model)}:${p.stream?'streamGenerateContent?alt=sse&':'generateContent?'}key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:m.map(x=>({role:x.role==='user'?'user':'model',parts:[{text:x.content},...(x.imgs||[]).map(u=>({inlineData:{mimeType:u.slice(5,u.indexOf(';')),data:u.split(',')[1]}}))]})),generationConfig:g,
           safetySettings:['HARASSMENT','HATE_SPEECH','SEXUALLY_EXPLICIT','DANGEROUS_CONTENT'].map(c=>({category:'HARM_CATEGORY_'+c,threshold:'BLOCK_ONLY_HIGH'}))}),signal:sig});
@@ -1360,8 +1361,7 @@ async function callAI0(system,messages,o={}){
       if(eff&&(ad||/claude-opus-4-5/.test(model))){b.output_config={effort:(/claude-opus-4-5/.test(model)&&EFFS.indexOf(eff)>2)||(/claude-(opus|sonnet)-4-6/.test(model)&&eff==='xhigh')?'high':eff};if(/claude-(opus|sonnet)-4-[678]/.test(model))b.thinking={type:'adaptive'}}
       let km;if(ckK){km=mark(b.messages,0);b.system=sysBlocks(system,ccS,km.a)}
       if(isMM(model))b.output_config={effort:eff||mmEff(model)};
-      if(isG52(model)&&!fx.noEff&&g52Eff(p,eff,o)==='none')b.thinking={type:'disabled'};
-      if(isDS(p)){if(!o.thoughts)b.thinking={type:'disabled'};else if(eff&&!b.output_config)b.output_config={effort:eff}}
+      if(lv&&ek!=='gm'&&ek!=='k3'){if(lv==='none')b.thinking={type:'disabled'};else if(ek==='m3')b.thinking={type:'adaptive'};else if(ek==='ds')b.output_config={effort:lv}}
       const samp=!cur&&(!b.thinking||b.thinking.type==='disabled')&&temp!==null;if(samp)b.temperature=Math.min(temp,1);
       const u=base.replace(/\/v1$/,'')+'/v1/messages',hd={'content-type':'application/json',...antHdr(base,key,samp),...(fb?{'anthropic-beta':'server-side-fallback-2026-07-01'}:{})};
       if(km&&ccS.ttl&&o.cache!==1&&/api\.anthropic\.com/.test(base))ka={u,hd,b,m:km.m};
@@ -1374,11 +1374,11 @@ async function callAI0(system,messages,o={}){
   if(res.ok&&data.error&&!data.choices?.length&&!data.content?.length&&!data.candidates){const er=new Error('接口出错：'+(data.error.message||data.error.type||''));er.status=503;throw er}
   if(!res.ok){const msg=String(data.error?.message||data.message||JSON.stringify(data).slice(0,160));
     if(web&&(res.status===400||res.status===403)&&/web.?search|tool/i.test(msg)){WEB_OFF.add(p.id);return callAI(system,messages,o)}
-    if(res.status===400&&!o._fix&&(/temperature|top_?p|top_?k|max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)||((eff||isG52(model))&&/effort|thinking|reasoning/i.test(msg)))){const P=apiById(p.id),f={...(P?.fix?.model===model?P.fix:{}),model};let why='';
+    if(res.status===400&&!o._fix&&(/temperature|top_?p|top_?k|max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)||((eff||lv)&&/effort|thinking|reasoning/i.test(msg)))){const P=apiById(p.id),f={...(P?.fix?.model===model?P.fix:{}),model};let why='';
       if(/temperature/i.test(msg)&&temp!==null){const one=/only\s*1\b|must\s*be\s*1\b|only\s*(the\s*)?default\s*\(?1|1\s*is\s*the\s*only/i.test(msg);f.temp=one?1:null;why=one?'温度只能是 1':'不能设温度';if(P&&one)P.temp=1}
       if(/top_?p/i.test(msg)&&topP!==null){f.noTopP=true;why=why||'不能设 top_p'}
       if(/top_?k/i.test(msg)&&topK!==null){f.noTopK=true;why=why||'不能设 top_k'}
-      if((eff||isG52(model))&&/effort|thinking|reasoning/i.test(msg)){if(EFFS.indexOf(eff)>2){f.eff='high';why=why||'思考深度最高只到「高」'}else{f.noEff=true;why=why||'不能设思考深度'}}
+      if((eff||lv)&&/effort|thinking|reasoning/i.test(msg)){if(EFFS.indexOf(eff)>2){f.eff='high';why=why||'思考深度最高只到「高」'}else{f.noEff=true;why=why||'不能设思考深度'}}
       if(/max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(msg)){const cap=Math.max(0,...(msg.replace(/(\d),(?=\d{3})/g,'$1').match(/\d+/g)||[]).map(Number).filter(n=>n>=256&&n<max));if(cap){f.cap=cap;why=why||'最大长度只到 '+cap}}
       if(why){if(P){P.fix=f;save()}return callAI(system,messages,{...o,_fix:1})}}
     if(isGLM(base)){const c=+data.error?.code||0,G={1000:'Key 不对，检查一下',1001:'Key 没带上，检查一下',1003:'Key 过期了，去智谱后台重新生成',1113:'智谱账户欠费了，去充一下',1211:'没有这个模型，检查模型名',1212:'这个模型不能这样用，换一个',1220:'这个 Key 没有权限用它',1261:'内容太长了，把记忆条数调小一点',1301:'被智谱的内容审核拦了，换个说法',1302:'发太快被限流了，等几秒再发',1305:'这个模型现在人太多，稍后再试',1309:'编码套餐到期了',1311:'你的套餐用不了这个模型，换一个',1315:'这个 Key 是企业编程套餐专用的，换一个普通的 Key'};
@@ -1846,7 +1846,7 @@ async function reply(t,extra,stamps,free){
     if(stamps&&[...t.msgs].reverse().find(m=>m.type!=='sys')?.from==='me')return;
     if(t.mode!=='offline')await meetSum(t);
     await linkLoad(t);if(sc.off)return;const ctx=buildCtx(t,{ev:1,pro:!!extra}),at=t.msgs.length,tg=extra?{tag:'auto'}:{};if(extra)ctx.msgs.push({role:'user',content:extra});
-    const offMax=ctx.mode!=='offline'?{}:!(num(S.offline.words)>0)?{meet:1}:{meet:1,max:Math.max((num(api()?.maxTokens)||2048)-4096,Math.round((num(S.offline.words)||1000)*3)+2000)};
+    const offMax=ctx.mode==='offline'&&num(S.offline.words)>0?{max:Math.max((num(api()?.maxTokens)||2048)-4096,Math.round((num(S.offline.words)||1000)*3)+2000)}:{};
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off||blockedT(t))return;
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（写到一半断了，从断的那个字接着写。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
@@ -2712,7 +2712,7 @@ apiEdit(v){
     <label class="f">地址<input type="url" id="a-base" data-s="api" data-k="base" value="${esc(p.base)}" autocomplete="off"></label>${dsBal(p)}</div>
   <div class="panel"><h2>模型<button class="tb" data-a="fetchModels">拉取</button></h2>
     <input type="text" id="a-model" data-s="api" data-k="model" value="${esc(p.model)}" autocomplete="off" aria-label="模型">
-    <label class="f">思考<select id="a-eff" data-s="api" data-k="effort">${(isG52(p.model)?[['','默认（聊天不想，见面想）'],['none','不想'],['high','高'],['max','最高']]:[['','默认'],['low','低'],['medium','中'],['high','高'],['xhigh','超高'],['max','最高']]).map(([k,l])=>`<option value="${k}" ${(isG52(p.model)?{low:'high',medium:'high',xhigh:'max'}[p.effort]||p.effort||'':p.effort||'')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
+    <label class="f">思考<select id="a-eff" data-s="api" data-k="effort">${effList(p).map(([k,l])=>`<option value="${k}" ${effNow(p)===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
   <button class="tb" data-a="apiMore" style="align-self:center">${v.more?'收起':'更多'}</button>
   ${v.more?`<div class="panel"><h2>输出</h2><div class="seg">${[[false,'非流式'],[true,'流式']].map(([k,l])=>`<button class="${!!p.stream===k?'on':''}" data-a="setStream" data-v="${k?1:''}">${l}</button>`).join('')}</div></div>
   ${isKimi(p.base)||/claude/i.test(p.model||'')?`<div class="panel"><h2>缓存</h2><div class="seg">${[['5m','5分'],['1h','1时']].map(([k,l])=>`<button class="${(['5m','1h'].includes(p.cache)?p.cache:/claude/i.test(p.model||'')?'1h':'5m')===k?'on':''}" data-a="setCache" data-v="${k}">${l}</button>`).join('')}</div>
