@@ -1153,7 +1153,7 @@ const hpHid=id=>(S.look.hid||[]).includes(id),hpL=()=>hpEd?HP:HP.filter(id=>!hpH
 const hpIcons=L=>`<nav class="icons" aria-label="应用">${L.map(id=>safe(()=>appIcon(APPS.find(a=>a.id===id)))).join('')}</nav>`;
 const hpOff=()=>{clearTimeout(hpD?.lt);hpD=null};
 function hpEdit(on){if(hpEd===on)return;hpEd=on;homeEl.classList.toggle('ed',on)}
-function hpTog(b){const id=b.dataset.id,H=S.look.hid||(S.look.hid=[]),i=H.indexOf(id);if(i<0)H.push(id);else H.splice(i,1);b.classList.toggle('off',i<0);if(S.look.sfx!=='off')sfx(S.look.sfx||'drop');save()}
+function hpTog(b){const id=b.dataset.id,H=S.look.hid||(S.look.hid=[]),i=H.indexOf(id);if(i<0)H.push(id);else H.splice(i,1);b.classList.toggle('off',i<0);save()}
 function hpMove(e){const d=hpD;if(d&&e.pointerId===d.id&&!d.lp&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8)hpOff()}
 function hpEnd(e){const d=hpD;if(!d||e.pointerId!==d.id)return;hpOff();if(d.lp){hpNo=performance.now();if(d.re||S.look.hid?.length)renderHome()}}
 function appIcon(a){const n=a.id==='messages'?S.threads.reduce((s,t)=>s+(t.unread||0),0):a.id==='letters'?ltNew().length:0;
@@ -1279,22 +1279,11 @@ const KAO=["^_^", "ovo", "(☆_☆)", "(´-ω-`)", "⁄(⁄ ⁄ ⁄ω⁄ ⁄ ⁄
 const kaoN=x=>String(x||'').normalize('NFKC').replace(/\s/g,'').toLowerCase(),kaoB=x=>kaoN(x).replace(/[()]/g,'');
 const kaoFix=x=>{x=String(x||'').trim();if(!x)return'';if(KAO.includes(x))return x;const n=kaoN(x),b=kaoB(x);return KAO.find(k=>kaoN(k)===n)||b.length>1&&KAO.find(k=>kaoB(k)===b)||''};
 const kaoOf=c=>kaoFix(c?.mood);
-let sfxAC;
-function sfx(k){if(!k||k==='off')return;try{sfxAC=sfxAC||new (window.AudioContext||window.webkitAudioContext)();if(sfxAC.state==='suspended')sfxAC.resume()}catch(e){return}
-  if(k==='mix')k=['drop','ice','bubble'][Math.floor(Math.random()*3)];
-  const A=sfxAC,t=A.currentTime,v=.92+Math.random()*.16;
-  const tone=(type,f0,f1,dur,gain,dl=0)=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f0*v,t+dl);o.frequency.exponentialRampToValueAtTime(f1*v,t+dl+dur);
-    g.gain.setValueAtTime(.0001,t+dl);g.gain.exponentialRampToValueAtTime(gain,t+dl+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dl+dur);o.connect(g).connect(A.destination);o.start(t+dl);o.stop(t+dl+dur+.03)};
-  if(k==='drop'){tone('sine',520,1500,.09,.28);tone('sine',760,1900,.07,.07,.1)}
-  else if(k==='ice'){tone('triangle',2650,2550,.26,.12);tone('sine',3950,3850,.18,.05);tone('triangle',2300,2220,.2,.07,.07)}
-  else{tone('sine',280,900,.12,.26);tone('sine',420,1150,.1,.1,.09)}}
 homeEl.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;hpOff();const d=hpD={id:e.pointerId,x:e.clientX,y:e.clientY};if(!hpEd)d.lt=setTimeout(()=>{if(hpD===d&&!isOpen()){d.lp=1;hpEdit(true)}},480)},{passive:true});
 homeEl.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('pointermove',hpMove,{passive:true});addEventListener('pointerup',hpEnd);addEventListener('pointercancel',hpEnd);
 addEventListener('click',e=>{if(!e.target.closest?.('#home'))return;const no=hpNo&&performance.now()-hpNo<250;if(!no&&!hpEd)return;e.stopImmediatePropagation();e.preventDefault();if(no)return;
   const b=e.target.closest('.ic-app');if(b)hpTog(b);else{hpEdit(false);renderHome()}},true);
-document.addEventListener('click',e=>{if(e.target.closest('#home .hav,#home .hl2 button')&&S.look.sfx!=='off')sfx('bubble')},true);
-document.addEventListener('click',e=>{if(e.target.closest('#home .ic-app')&&S.look.sfx!=='off')sfx(S.look.sfx||'drop')},true);
 
 function fitHome(){document.querySelectorAll('#home .hm').forEach(hm=>{const kids=[...hm.children];kids.forEach(c=>c.style.zoom='');
   for(let i=0;i<4&&hm.scrollHeight>hm.clientHeight;i++){
