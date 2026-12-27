@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.24';</script>
+<script>window.BYJ_VER='2026.12.26.25';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1570,7 +1570,7 @@ function buildCtx(t,o={}){
     {const lastReal=[...t.msgs].reverse().find(m=>m.type!=='sys');if(lastReal?.type==='narr')tail.push('刚见完面，现在是在手机上。')}
     const hs=n=>[...n].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),st=allStickers().map(s=>s.name).filter(Boolean).sort((x,y)=>hs(x)-hs(y)||(x<y?-1:1)).slice(0,300);
     const inv=group?S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id)).map(c=>c.name):[];
-    rules.push('可以单独一行写：[图片:内容] [语音:内容] '+(st.length?'[表情:名字]（有：'+st.join('、')+'） ':'')+(group?'[定位:地点] [退群]'+(inv.length?' [邀请:名字]（能拉：'+inv.join('、')+'）':''):'[拍一拍] [定位:地点] [语音通话] [视频通话]'));
+    rules.push('可以单独一行写：[图片:内容] [语音:内容] '+(st.length?'[表情:名字]（有：'+st.join('、')+'） ':'')+(group?'[定位:地点] [退群]'+(inv.length?' [邀请:名字]（能拉：'+inv.join('、')+'）':''):'[红包:金额:一句话] [转账:金额] [拍一拍] [定位:地点] [语音通话] [视频通话]'));
     if(!group&&webOk(api(t.id)))rules.push(`${WEB_SAY}`);
   }
   if(!group&&mode!=='call')rules.push('最后一行写 [心情:颜文字]，从这些里挑：'+KAO.join('、'));
@@ -1619,7 +1619,7 @@ function splitStickers(line){const out=[];let rest=line;const re=/\[(sticker|表
     else if(k==='图片'||k==='照片')out.push({type:'pic',content:v});
     else if(k==='语音')out.push({type:'voice',content:v,dur:voiceDur(v)});
     else if(k==='分享歌曲'){}
-    else if(k==='转账'){}else if(k==='红包'){const p=v.split(/[:：]/),a=Math.round((parseFloat(String(p[0]).replace(/[^\d.]/g,''))||5.2)*100)/100;out.push({type:k==='红包'?'hb':'tf',amt:Math.min(Math.max(.01,a),200000),content:p.slice(1).join('：').trim().slice(0,40)||(k==='红包'?'恭喜发财':''),state:'new'})}
+    else if(k==='转账'||k==='红包'){const p=v.split(/[:：]/),a=Math.round((parseFloat(String(p[0]).replace(/[^\d.]/g,''))||5.2)*100)/100;out.push({type:k==='红包'?'hb':'tf',amt:Math.min(Math.max(.01,a),200000),content:p.slice(1).join('：').trim().slice(0,40)||(k==='红包'?'恭喜发财':''),state:'new'})}
     else if(k==='给骨头'||k==='给糖'){const p=v.split(/[:：]/),a=Math.round(parseFloat(String(p[0]).replace(/[^\d.]/g,''))||0);if(a>0)out.push({type:'candy',amt:Math.min(a,999),content:p.slice(1).join('：').trim().slice(0,40)})}
     rest=rest.slice(m.index+m[0].length)}
   rest=hit?cl(rest):rest.trim();if(rest)out.push({type:'text',content:rest});return out}
