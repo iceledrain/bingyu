@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.30.2';</script>
+<script>window.BYJ_VER='2026.12.29.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -112,7 +112,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .filebtn{position:relative;overflow:hidden;display:inline-block}
 .filebtn input{position:absolute;inset:0;opacity:0;font-size:0}
 html.wp .aside>p{color:#fff;text-shadow:var(--gt)}
-.aside{margin:0;padding:0 30px}.aside>p{font-size:13.5px;line-height:1.85;color:var(--muted);text-align:center;white-space:pre-wrap}.aside.lg{padding:0 22px}.aside.lg>p{text-align:left;font-size:14.5px}
+.aside{margin:0;padding:0 30px}.aside>p{font-size:13.5px;line-height:1.85;color:var(--muted);text-align:center;white-space:pre-wrap}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:11px;color:var(--muted);font-size:13.5px}
 .seg button.on{background:var(--panel);color:var(--deep);font-weight:600;box-shadow:0 1px 4px rgba(116,116,116,.15)}
@@ -1573,7 +1573,6 @@ function buildCtx(t,o={}){
     const inv=group?S.chars.filter(c=>visible(c)&&!chars.some(y=>y.id===c.id)).map(c=>c.name):[];
     rules.push('可以单独一行写：[图片:内容] [语音:内容] '+(st.length?'[表情:名字]（有：'+st.join('、')+'） ':'')+(group?'[定位:地点] [退群]'+(inv.length?' [邀请:名字]（能拉：'+inv.join('、')+'）':''):'[红包:金额:一句话] [转账:金额] [拍一拍] [定位:地点] [语音通话] [视频通话]'));
     if(!group&&mode==='online')rules.push('颜文字随便用：'+KAO.join('、'));
-    if(!group&&mode==='online'&&!S.chat.noAside)rules.push((S.chat.aside==='s'?`每次回复都带一两处描写，单独一行写 [旁白:内容]，穿插在消息中间：${cname}这会儿的动作、神情、身边的样子，一两句，用第三人称。`:`每次回复都带描写，像写小说，写成 [旁白:内容]，单独成段，穿插在消息中间，一共一到三段，每段一百到两百字：${cname}在哪、在做什么，动作、神情、身边的声音光线，看到消息时心里怎么想、为什么这样回。用第三人称，写具体，不重复前面写过的。发出去的消息照旧一行一个气泡，别写进描写里。`)+`两个人不在一处，${me.name}在做什么不写。`);
     if(!group&&webOk(api(t.id)))rules.push(`${WEB_SAY}`);
   }
   if(mode!=='call')for(const x of fxAsk())rules.push(mac(x));
@@ -1773,7 +1772,7 @@ function bubble(t,m,i){if(S.fix?.length&&(m.type||'text')==='text'&&m.content&&!
   if(isQuiet(m))return'';
   if(m.type==='sys'){const pk=peekOf(m);return`${pk?`<button class="stamp" data-mi="${i}" data-a="pkTap" data-i="${i}">${esc(m.content)}</button>${m.po?pkList(pk):''}`:`<div class="stamp${m.why!=null?' fr':''}" data-mi="${i}">${esc(m.nudge?nudgeTx(m):m.content)}${m.why?'\n「'+esc(m.why)+'」':''}</div>`}${m.letter?`<div class="letter">${esc(m.letter)}</div>`:''}`}
   const mine=m.from==='me',c=mine?null:charById(m.from),grp=t.type==='group';
-  if(m.type==='aside')return`<div class="aside${String(m.content).length>45?' lg':''}" data-mi="${i}" data-a="msg" data-i="${i}"><p>${esc(m.content)}</p></div>`;
+  if(m.type==='aside')return`<div class="aside" data-mi="${i}" data-a="msg" data-i="${i}"><p>${esc(m.content)}</p></div>`;
   if(m.type==='narr'){return`<button class="narr${mine?' me':''}" data-mi="${i}" data-a="msg" data-i="${i}">${esc(fxSee(m.content,mine))}</button>`}
   const inner=m.type==='sticker'?(()=>{const s=findSticker(m.content);return`<button class="stk" data-a="msg" data-i="${i}">${s?`<img src="${esc(s.src)}" alt="${esc(m.content)}">`:`<span class="bub">[${esc(m.content)}]</span>`}</button>`})()
     :richBody(t,m,i,mine);
@@ -2723,7 +2722,7 @@ settings(v){
     <div class="btns"><button class="btn red" data-a="resetAll">清空</button></div>`};
 },
 chatPrefs(){const C=S.chat,o=S.offline,r=(l,id,a,b,st,s1,k,v)=>`<label class="f">${l}<span class="inline"><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" data-s="${s1}" data-k="${k}" value="${v}"><output>${v}</output></span></label>`;
-  return{title:'聊天设置',body:`<div class="panel"><h2>线上描写</h2><div class="chips">${[['','关'],['s','短'],['l','长']].map(([k,n])=>`<button class="${(C.noAside?'':C.aside==='s'?'s':'l')===k?'on':''}" data-a="asideSw" data-v="${k}">${n}</button>`).join('')}</div></div><div class="panel">${r('记忆','ch-ctx',6,200,2,'chat','ctx',C.ctx)}${r('世界书','b-scan',1,30,1,'chat','scan',num(C.scan)||8)}${r('朋友圈','ch-post',1,30,1,'chat','postDays',C.postDays||4)}
+  return{title:'聊天设置',body:`<div class="panel">${r('记忆','ch-ctx',6,200,2,'chat','ctx',C.ctx)}${r('世界书','b-scan',1,30,1,'chat','scan',num(C.scan)||8)}${r('朋友圈','ch-post',1,30,1,'chat','postDays',C.postDays||4)}
       <label class="f hw">见面<input type="number" id="o-words" min="1" step="1" inputmode="numeric" data-s="off" data-k="words" data-null="1" value="${num(o.words)>0?o.words:''}"></label></div>`}},
 stickers(v){const G=S.stickers.groups,g=G.find(x=>x.id===v.gid)||G[0];v.gid=g?.id;
   return{title:'表情包',body:`
@@ -2984,7 +2983,6 @@ const A={
     catch(e){toast(e.message,5600)}finally{if(el.isConnected){el.disabled=false;el.textContent=lbl}}},
   async tryVoice(el){const c=charById(cur().id);el.disabled=true;try{const b=await ttsAudio((TRY_LINE.find(([re])=>re.test(langOf(c)))||[])[1]||'喂，听得到吗，是我',c);try{vAudio&&vAudio.pause()}catch(e){}vAudio=new Audio(URL.createObjectURL(b));vAudio.play()}catch(e){toast(e.message,5600)}finally{if(el.isConnected)el.disabled=false}},
   pickVoice(el){const c=el.dataset.c&&charById(el.dataset.c);if(c)(c.voice||(c.voice={})).vid=el.dataset.m;else S.media.tts.voice=el.dataset.m;save();closeSheet();render(true)},
-  asideSw(el){const v=el.dataset.v;if(v){delete S.chat.noAside;S.chat.aside=v}else S.chat.noAside=true;save();render(true)},
   imgSw(el){if(el.dataset.v)delete S.media.imgOff;else S.media.imgOff=true;save();render(true)},
   imgUse(el){S.media.imgA=el.dataset.id;save();render(true)},
   imgNew(){const id=uid();S.media.imgs.push({id,name:'生图'+(S.media.imgs.length+1),base:'',key:'',model:''});S.media.imgA=id;save();render(true)},
