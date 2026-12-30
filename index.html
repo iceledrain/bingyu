@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.26.33';</script>
+<script>window.BYJ_VER='2026.12.29.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -853,7 +853,7 @@ function mergeState(d){
   s.tok=Object.assign(def().tok,d.tok||{});if(!s.tok.by||typeof s.tok.by!=='object')s.tok.by={};
   if(!s.presets.length)s.presets=def().presets;delete s.ov;s.presets.forEach(noMk);if(!s.masks.length)s.masks=def().masks;
   if(!s.stickers||!Array.isArray(s.stickers.groups))s.stickers=def().stickers;
-  s.media={tts:Object.assign(def().media.tts,d.media?.tts||{}),imgs:Array.isArray(d.media?.imgs)?d.media.imgs:[],imgA:d.media?.imgA||'',pos:d.media?.pos||'',neg:d.media?.neg||''};{const o=d.media?.img;if(o&&(o.base||o.key)&&!s.media.imgs.length){const id=uid();s.media.imgs.push({id,name:'生图',base:o.base||'',key:o.key||'',model:o.model||''});s.media.imgA=id}}delete s.imgV;[...s.chars,...s.masks].forEach(x=>delete x.lookAuto);if(s.tok)delete s.tok.img;delete s.media.tts.group;
+  s.media={tts:Object.assign(def().media.tts,d.media?.tts||{}),imgs:Array.isArray(d.media?.imgs)?d.media.imgs:[],imgA:d.media?.imgA||'',pos:d.media?.pos||'',neg:d.media?.neg||'',...(d.media?.imgOff?{imgOff:true}:{})};{const o=d.media?.img;if(o&&(o.base||o.key)&&!s.media.imgs.length){const id=uid();s.media.imgs.push({id,name:'生图',base:o.base||'',key:o.key||'',model:o.model||''});s.media.imgA=id}}delete s.imgV;[...s.chars,...s.masks].forEach(x=>delete x.lookAuto);if(s.tok)delete s.tok.img;delete s.media.tts.group;
   s.cal=s.cal&&typeof s.cal==='object'?s.cal:{};if(!Array.isArray(s.cal.per))s.cal.per=[];delete s.cal.bills;
   if(!s.cal.oV){s.cal.oV=1;const t=ds(new Date());s.cal.per.forEach(p=>{if(p.s<=t&&p.e>t)p.o=1})}
   s.wx=s.wx&&typeof s.wx==='object'?s.wx:{};s.hol=s.hol&&typeof s.hol==='object'?s.hol:{};
@@ -2311,7 +2311,7 @@ async function fileText(f){const n=f.name||'';if(/\.(docx|html?)$/i.test(n))retu
 async function sendFile(f){const t=thread(cur()?.id);if(!t||cur().v!=='chat')return;let x=null;try{x=await fileText(f)}catch(e){}
   const fid=f.size<=4e8?uid():'';if(fid)try{await DB.set('file:'+fid,new Blob([await f.arrayBuffer()],{type:f.type||'application/octet-stream'}))}catch(e){}
   const nm=f.name||'文件';pushMine(t,{type:'file',name:nm,size:f.size,mime:f.type||'',...(fid?{fid}:{}),...(x!=null?{text:String(x)}:{}),content:nm})}
-const imgP=()=>S.media.imgs.find(x=>x.id===S.media.imgA)||S.media.imgs[0],imgOk=I=>!!(I&&(I.base||'').trim()&&(I.key||'').trim()),imgOn=()=>S.media.imgs.some(imgOk);
+const imgP=()=>S.media.imgs.find(x=>x.id===S.media.imgA)||S.media.imgs[0],imgOk=I=>!!(I&&(I.base||'').trim()&&(I.key||'').trim()),imgOn=()=>!S.media.imgOff&&S.media.imgs.some(imgOk);
 async function imgGen(prompt,I=imgP()){if(!imgOk(I))throw new Error('先填生图接口地址和 Key');let b=I.base.trim().replace(/\/+$/,'').replace(/\/images\/generations$/,'');if(!/\/v\d+$/.test(b))b+='/v1';
   let r;try{r=await fetch(b+'/images/generations',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+I.key.trim()},body:JSON.stringify({model:(I.model||'').trim()||'dall-e-3',prompt,n:1,size:'1024x1024'})})}catch(e){throw new Error('生图接口连不上：检查地址，或者这个地址不允许网页直接访问（跨域）')}
   const d=await r.json().catch(()=>null);if(!r.ok)throw new Error('生图失败：'+(d?.error?.message||d?.message||'HTTP '+r.status));const x=d?.data?.[0]||{};
@@ -2691,6 +2691,7 @@ settings(v){
   const head=tabs([['chat','聊天'],['tts','语音'],['img','生图'],['look','外观'],['data','数据']],tab);
   if(tab==='img'){const I=imgP();
     return{title:'设置',right:`<button class="tb" data-a="imgNew" aria-label="加一个">${ICONS.plus}</button>`,body:head+`
+    <div class="panel"><h2>生图</h2><div class="chips">${[['1','开'],['','关']].map(([k,n])=>`<button class="${!S.media.imgOff===!!k?'on':''}" data-a="imgSw" data-v="${k}">${n}</button>`).join('')}</div></div>
     ${S.media.imgs.length?`<div class="panel"><div class="chips">${S.media.imgs.map(x=>`<button class="${x===I?'on':''}" data-a="imgUse" data-id="${x.id}">${esc(x.name||'未命名')}</button>`).join('')}</div></div>`:''}
     ${I?`<div class="panel">
       <label class="f">名字<input type="text" id="mi-name" data-s="mimg" data-k="name" value="${esc(I.name||'')}" autocomplete="off"></label>
@@ -2982,6 +2983,7 @@ const A={
     catch(e){toast(e.message,5600)}finally{if(el.isConnected){el.disabled=false;el.textContent=lbl}}},
   async tryVoice(el){const c=charById(cur().id);el.disabled=true;try{const b=await ttsAudio((TRY_LINE.find(([re])=>re.test(langOf(c)))||[])[1]||'喂，听得到吗，是我',c);try{vAudio&&vAudio.pause()}catch(e){}vAudio=new Audio(URL.createObjectURL(b));vAudio.play()}catch(e){toast(e.message,5600)}finally{if(el.isConnected)el.disabled=false}},
   pickVoice(el){const c=el.dataset.c&&charById(el.dataset.c);if(c)(c.voice||(c.voice={})).vid=el.dataset.m;else S.media.tts.voice=el.dataset.m;save();closeSheet();render(true)},
+  imgSw(el){if(el.dataset.v)delete S.media.imgOff;else S.media.imgOff=true;save();render(true)},
   imgUse(el){S.media.imgA=el.dataset.id;save();render(true)},
   imgNew(){const id=uid();S.media.imgs.push({id,name:'生图'+(S.media.imgs.length+1),base:'',key:'',model:''});S.media.imgA=id;save();render(true)},
   imgDel(){const I=imgP();S.media.imgs=S.media.imgs.filter(x=>x!==I);S.media.imgA=S.media.imgs[0]?.id||'';save();render(true)},
