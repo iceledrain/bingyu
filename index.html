@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.29.1';</script>
+<script>window.BYJ_VER='2026.12.30.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -362,13 +362,14 @@ html.eco .bar,html.eco .call .ln{-webkit-backdrop-filter:none;backdrop-filter:no
 .wxl .wxg>.row+.row::before{left:68px}.wxl .wxg>.row[data-a=openThread]+.row::before{left:76px}.wx .wxg>.wxr+.wxr::before{left:57px}
 .wx .wxg>.row:active,.wx .wxg>.wxr:active{background:rgba(var(--accent-rgb),.1)}
 .wx .row .av,.msg .av,.tabbar.wx .av,.wxme .av{border-radius:8px}
-.wxme{display:flex;align-items:center;gap:20px;width:100%;border:0;background:transparent;padding:13px 18px 32px 28px;text-align:left;color:var(--ink);font:inherit}.wxme b{flex:1;font-size:22px;font-weight:600}
+.wxme{display:flex;align-items:center;gap:20px;width:100%;box-sizing:border-box;border:0;background:transparent;padding:13px 18px 32px 28px;text-align:left;color:var(--ink);font:inherit}.wxme b{flex:1;min-width:0;overflow-wrap:anywhere;font-size:22px;font-weight:600}
 .wx .xn{display:flex;align-items:baseline;gap:8px}.wx .xn b{flex:1;max-width:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:17px;line-height:22px}.wxl .wxg>.row .meta>b{font-weight:400;font-size:17px}
 .wx .xn i{font-style:normal;font-size:12px;color:var(--muted);opacity:.6;flex:none}
 .wx .row small{font-size:13px;margin-top:3px}.wxl .row small{font-size:14px;line-height:20px}
 .wxa{position:relative;flex:none;display:block}
 .grpav{width:48px;height:48px;border-radius:8px;background:var(--accent-soft);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;box-sizing:border-box;overflow:hidden}.grpav .av{border-radius:3px}
 .wxn{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--dbg);color:#fff;font:600 11px/18px var(--body);font-style:normal;text-align:center;z-index:2}
+html.dark :is(.wxn,.cb.end){color:#111}html.dark .scard{border-color:var(--line)}
 .wxr{display:flex;align-items:center;gap:17px;text-align:left;color:var(--ink);font:inherit;min-height:56px;box-sizing:border-box}
 .wxr .wxi{width:24px;height:24px;color:var(--deep);flex:none;display:grid;place-items:center}.wxr .wxi svg{width:24px;height:24px}
 .wxr b{flex:1;font-weight:400;font-size:17px}.wxr em{font-style:normal;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
@@ -725,7 +726,8 @@ html:not(.cs2) .content.chat~.foot .wxin{flex:1;min-width:0;position:relative;di
 html:not(.cs2) .content.chat~.foot .wxin textarea{padding-right:42px}
 html:root:not(.cs2) .content.chat~.foot .wxin .sq.go{position:absolute;right:2px;bottom:0;width:34px;height:34px;background:none;color:var(--muted)}
 html:root:not(.cs2) .content.chat~.foot .wxin .sq.go::after,html:root:not(.cs2) .content.chat~.foot .sq.wxk::after{display:none}
-html:root:not(.cs2) .content.chat~.foot .wxin textarea:not(:placeholder-shown)~.sq.go{color:var(--ink)}
+html:root:not(.cs2) .content.chat~.foot .wxin :is(textarea:not(:placeholder-shown)~.sq.go,.sq.go[data-a=stopGen]){color:var(--ink)}
+html:root:not(.cs2) .content.chat~.foot .wxin .sq.go[data-a=stopGen] svg{width:28px;height:28px}
 html:root:not(.cs2) .content.chat~.foot .sq.wxk{width:28px;height:34px;background:none;color:var(--ink);border-radius:0}
 .foot .sq.wxk svg{width:28px;height:28px}
 html:root:not(.cs2):not(.wp){--wcb:#ededed;--wcf:#f7f7f7;--wci:#fff;--wca:#fff;--wcm:#cdcdd0;--wct:#111;--wcl:#dcdcdc}
@@ -807,6 +809,7 @@ const stale=()=>{gone=1;ready=0;clearTimeout(saveT);if(document.hidden||$('#old'
   b.style.cssText='position:fixed;inset:0;z-index:999;border:0;background:rgba(var(--panel-rgb),.97);color:var(--ink);font:inherit;font-size:16px';b.onclick=()=>location.reload();document.body.appendChild(b)};
 const fresh=async()=>{if(gone){location.reload();return 0}if(!DB.db||!ready)return 1;await DB.q;const r=await DB.get('rev');await DB.q;if(r==null||+r<=DB.rev)return 1;gone=1;ready=0;location.reload();return 0};
 function save(){clearTimeout(saveT);if(ready)saveT=setTimeout(flush,1200)}
+const saveSoon=()=>{save();setTimeout(flush,50)};
 try{navigator.storage?.persisted?.().then(p=>{if(!p)navigator.storage.persist?.().catch(()=>{})}).catch(()=>{})}catch(e){}
 addEventListener('pagehide',flush);addEventListener('pageshow',e=>{if(e.persisted)fresh()});addEventListener('focus',()=>fresh());
 ['pointerdown','keydown'].forEach(k=>addEventListener(k,()=>{seen=1},{capture:true,passive:true}));
@@ -1581,7 +1584,7 @@ function buildCtx(t,o={}){
   const imgAll=hist.map((m,i)=>m.type==='img'&&m.img||m.type==='fwd'&&m.items?.some(x=>x.img)?i:-1).filter(i=>i>=0),imgIdx=new Set(imgAll.slice(Math.max(0,Math.floor(imgAll.length/3)-1)*3));
   const rows=[];let run=null,runK=null,mem=0,dk0='';
   hist.forEach((m,i)=>{
-    if(isQuiet(m)||isPeek(m)||m.type==='aside'&&S.chat.noAside)return;
+    if(isQuiet(m)||isPeek(m)||m.type==='aside')return;
     const sk=mode!=='offline'&&m.type==='narr'?sumOf(histStart+i):null;if(sk&&runK===sk)return;
     if(mode!=='offline'&&m.t){const k=dayLabel(m.t);if(k!==dk0){dk0=k;rows.push({role:'user',content:`（—— ${k} ——）`});run=null}}
     if(mode==='offline'){if(m.type==='narr'&&histStart+i>curAt)rows.push({role:m.from==='me'?'user':'assistant',content:fxRun(m.content,m.from==='me','ai')});return}
@@ -1705,7 +1708,6 @@ function parseReply(out,ctx){
     const say=m[2]||lines[i+1]||'';if(!say||/[\[\]]/.test(say))continue;lines[i]=`[语音:${say}]`;if(!m[2])lines.splice(i+1,1)}
   let last=ctx.chars[0]?.id,li=0;
   for(const ln of lines){li++;
-    {const a=/^\uE000A(\d+)\uE000$/.exec(ln);if(a){if(ctx.ak?.[a[1]])res.push({from:last,type:'aside',content:ctx.ak[a[1]]});continue}}
     {const a=/^\uE000H(\d+)\uE000$/.exec(ln);if(a){const v=ctx.hk?.[a[1]];if(v)res.push({from:last,type:'html',content:v.h??v,...(v.src?{src:v.src}:{}),_g:li});continue}}
     let from=last,text=ln;
     if(ctx.group){const m=ln.match(/^\**([^:：*]{1,30})\**\s*[:：]\s*(.*)$/);
@@ -1824,11 +1826,17 @@ function msgsHTML(t){
  addEventListener('pointerdown',down,true);addEventListener('pointermove',move,true);
  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
  addEventListener('click',e=>{if(fired){fired=false;e.stopPropagation();e.preventDefault()}},true);}
-function goBtn(t){return busy.has(t.id)?`<button class="sq go" data-a="stopGen" aria-label="停">${ICONS.stop}</button>`:`<button class="sq go" data-a="send" aria-label="发送">${ICONS.up}</button>`}
-function refreshChat(stay){const v=cur();if(!v||v.v!=='chat')return;const t=thread(v.id);const c=$('#content');if(!c||!t)return;const g=$('.foot.cmp .go');if(g)g.outerHTML=goBtn(t);const sc=c.scrollTop,far=stay&&c.scrollHeight-sc-c.clientHeight>80;c.innerHTML=msgsHTML(t);c.scrollTop=far?sc:c.scrollHeight;fillPics();const nm=$('.bar.cav .nm'),c0=t.type==='dm'&&charById(t.chars[0]);if(nm&&c0)nm.innerHTML=nmHTML(t,c0)}
-// 删掉：点的那句和它下面的，一起删。换句：我的话留着让他重新回；他的话，从他这一轮的第一句重来
+function goBtn(t){return busy.has(t.id)?`<button class="sq go" data-a="stopGen" aria-label="停">${ICONS.stop}</button>`:`<button class="sq go" data-a="send" aria-label="发送">${ICONS[S.look.cs==='new'?'up':'send']}</button>`}
+function refreshChat(stay){const v=cur();if(!v||v.v!=='chat')return;const t=thread(v.id);const c=$('#content');if(!c||!t)return;const g=$('.foot .go');if(g)g.outerHTML=goBtn(t);const sc=c.scrollTop,far=stay&&c.scrollHeight-sc-c.clientHeight>80;c.innerHTML=msgsHTML(t);c.scrollTop=far?sc:c.scrollHeight;fillPics();const nm=$('.bar.cav .nm'),c0=t.type==='dm'&&charById(t.chars[0]);if(nm&&c0)nm.innerHTML=nmHTML(t,c0)}
+// 删掉：点的那句和它下面的，一起删。换句：我的话留着让他重新回；他的话，从他这一轮的第一句重来；新的没来，旧的放回去
 const cutBelow=(t,i)=>t.msgs.slice(i+1).some(m=>!isMark(m));
 function cutAt(t,i){const out=t.msgs.splice(i);if(out.length)afterCut(t,out,(t.sumUpTo||0)>t.msgs.length);save();refreshChat()}
+async function redo(t,i){const F=JY(),cs=t.chars.map(charById).filter(Boolean),keep=(o,k)=>k.map(x=>[o,x,o[x]]),old=t.msgs.slice(i),L=F.L,E=S.events||[],W=S.evWipe||={},
+    K=[...keep(t,['summary','big','todo','wish','keep','sumUpTo']),...cs.flatMap(c=>[...keep(c,['said','evFrom','longMem','memT','memAt']),...keep(W,[c.id])]),...keep(F.at,[t.id])];
+  cutAt(t,i);await reply(t);
+  if(!old.length||thread(t.id)!==t||t.msgs.slice(i).some(m=>m.from!=='me'&&m.nudge?.by!=='me'))return;
+  const more=(a,b)=>[...a,...(b||[]).filter(x=>!a.includes(x))];t.msgs.splice(i,0,...old);F.L=more(L,F.L);S.events=more(E,S.events);
+  for(const[o,k,v]of K)if(v===undefined)delete o[k];else o[k]=v;save();onThreadUpdate(t)}
 const onFeed=()=>cur()?.v==='threads'&&cur().tab==='find';
 const isOpen=()=>appEl.classList.contains('open');
 function viewing(t){const v=cur();if(!v||!isOpen())return false;return v.v==='chat'&&v.id===t.id}
@@ -1842,7 +1850,7 @@ async function sendMsg(t,ta){
   const online=t.mode!=='offline',v0=cur(),pics=online&&v0?.id===t.id&&v0.pics?.length?v0.pics.splice(0):[];
   for(const x of pics){if(typeof x==='string'){t.msgs.push({id:uid(),from:'me',type:'img',img:x,content:'',t:Date.now()});continue}const id=uid();t.msgs.push({id:uid(),from:'me',type:'img',img:x.frames[0],frames:x.frames.slice(1),dur:x.dur,vid:id,content:'',t:Date.now()});vidSave(id,x.f)}
   if(txt||pics.length){if(txt){const m={id:uid(),from:'me',type:online?'text':'narr',content:txt,t:Date.now()},v=cur();if(v?.id===t.id&&v.quote){m.q=v.quote;v.quote=null;if(cur()?.v==='chat')setTimeout(()=>render(true))}
-    t.msgs.push(m);ta.value='';ta.style.height=''}t.t=Date.now();save();
+    t.msgs.push(m);ta.value='';ta.style.height=''}t.t=Date.now();saveSoon();
     onThreadUpdate(t);if(pics.length&&cur()?.v==='chat')render(true);return}
   if(!t.msgs.length){toast(tr('空的','Say something first'));return}
   if(t.pending)t.pending=0;
@@ -1850,14 +1858,21 @@ async function sendMsg(t,ta){
 }
 function pushMine(t,m){const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):null;
   if(r?.youBlocked){toast('已拉黑');return false}
-  t.msgs.push({id:uid(),from:'me',t:Date.now(),...m});t.t=Date.now();save();onThreadUpdate(t);return true}
+  t.msgs.push({id:uid(),from:'me',t:Date.now(),...m});t.t=Date.now();saveSoon();onThreadUpdate(t);return true}
 const nudgeTx=m=>{const n=m.nudge,x=dn(charById(n.by==='me'?n.to:n.by))||'TA';return n.by==='me'?tr('你拍了拍'+x,'You nudged '+x):tr(x+'拍了拍你',x+' nudged you')};
 function nudge(t,cid,el){const c=charById(cid);if(!c||t.mode==='offline')return;const me=mask(t).name,dm=t.type==='dm',mi=el.closest('.msg')?.dataset.mi;
   if(!pushMine(t,{type:'sys',content:'你拍了拍'+dn(c),nudge:{by:'me',to:cid},ai:dm?me+'拍了拍你':me+'拍了拍'+c.name}))return;
   const a=mi==null?el:$(`.msg[data-mi="${mi}"]>.av`);if(a){a.classList.remove('shk');void a.offsetWidth;a.classList.add('shk')}try{navigator.vibrate?.(12)}catch(e){}}
 {let lt=0,lk='';document.addEventListener('click',e=>{const a=e.target.closest?.('.msg.ai>.av,.bar.cav h1>.av'),v=cur();if(!a||v?.v!=='chat'||v.sel)return;const t=thread(v.id),r=a.closest('.msg'),cid=r?t?.msgs[+r.dataset.mi]?.from:t?.chars[0];if(!cid||!charById(cid))return;
   const n=Date.now();if(lk===cid&&n-lt<400){lt=0;lk='';nudge(t,cid,a)}else{lt=n;lk=cid}})}
-const noAct=(x,N=[])=>String(x).split(/\r?\n/).map(l=>{const m=l.match(/^([^:：\[（(*]{1,30}[:：])?(.*)$/),h=m[1]||'',b=m[2];return/^\s*\[/.test(b)?l:(h+b.replace(/[（(][^）)]*[\u3400-\u9fff][^）)]*[）)]|\*[^*]*[\u3400-\u9fff][^*]*\*/g,'')).trim()}).filter(l=>{if(!l)return false;if(AWM.test(l))return true;const m=l.match(/^([^:：]{1,30})[:：]\s*$/);return!m||!N.includes(m[1].trim())}).join('\n');
+// 线上只说话：括号、星号里的动作神情和旁白都去掉，写成两行的、忘了收尾的也算；颜文字、卡片留着
+const noAct=(x,N=[])=>String(x).replace(/[\[【]旁白[:：][^\]】]*[\]】]/g,'')
+  .replace(/^([^\n:：\[（(*]{1,30}[:：])?[ \t]*(?:(?:（|\((?=[\u3400-\u9fff]))(?:[^\n（()）]*\n){1,3}[^\n（()）]*(?<![:：;；])[）)]|\*(?=[\u3400-\u9fff])(?:[^\n*]*\n){1,3}[^\n*]*[^\s*]\*)/gm,'$1')
+  .split(/\r?\n/).map(l=>{const m=l.match(/^([^:：\[（(*]{1,30}[:：])?(.*)$/),h=m[1]||'';
+    let b=m[2].replace(/^\s*\[([^\[\]:：]*)\]|^\s*【([^【】:：]*)】\s*$/,(a,c,d)=>((c||d||'').match(/[\u3400-\u9fff]/g)||[]).length>4?'':a);if(/^\s*\[/.test(b))return h+b;
+    b=b.replace(/[（(][^）)]*[\u3400-\u9fff][^）)]*[）)]|\*[^*]*[\u3400-\u9fff][^*]*\*/g,'').replace(/(?:（|\((?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff])\()[^（()）]*$/,'');
+    return(h+(/[（(]/.test(b)?b:b.replace(/(?<=[\u3400-\u9fff])[）)]\s*$/,''))).trim()})
+  .filter(l=>{if(!l)return false;if(AWM.test(l))return true;const m=l.match(/^([^:：]{1,30})[:：]\s*$/);return!m||!N.includes(m[1].trim())}).join('\n');
 const awSeg=(x,n)=>{const out=[],put=()=>{if(b.join('').trim())out.push([cur,b.join('\n')]);b=[]};let cur=-1,b=[];
   for(const l of String(x).split(/\r?\n/)){const m=l.match(AWM);if(!m||+m[1]<1||+m[1]>n){b.push(l);continue}
     put();cur=Math.max(cur,+m[1]-1);const r=m[2].replace(/^[（(]?\s*(?:今天|昨天|前天|\d+天前)?\s*\d{1,2}[:：]\d{2}\s*[）)]?\s*(?:[（(][^）)]*[）)])?\s*/,'');if(r)b.push(r)}
@@ -1882,7 +1897,7 @@ async function reply(t,extra,stamps,free){
     let r=await callAI(ctx.system,ctx.msgs,{thoughts:true,stop:sc,...tg,...offMax});if(sc.off||blockedT(t))return;
     if(ctx.mode==='online'&&!free&&!stamps&&/\[(已读不回|沉默)\]/.test(takeNote(r.text).out)&&(e=>e.acts.every(a=>a==='沉默')&&!e.text.replace(/\[[^\]\n]*\]/g,'').trim())(extractExtras(r.text,true,ctx.chars.some(langOf)))){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:`（${me0(t)}在等你回。）`}],{thoughts:true,back:2,stop:sc,...tg});if(r2.text){r2.searched=[...(r.searched||[]),...(r2.searched||[])];r=r2}}catch(e){}}
     for(let k=0;k<2&&ctx.mode==='offline'&&r.cut&&r.text;k++){try{const r2=await callAI(ctx.system,[...ctx.msgs,{role:'assistant',content:r.text},{role:'user',content:'（断了，从断的那个字接着写。）'}],{thoughts:true,back:2,stop:sc,...tg,...offMax});r.text+=r2.text;r.cut=r2.cut&&!!r2.text}catch(e){break}}
-    if(sc.off||blockedT(t))return;const ak=[],hk=[];if(ctx.mode==='online')r.text=fxCards(r.text,hk);ctx.hk=hk;if(ctx.mode==='online'&&!ctx.group)r.text=r.text.replace(/^[ \t]*[\[【]旁白[:：]\s*([^\]】]+)[\]】][ \t]*$/gm,(_,x)=>S.chat.noAside?'':`\n${RXK}A${ak.push(x.trim())-1}${RXK}\n`);ctx.ak=ak;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
+    if(sc.off||blockedT(t))return;const hk=[];if(ctx.mode==='online')r.text=fxCards(r.text,hk);ctx.hk=hk;const ex=extractExtras(r.text,ctx.mode!=='offline',ctx.chars.some(langOf));if(ctx.mode!=='offline')await sortLeak(ex,ctx);if(sc.off||blockedT(t))return;if(ctx.mode==='online')ex.text=noAct(ex.text,[...ctx.chars.flatMap(c=>[c.name,c.remark]),mask(t).name].filter(Boolean));
     applyActs(ctx,ex);
     if(t.type==='dm'&&ctx.chars[0])for(const a of ex.acts){if(a!=='收下'&&a!=='退回')continue;const m=[...t.msgs].reverse().find(m=>m.from==='me'&&(m.type==='hb'||m.type==='tf')&&m.state==='new');if(!m)break;m.state=a==='收下'?'got':'back';sysMsg(t,`${dn(ctx.chars[0])}${a==='收下'?'收下了':'退回了'}你的${m.type==='hb'?'红包':'转账'}`)}
     if(!ctx.group&&ctx.mode==='online'&&ctx.chars[0]){const c=ctx.chars[0];if(ex.stat){c.stat=ex.stat;c.statAt=Date.now()}}save();
@@ -1899,7 +1914,7 @@ async function reply(t,extra,stamps,free){
       const si=stamps?Math.min(stamps.length-1,marked?sAt[i]||0:Math.floor(i*stamps.length/parts.length)):0,nth=marked?sAt.slice(0,i).filter(s=>s===sAt[i]).length:i;
       const pm={id:uid(),...parts[i],...(stamps?{aw:1}:{}),t:stamps?Math.min(Date.now(),stamps[si]+nth*20e3):Date.now()};if(stamps)t.msgs.splice(at+so+posted.length,0,pm);else t.msgs.push(pm);posted.push(pm);t.t=Date.now();
       if(!viewing(t)){t.unread=(t.unread||0)+1;}
-      if(i===parts.length-1)busy.delete(t.id);save();onThreadUpdate(t);
+      if(i===parts.length-1){busy.delete(t.id);saveSoon()}else save();onThreadUpdate(t);
     }
     posted.filter(m=>m.type==='pic'&&m.content).forEach(m=>genPic(t,m));
     if(pat&&ex.pat===2&&!sc.off&&!blockedT(t))patGo(at+so+posted.length);
@@ -2109,14 +2124,14 @@ async function callTurn(){if(!call)return;const t=thread(call.tid),c=charById(t.
     else if(!call.lines.length)msgs.push({role:'user',content:`（你打给${mask(c).name}的${k}通话接通了，你先开口。）`});
     const out=await callAI(ctx.system,msgs,{max:1024,cache:1});if(!call||call.tid!==t.id)return;
     const ex=extractExtras(out,true,!!langOf(c));
-    if(ex.acts.includes('拒接')){call.wait=false;endCall('refused',ex.text);return}
+    const no=ex.acts.includes('拒接');if(no&&call.status==='out'){call.wait=false;endCall('refused',ex.text);return}
     if(call.status==='out')callOn();
     const lines=[];for(const l of ex.text.split('\n').map(s=>s.trim()).filter(Boolean)){const m=v&&l.match(/^[（(]([^（）()]+)[）)]\s*(.*)$/);
       if(m){lines.push({text:'（'+m[1].trim()+'）',scene:true});if(m[2])lines.push({text:m[2]})}else lines.push({text:l})}
     {let sc=0,sp=0;for(let i=0;i<lines.length;i++){const keep=lines[i].scene?++sc<=1:++sp<=CALL_MAX;if(!keep)lines.splice(i--,1)}}
     call.wait=false;
     for(const l of lines){if(!call)return;call.lines.push(l);updCall();if(l.scene){await sleep(500);continue}if(call.tts)await speak(l.text,c)}
-    if(ex.acts.includes('挂断')&&call){await sleep(800);endCall('done')}
+    if((no||ex.acts.includes('挂断'))&&call){await sleep(800);endCall('done')}
   }catch(e){toast(e.message,5000);if(call&&call.status==='out')endCall('fail')}
   finally{if(call){call.wait=false;updCall()}}}
 async function callSay(txt){if(!call||call.status!=='on')return;txt=String(txt||'').trim();
@@ -2489,13 +2504,13 @@ chat(v){
   talkMode(t,v.off?'offline':'online');
   const right=HEART+`<button class="tb" data-a="chatMenu" aria-label="更多">···</button>`,after=()=>{const c=$('#content');c.scrollTop=c.scrollHeight;const ta=$('#msgIn');if(ta)ta.addEventListener('input',()=>{const h0=S.look.cs==='new'?40:34;ta.style.height=h0+'px';ta.style.height=Math.max(h0,Math.min(140,ta.scrollHeight))+'px'});};
   if(v.off)return{title:threadTitle(t),sub:'见面中',cls:'chat offv',right,body:msgsHTML(t),
-    ...(S.look.cs==='new'?{footCls:'cmp',foot:`<div class="fbox"><div class="frow"><textarea id="msgIn" rows="1" aria-label="你的动作和话" placeholder="Message"></textarea>${goBtn(t)}</div></div>`}:{foot:`<span class="wxin"><textarea id="msgIn" rows="1" aria-label="你的动作和话" placeholder=" "></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button></span>`}),
+    ...(S.look.cs==='new'?{footCls:'cmp',foot:`<div class="fbox"><div class="frow"><textarea id="msgIn" rows="1" aria-label="你的动作和话" placeholder="Message"></textarea>${goBtn(t)}</div></div>`}:{foot:`<span class="wxin"><textarea id="msgIn" rows="1" aria-label="你的动作和话" placeholder=" "></textarea>${goBtn(t)}</span>`}),
     after};
   const c0=t.type==='dm'?charById(t.chars[0]):null,r=c0?rel(c0):{};
   const N=S.look.cs==='new',pics=(v.pics||[]).map((u,i)=>`<span class="fpic"><img ${picAttr(typeof u==='string'?u:u.frames[0])} alt="">${typeof u==='string'?'':`<i class="vdu">${fmt(u.dur)}</i>`}<button data-a="picUnstage" data-i="${i}" aria-label="不发这张">×</button></span>`).join('');
   let foot=`<div class="fbox">${v.quote?`<div class="qbar"><span>↪ ${esc(v.quote.who)}：${esc(v.quote.text)}</span><button data-a="qUnq" aria-label="取消引用">×</button></div>`:''}${pics?`<div class="fpics">${pics}</div>`:''}<div class="frow"><button class="sq" data-a="plus" aria-label="更多">${ICONS.plus}</button><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息" placeholder="Message"></textarea><button class="sq mic" data-a="pVoice" aria-label="语音">${ICONS.mic}</button>${goBtn(t)}</div></div>`;
   let footCls='cmp';
-  if(!N){footCls='';foot=`<button class="sq wxk" data-a="pVoice" aria-label="语音">${ICONS.wxv}</button><span class="wxin"><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息" placeholder=" "></textarea><button class="sq go" data-a="send" aria-label="发送">${ICONS.send}</button></span><button class="sq wxk" data-a="stickerPicker" aria-label="表情">${ICONS.wxs}</button><button class="sq wxk" data-a="plus" aria-label="更多">${ICONS.wxp}</button>`;
+  if(!N){footCls='';foot=`<button class="sq wxk" data-a="pVoice" aria-label="语音">${ICONS.wxv}</button><span class="wxin"><textarea id="msgIn" rows="1" enterkeyhint="send" aria-label="消息" placeholder=" "></textarea>${goBtn(t)}</span><button class="sq wxk" data-a="stickerPicker" aria-label="表情">${ICONS.wxs}</button><button class="sq wxk" data-a="plus" aria-label="更多">${ICONS.wxp}</button>`;
     if(v.quote){footCls='wrap';foot=`<div class="qbar"><span>↪ ${esc(v.quote.who)}：${esc(v.quote.text)}</span><button data-a="qUnq" aria-label="取消引用">×</button></div>`+foot}}
   if(v.sel){footCls='cmp';foot=`<div class="fbox selbar"><button data-a="selX">${tr('取消','Cancel')}</button><span>${tr(`选了 ${v.sel.length} 条`,`${v.sel.length} Selected`)}</span><button data-a="selCopy">${tr('复制','Copy')}</button><button data-a="selFwd">${tr('转发','Forward')}</button><button class="red" data-a="selDel">${tr('删除','Delete')}</button></div>`}
   if(r.youBlocked){footCls='';foot=`<div class="notice"><button class="btn o" data-a="unblock">解除拉黑</button></div>`}
@@ -2772,6 +2787,7 @@ function afterCut(t,out,redo){unsay(t,out);jySweep();if(!t.msgs.some(m=>m.type!=
   else if(redo||!(t.sumUpTo>0)){t.summary='';t.big='';t.todo='';t.wish='';t.sumUpTo=0}}
 function pickChar(title,act){if(!S.chars.length){toast('没有角色');return}
   sheet(`<h3>${title}</h3>`+S.chars.map(c=>`<button class="opt l" data-a="${act}" data-id="${c.id}">${av(c,32)}<span>${esc(dn(c))}</span></button>`).join('')+`${CANCEL}`)}
+let impT='';
 function fileSheet(title,accept,id){closeSheet();$('#fsh')?.remove();const d=document.createElement('div');d.id='fsh';d.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0';
   d.innerHTML=`<input type="file" accept="${accept}" id="${id}" aria-label="${title}"><textarea id="${id}Ta"></textarea>`;document.body.append(d);d.querySelector('input').click()}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('复制不了')}}
@@ -2845,7 +2861,7 @@ const A={
     if(v!==m.content){const o=m.content.slice(0,60);(charById(m.from)?.said||[]).forEach(x=>{if(x.t===m.t&&x.s===o)x.s=v.slice(0,60)});m.content=v;m.ed=Date.now();if(m.type==='narr')meetStale(t,i);save()}closeSheet();refreshChat(1)},
   mDel(el){const t=thread(cur().id);const i=+el.dataset.i,out=t.msgs.splice(i,1);if(i<(t.sumUpTo||0))t.sumUpTo--;afterCut(t,out);save();closeSheet();refreshChat()},
   mDelAfter(el){const t=thread(cur().id),i=+el.dataset.i;closeSheet();cutAt(t,i)},
-  mRegen(el){const t=thread(cur().id);closeSheet();if(blockedT(t))return;if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}let i=+el.dataset.i;if(t.msgs[i].from==='me')i++;else while(i>0){const p=t.msgs[i-1];if(p.from==='me'||isMark(p)||p.bk)break;i--}cutAt(t,i);reply(t)},
+  mRegen(el){const t=thread(cur().id);closeSheet();if(blockedT(t))return;if(busy.has(t.id)){toast(tr('TA 还在回','Still responding…'));return}let i=+el.dataset.i;if(t.msgs[i].from==='me')i++;else while(i>0){const p=t.msgs[i-1];if(p.from==='me'||isMark(p)||p.bk)break;i--}redo(t,i)},
   chatMenu(){const t=thread(cur().id);
     const o=(a,l,x='')=>`<button class="opt l${x}" data-a="${a}"><span>${l}</span><i>›</i></button>`,dm=t.type==='dm',c=charById(t.chars[0]);
     sheet(`<h3>${esc(threadTitle(t))}</h3>
@@ -2991,7 +3007,7 @@ const A={
   async testTts(el){const line='你好呀，今天的雨很安静，我在想你。';
     el.disabled=true;el.textContent='连接中…';
     try{const b=await ttsAudio(line);try{vAudio&&vAudio.pause()}catch(e){}vAudio=new Audio(URL.createObjectURL(b));vAudio.play().catch(()=>{});toast('通了')}catch(e){toast(e.message,6500)}
-    finally{if(el.isConnected){el.disabled=false;el.textContent='测试连接'}}},
+    finally{if(el.isConnected){el.disabled=false;el.textContent='测试'}}},
   lookTheme(el){S.look.theme=el.dataset.v;save();applyLook();render(true)},
   lookCs(el){S.look.cs=el.dataset.v;save();applyLook();render(true)},
   lookSfx(el){if(el.dataset.v)S.look.sfx='off';else{delete S.look.sfx;TAP.play(TP(TAP_OWN.him))}save();render(true)},
@@ -3115,7 +3131,7 @@ const A={
   
   async testApi(el){const prev=S.api.active;S.api.active=cur().id;el.disabled=true;el.textContent='测试中…';
     try{const t=await callAI('你是连接测试助手。',[{role:'user',content:'只回复：连上啦 🫧'}],{max:1024,temp:.2,tag:'other'});toast('通了')}catch(e){toast(e.message,6500)}
-    finally{S.api.active=prev;if(el.isConnected){el.disabled=false;el.textContent='测试连接'}}},
+    finally{S.api.active=prev;if(el.isConnected){el.disabled=false;el.textContent='测试'}}},
   delApi(el){confirmTap(el,()=>{const id=cur().id;S.api.profiles=S.api.profiles.filter(p=>p.id!==id);if(!S.api.profiles.length)S.api.profiles=def().api.profiles;if(S.api.active===id||!S.api.profiles.some(p=>p.id===S.api.active))S.api.active=S.api.profiles[0].id;save();back()})},
   async dl(el){const done=()=>{S.lastBackup=Date.now();save();if(cur()?.v==='settings')setTimeout(()=>render(true),300)};
     let txt;try{txt=bkJSON()}catch(e){toast('没备份成');return}
@@ -3131,7 +3147,10 @@ const A={
   async reloadNew(el){el.disabled=true;el.textContent='刷新中…';await flush();
     try{await fetch(location.href.split('#')[0],{cache:'reload'})}catch(e){}location.reload()},
   imp(el,txt){const t=String(txt||'').trim();if(!t){toast('没选文件');return}if(lostDb){toast('没连上，刷新再试');return}
-    try{const d=JSON.parse(t);if(![2,3,4].includes(d.v))throw 0;const old=S;S=mergeState(d);{for(const K of['evWipe','memWipe']){const w={...(S[K]||{})};for(const[k,v]of Object.entries(old[K]||{}))w[k]=Math.max(w[k]||0,v);S[K]=w}S.evGone=[...new Set([...(S.evGone||[]),...(old.evGone||[])])].slice(-3000);evWipeApply(S)}S.api.profiles.forEach(p=>{if(!p.key){const o=old.api.profiles.find(x=>x.key&&x.base===p.base&&x.id===p.id)||old.api.profiles.find(x=>x.key&&x.base===p.base);if(o)p.key=o.key}});{const T=S.media.tts,O=old.media?.tts;if(!T.key&&O?.key&&(T.base||'')===(O.base||''))T.key=O.key}gone=0;ready=seen=force=1;save();applyLook();toRoot();toast('好了')}catch(e){toast('不是备份文件')}},
+    let d;try{d=JSON.parse(t);if(![2,3,4].includes(d.v))throw 0}catch(e){toast('不是备份文件');return}
+    if(el!==1&&(S.chars.length||S.threads.length)){const at=Math.max(0,...(d.threads||[]).map(x=>+x.t||0));impT=t;sheet(`<h3>现在的会全部换成这份</h3>${at?`<p class="hint" style="text-align:center">这份存到 ${jyDay(at)} ${hm(at)}</p>`:''}<button class="opt red" data-a="impGo">恢复</button>${CANCEL}`);return}
+    try{const old=S;S=mergeState(d);{for(const K of['evWipe','memWipe']){const w={...(S[K]||{})};for(const[k,v]of Object.entries(old[K]||{}))w[k]=Math.max(w[k]||0,v);S[K]=w}S.evGone=[...new Set([...(S.evGone||[]),...(old.evGone||[])])].slice(-3000);evWipeApply(S)}S.api.profiles.forEach(p=>{if(!p.key){const o=old.api.profiles.find(x=>x.key&&x.base===p.base&&x.id===p.id)||old.api.profiles.find(x=>x.key&&x.base===p.base);if(o)p.key=o.key}});{const T=S.media.tts,O=old.media?.tts;if(!T.key&&O?.key&&(T.base||'')===(O.base||''))T.key=O.key}gone=0;ready=seen=force=1;save();applyLook();toRoot();toast('好了')}catch(e){toast('不是备份文件')}},
+  impGo(){const t=impT;impT='';closeSheet();A.imp(1,t)},
   resetAll(el){if(lostDb){toast('没连上，刷新再试');return}confirmTap(el,()=>{S=mergeState(null);gone=0;ready=seen=1;force=2;save();picGC();applyLook();toRoot()})}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el)}});
