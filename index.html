@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2026.12.30.2';</script>
+<script>window.BYJ_VER='2027.1.1.1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -245,6 +245,8 @@ html.cs2 .chat .hb{border-radius:12px;border-color:transparent}html.cs2:not(.dar
 .cd{position:relative;background:none;border:1.5px solid transparent;border-radius:14px;padding:4px 0 3px;min-height:54px;display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:0}
 .cd b{font:500 15px/22px var(--body);min-width:22px;border-radius:999px;font-variant-numeric:tabular-nums}.cd small{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;max-width:100%}
 .cd.out{opacity:.35}.cd.fer{background:var(--cf)}.cd.pre{border:1.5px dashed var(--cp2)}.cd.per{background:var(--cp)}.cd.ov::after{content:"✿";position:absolute;top:1px;right:3px;font-size:9px;color:var(--co)}
+/* 周末数字淡一点；放假、补班在最下面写一个字 */
+.cd.rd b{color:var(--muted)}.cal-g>span.rd{opacity:.72}.cd i{font:500 9px/1 var(--body);color:var(--deep);margin-top:2px}
 .cd.td b{background:var(--deep);color:var(--bg)}.cd.sel{border:1.5px solid var(--deep)}
 
 .cal-b{display:flex;gap:8px;flex-wrap:wrap}.cal-b .btn{padding:7px 16px}
@@ -1085,8 +1087,12 @@ function ensureWx(l){const k=wxKey(l);if(!k)return Promise.resolve();const x=(S.
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&current=temperature_2m,apparent_temperature,weather_code,precipitation,cloud_cover,relative_humidity_2m,wind_speed_10m,wind_direction_10m,surface_pressure,visibility&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset,precipitation_sum,precipitation_probability_max&timezone=auto&forecast_days=7`,{signal:ctl.signal});clearTimeout(tm);
     if(r.ok){const d=await r.json();if(d.current){if(!await wxNws(l,d))await wxVote(l,d);await wxAq(l,d);S.wx[k]={t:Date.now(),d};save()}}}catch(e){}finally{delete wxJobs[k]}})();return wxJobs[k]}
 async function geoSearch(q){const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=zh&name='+encodeURIComponent(q));if(!r.ok)throw new Error('没连上');const d=await r.json();return(d.results||[]).map(x=>({name:x.name,admin:[x.admin1,x.country].filter(Boolean).join(' · '),lat:x.latitude,lon:x.longitude,tz:x.timezone||''}))}
+// 农历 2020–2050 年每个月的大小。自带的那套把 2027、2030 年的春节算晚一天，这些年不用它
+const LN=[0x7954,0x6aa0,0xad50,0x5b52,0x4b60,0xa6e6,0xa4e0,0xd260,0xea65,0xd530,0x5aa0,0x76a3,0x96d0,0x4afb,0x4ad0,0xa4d0,0x1d0b6,0xd250,0xd520,0xdd45,0xb5a0,0x56d0,0x55b2,0x49b0,0xa577,0xa4b0,0xaa50,0x1b255,0x6d20,0xada0,0x14b63];
 let lunarFmt=null;
-function lunarMD(d){try{lunarFmt=lunarFmt||new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'});const p=lunarFmt.formatToParts(d);const mo=p.find(x=>x.type==='month')?.value||'',da=p.find(x=>x.type==='day')?.value||'';return{m:parseInt(mo),d:parseInt(da),leap:/\D/.test(mo)}}catch(e){return null}}
+function lunarMD(d){let n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2020,0,25))/864e5);
+  if(n>=0)for(const x of LN)for(let m=1;m<13;m++){let k=x>>16-m&1?30:29;if(n<k)return{m,d:n+1,leap:false};n-=k;if(m===(x&15)){k=x>>16?30:29;if(n<k)return{m,d:n+1,leap:true};n-=k}}
+  try{lunarFmt=lunarFmt||new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'});const p=lunarFmt.formatToParts(d);const mo=p.find(x=>x.type==='month')?.value||'',da=p.find(x=>x.type==='day')?.value||'';return{m:parseInt(mo),d:parseInt(da),leap:/\D/.test(mo)}}catch(e){return null}}
 function lunarText(d){const l=lunarMD(d);if(!l||!l.m)return'';const M=['正','二','三','四','五','六','七','八','九','十','冬','腊'],N='一二三四五六七八九十';
   const dd=l.d<=10?'初'+N[l.d-1]:l.d<20?'十'+N[l.d-11]:l.d===20?'二十':l.d<30?'廿'+N[l.d-21]:'三十';return(l.leap?'闰':'')+M[l.m-1]+'月'+dd}
 function upcomingFest(n=7){const out=[],t=locNow();for(let i=0;i<=n;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);festOf(d).forEach(f=>out.push({name:f,in:i}))}return out}
@@ -2148,11 +2154,15 @@ function endCall(how,why){const c0=call;if(!c0)return;call=null;clearInterval(ca
 const noLead=x=>String(x||'').replace(/^[\s\u200b-\u200d\u2060\ufeff]*[\n\u2028\u2029]/,'');
 
 const defSched=c=>{let h=0;for(const ch of String(c?.id||''))h=(h*31+ch.charCodeAt(0))>>>0;const sl=(22+(h%8)*.5)%24;return{sleep:sl,wake:(sl+7+((h>>>3)%5)*.5)%24}};
-const holTry={};
-function ensureHolidays(y=new Date().getFullYear()){if((S.hol||={})[y]||Date.now()-(holTry[y]||0)<6*3600e3)return;holTry[y]=Date.now();
-  fetch(`https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master/${y}.json`).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.days)){const m={};d.days.forEach(x=>{if(x?.date)m[x.date]=[!!x.isOffDay,x.name||'']});S.hol[y]=m;save()}}).catch(()=>{})}
+const holTry={},holIn={};
+// 国务院发的放假安排：手机自己去拿每年的，没拿到就用写在这儿的。后面单写的日子是补班
+const HOL={2027:'元旦 0101-0103,春节 0205-0213 0131 0214,清明节 0403-0405,劳动节 0501-0505 0508,端午节 0609,中秋节 0915,国庆节 1001-1007 0926 1009'};
+const holOf=y=>{const h=S.hol?.[y];if(h&&Object.keys(h).length)return h;if(!HOL[y])return null;if(holIn[y])return holIn[y];const m=holIn[y]={},f=x=>y+'-'+x.slice(0,2)+'-'+x.slice(2);
+  for(const r of HOL[y].split(',')){const[n,a,...w]=r.split(' '),[p,q=p]=a.split('-');for(let d=f(p);d<=f(q);d=dAdd(d,1))m[d]=[true,n];w.forEach(x=>m[f(x)]=[false,n])}return m};
+function ensureHolidays(y=new Date().getFullYear()){if(Object.keys((S.hol||={})[y]||{}).length||Date.now()-(holTry[y]||0)<6*3600e3)return;holTry[y]=Date.now();
+  fetch(`https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master/${y}.json`).then(r=>r.ok?r.json():null).then(d=>{if(d?.days?.length){const m={};d.days.forEach(x=>{if(x?.date)m[x.date]=[!!x.isOffDay,x.name||'']});S.hol[y]=m;save();if(cur()?.v==='cal')render(true)}}).catch(()=>{})}
 const FIXED_OFF={'1-1':'元旦','5-1':'劳动节','10-1':'国庆节','10-2':'国庆节','10-3':'国庆节'};
-function dayOff(d){const H=S.hol?.[d.getFullYear()];if(H){const x=H[ds(d)];return x?{off:x[0],name:x[1]}:null}const n=FIXED_OFF[(d.getMonth()+1)+'-'+d.getDate()];return n?{off:true,name:n}:null}
+function dayOff(d){const H=holOf(d.getFullYear());if(H){const x=H[ds(d)];return x?{off:x[0],name:x[1]}:null}const n=FIXED_OFF[(d.getMonth()+1)+'-'+d.getDate()];return n?{off:true,name:n}:null}
 function statusOf(c,d=new Date()){const s=defSched(c);d=locDate(+d,c?.loc||S.loc);const h=d.getHours()+d.getMinutes()/60,inR=(a,b)=>a<=b?h>=a&&h<b:h>=a||h<b;
   return inR(s.sleep,s.wake)?'sleep':'free'}
 const STATUS_TXT={sleep:'在睡觉',free:'有空'};
@@ -2576,16 +2586,16 @@ presets(){const L=S.presets;
   return{title:'预设',right:`<button class="tb" data-a="presetMenu" aria-label="添加">${ICONS.plus}</button>`,body:
     L.map(p=>{const on=pOn(p);return`<div class="row"><button class="meta" data-a="editPreset" data-id="${p.id}"${on?'':' style="opacity:.45"'}><b>${nm0(p.name)}${whoTx(pWho(p))}</b></button>${tkN(p.items.filter(i=>i.on))}<button class="tb ion${on?' on':''}" data-a="presetTog" data-id="${p.id}">${on?'开':'关'}</button></div>`}).join('')}},
 cal(v){const td=ds(locNow());v.d||=td;v.m||=v.d.slice(0,7);const I=perInfo(),M=perMap(I),m0=dOf(v.m+'-01');
-  const first=dAdd(v.m+'-01',-m0.getDay()),rows=Math.ceil((m0.getDay()+new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate())/7);let cells='';
-  for(let i=0;i<rows*7;i++){const d=dAdd(first,i),x=M[d]||{};
-    cells+=`<button class="cd${d.startsWith(v.m)?'':' out'}${x.per?' per':x.pre?' pre':''}${x.fer&&!x.per?' fer':''}${x.ov&&!x.per?' ov':''}${d===td?' td':''}${d===v.d?' sel':''}" data-a="calDay" data-d="${d}"><b>${+d.slice(8)}</b><small>${esc(calTag(dOf(d)))}</small></button>`}
+  const first=dAdd(v.m+'-01',-m0.getDay()),rows=Math.ceil((m0.getDay()+new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate())/7);let cells='';if(Math.abs(m0.getFullYear()-dOf(td).getFullYear())<2)ensureHolidays(m0.getFullYear());
+  for(let i=0;i<rows*7;i++){const d=dAdd(first,i),x=M[d]||{},o=dayOff(dOf(d));
+    cells+=`<button class="cd${d.startsWith(v.m)?'':' out'}${x.per?' per':x.pre?' pre':''}${x.fer&&!x.per?' fer':''}${x.ov&&!x.per?' ov':''}${i%7%6===0&&(!o||o.off)?' rd':''}${d===td?' td':''}${d===v.d?' sel':''}" data-a="calDay" data-d="${d}"><b>${+d.slice(8)}</b><small>${esc(calTag(dOf(d)))}</small>${o?`<i>${o.off?'休':'班'}</i>`:''}</button>`}
   const x=M[v.d]||{},p=I.P.find(p=>p.s<=v.d&&v.d<=p.e),near=!p&&I.P.filter(p=>p.s<v.d&&dGap(p.s,v.d)<=13).pop(),sd=dOf(v.d);
-  const tag=p?`经期第 ${dGap(p.s,v.d)+1} 天`:x.ov?'排卵日':x.fer?'易孕期':x.pre?'预计':'';
+  const tag=p?`经期第 ${dGap(p.s,v.d)+1} 天`:x.ov?'排卵日':x.fer?'易孕期':x.pre?'预计':'',so=dayOff(sd),rt=so?so.name+(so.off?'放假':'补班'):sd.getDay()%6===0?'周末':'';
   const pb=v.d>td?'':p?`${v.d<p.e||p.o?'<button class="btn o" data-a="perEnd">结束</button>':''}<button class="btn o" data-a="perDel">没来</button>`:near?'<button class="btn o" data-a="perEnd">结束</button>':'<button class="btn o" data-a="perOn">来了</button>';
   return{title:'日历',cls:'cal',right:v.d===td&&v.m===td.slice(0,7)?'':'<button class="tb" data-a="calNow">今天</button>',body:`<div class="panel">
     <div class="cal-h"><button data-a="calNav" data-n="-1" aria-label="上个月">‹</button><b>${m0.getFullYear()}年${m0.getMonth()+1}月</b><button data-a="calNav" data-n="1" aria-label="下个月">›</button></div>
-    <div class="cal-g">${[...WK].map(w=>`<span>${w}</span>`).join('')}${cells}</div></div>
-  <div class="panel"><h2>${sd.getMonth()+1}月${sd.getDate()}日 周${WK[sd.getDay()]}${tag?`<span class="pill">${tag}</span>`:''}</h2>
+    <div class="cal-g">${[...WK].map((w,i)=>`<span${i%6?'':' class="rd"'}>${w}</span>`).join('')}${cells}</div></div>
+  <div class="panel"><h2>${sd.getMonth()+1}月${sd.getDate()}日 周${WK[sd.getDay()]}${rt||tag?`<span class="pill">${esc([rt,tag].filter(Boolean).join(' · '))}</span>`:''}</h2>
     <div class="cal-b">${pb}<button class="btn o" data-a="perSet">周期</button></div></div>`}},
 fix(v){const cs=S.chars.filter(visible),c=charById(v.cid)||fmCast(),P=fxSaid(c),L=[...FX()].reverse(),k=Math.max(.74,1-L.length*.012).toFixed(3),rest=fxPre.map((q,i)=>[q,i]).filter(([q])=>!L.some(r=>r.pat===q[2])),
   row=(x,on,a,b,id)=>`<div class="r1${on?' on':''}${x.d?' d':''}"><button ${a} ${id}><span>${esc(x.w)}</span>${x.to?`<ins>${esc(x.to)}</ins>`:''}<small>${esc(x.s)}</small></button><button class="sw${on?' on':''}" ${b} ${id} aria-label="${on?'开着':'关着'}"><i></i></button></div>`;
