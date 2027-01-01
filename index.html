@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="eco">
 <head>
 <meta charset="utf-8">
-<script>window.BYJ_VER='2027.1.1.1';</script>
+<script>window.BYJ_VER='2027.1.1.2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -570,7 +570,7 @@ html.dark .thr3 .env .fu{filter:grayscale(1) brightness(.24)}.env>i{position:abs
 .lt .bd h2{margin:0 0 8px;font-size:13px;font-weight:400;line-height:20px;letter-spacing:.14em;color:var(--pm)}.pp-r{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:7px 0;background:none;border:0;font:inherit;text-align:left;color:inherit;cursor:pointer}.pp-r span{min-width:0;font-size:16px;line-height:26px;overflow-wrap:anywhere}.pp-r small{flex:none;font-size:12px;line-height:26px;color:var(--pm)}.pp-r.ok span{text-decoration:line-through;color:var(--pm)}
 html .pp-w input{flex:1;min-width:0;height:26px;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;-webkit-appearance:none;appearance:none;font:inherit;font-size:16px;line-height:26px;color:inherit;caret-color:currentColor}.ltr.wr .lts{visibility:visible;transition:none}
 .pl-h{overflow:hidden;text-overflow:ellipsis;max-width:190px}
-.rc-b{margin-top:8px!important}.rc-b,.rc-m{color:var(--muted)}.bl-p{justify-content:center;padding-bottom:2px}.bc-r{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.rc-t{font-size:15px;margin-top:2px!important}.rc-v button{background:none;border:0;border-bottom:1px solid transparent;padding:0;margin-right:1.2em;font:inherit;color:var(--muted)}.rc-v .on{color:var(--ink);border-color:var(--ink)}.rc-i{padding-left:1em;color:var(--muted)}.rc-v+.rc-v button{margin:0 0 0 1.2em}.rc-bar{display:flex;justify-content:center;gap:3px;height:26px;margin:16px 0 4px}.rc-bar i{background:var(--ink);opacity:.85}
+.rc-b{margin-top:8px!important}.rc-b,.rc-m{color:var(--muted)}.bl-p{justify-content:center;padding-bottom:2px}.chips>.bcs{margin-left:auto;opacity:.7}.btns.bls{gap:22px}.bls>[data-a=billDel]{margin-left:auto}.bc-r{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.rc-t{font-size:15px;margin-top:2px!important}.rc-v button{background:none;border:0;border-bottom:1px solid transparent;padding:0;margin-right:1.2em;font:inherit;color:var(--muted)}.rc-v .on{color:var(--ink);border-color:var(--ink)}.rc-i{padding-left:1em;color:var(--muted)}.rc-v+.rc-v button{margin:0 0 0 1.2em}.rc-bar{display:flex;justify-content:center;gap:3px;height:26px;margin:16px 0 4px}.rc-bar i{background:var(--ink);opacity:.85}
 html.wp .rcp{background:var(--gl);color:#fff;text-shadow:var(--gt);--ink:#fff;--muted:rgba(255,255,255,.7)}html.wp .bl .cal-h b,html.wp .bl .cal-h button{color:#fff;text-shadow:var(--gt)}
 html.wp .mmtab button{color:rgba(255,255,255,.7);text-shadow:0 1px 4px rgba(0,0,0,.5)}html.wp .mmtab button.on{color:#fff;border-color:#fff}
 html:root .sheet-in :is(.grp,.row,.opt){background:none!important;box-shadow:none!important;border:0;border-radius:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root .sheet-in .grp{padding:0;gap:0}html:root .sheet-in .grp>.opt{padding:14px 4px}html:root .sheet-in .grp>*+*,html:root .sheet-in .grp+.grp,html:root .sheet-in .grp+.opt{border-top:1px solid var(--line)}
@@ -1213,9 +1213,9 @@ const dayAt=(d,hm='00:00')=>locTs(d,hm);
 function billSheet(b){const k=b.k==='in'?'in':'out',C0=billCs(k),L=C0.includes(b.c)||!b.c?C0:[...C0,b.c],c=b.c||L[0];
   sheet(`<input type="hidden" id="bId" value="${b.id||''}"><div class="seg" id="bSeg">${[['out','支出'],['in','收入']].map(([x,l])=>`<button class="${k===x?'on':''}" data-a="billKind" data-k="${x}">${l}</button>`).join('')}</div>
   <label class="f">金额<input type="number" id="bAmt" inputmode="decimal" min="0" step="0.01" value="${b.amt||''}"></label>
-  <div class="chips" id="bCats">${L.map(x=>`<button class="${x===c?'on':''}" data-a="billCat">${esc(x)}</button>`).join('')}<button data-a="billCats" aria-label="改分类">＋</button></div>
+  <div class="chips" id="bCats">${L.map(x=>`<button class="${x===c?'on':''}" data-a="billCat">${esc(x)}</button>`).join('')}<button data-a="billCats" class="bcs">改分类</button></div>
   <label class="f">备注<input type="text" id="bNote" value="${esc(b.n||'')}"></label><label class="f">日期<input type="date" id="bDay" value="${b.d||ds(locNow())}"></label>
-  <div class="btns"><button class="btn" data-a="billGo">好</button>${b.id?`<button class="btn" data-a="billDel" data-id="${b.id}">删除</button>`:''}</div>${CANCEL}`);if(!b.id)setTimeout(()=>$('#bAmt')?.focus(),50)}
+  <div class="btns bls"><button class="btn" data-a="billGo">好</button><button class="btn" data-a="billMore">再记一笔</button>${b.id?`<button class="btn" data-a="billDel" data-id="${b.id}">删除</button>`:''}</div>${CANCEL}`);if(!b.id)setTimeout(()=>$('#bAmt')?.focus(),50)}
 function billNote(n){const td=ds(locNow()),m=td.slice(0,7),L=S.bill.filter(b=>b.d.startsWith(m)),f=x=>+(Math.round(x*100)/100),so=L.filter(b=>b.k!=='in').reduce((s,b)=>s+b.amt,0),si=L.filter(b=>b.k==='in').reduce((s,b)=>s+b.amt,0),B=num(S.billB);
   const R=S.bill.filter(b=>b.d<=td&&dGap(b.d,td)<7).sort((a,b)=>a.d===b.d?b.at-a.at:a.d<b.d?1:-1).slice(0,5);if(!L.length&&!R.length)return'';
   const dl=d=>{const g=dGap(d,td);return g===0?'今天':g===1?'昨天':mdText(d)};
@@ -3075,11 +3075,13 @@ const A={
   planDel(el){$('#mpop')?.remove();S.todos=S.todos.filter(p=>p.id!==el.dataset.id);save();closeSheet();render(true)},
   billAdd(){billSheet({k:'out',d:ds(locNow())})},billEdit(el){const b=S.bill.find(x=>x.id===el.dataset.id);if(b)billSheet({...b})},
   billKind(el){billSheet({...billForm(),k:el.dataset.k,c:''})},billCat(el){document.querySelectorAll('#bCats button').forEach(b=>b.classList.toggle('on',b===el))},
-  billCats(){billPend=billPend||billForm();const k=billPend.k==='in'?'in':'out';sheet(`<h3>${k==='in'?'收入':'支出'}分类</h3>${billCs(k).map((x,i)=>`<div class="bc-r"><span>${esc(x)}</span><button class="btn" data-a="billCatDel" data-i="${i}">删除</button></div>`).join('')}<div class="inline" style="flex-wrap:nowrap"><input type="text" id="bcNew" aria-label="新分类"><button class="btn" data-a="billCatNew">加</button></div><button class="btn" data-a="billCatOk">好</button>`)},
+  billCats(){if($('#bAmt'))billPend=billForm();const k=billPend.k==='in'?'in':'out';sheet(`<h3>${k==='in'?'收入':'支出'}分类</h3>${billCs(k).map((x,i)=>`<div class="bc-r"><span>${esc(x)}</span><button class="btn" data-a="billCatDel" data-i="${i}">删除</button></div>`).join('')}<div class="inline" style="flex-wrap:nowrap"><input type="text" id="bcNew" aria-label="新分类"><button class="btn" data-a="billCatNew">加</button></div><button class="btn" data-a="billCatOk">好</button>`)},
   billCatNew(){const n=$('#bcNew').value.trim(),k=billPend.k==='in'?'in':'out',L=[...billCs(k)];if(!n||L.includes(n))return;L.push(n);S.billC={...S.billC,[k]:L};save();A.billCats()},
   billCatDel(el){const k=billPend.k==='in'?'in':'out',L=billCs(k).filter((_,i)=>i!==+el.dataset.i);if(!L.length)return;S.billC={...S.billC,[k]:L};save();A.billCats()},
   billCatOk(){const f=billPend;billPend=null;billSheet({...f,c:billCs(f.k==='in'?'in':'out').includes(f.c)?f.c:''})},
-  billGo(){const f=billForm();if(!(f.amt>0))return toast('没填金额');if(!f.c)f.c='其他';const o=f.id&&S.bill.find(x=>x.id===f.id);if(o)Object.assign(o,f);else S.bill.push({...f,id:uid(),at:Date.now()});save();closeSheet();if(!o)cur().at=f.d;render(true)},
+  // 记完这笔，接着开一张空的；日期留着，补前几天的不用每笔都改
+  billMore(el){A.billGo(el,1)},
+  billGo(el,more){const f=billForm();if(!(f.amt>0))return toast('没填金额');if(!f.c)f.c='其他';const o=f.id&&S.bill.find(x=>x.id===f.id);if(o)Object.assign(o,f);else S.bill.push({...f,id:uid(),at:Date.now()});save();if(more){billSheet({k:f.k,d:f.d});$('#bAmt').focus();toast('记好了')}else closeSheet();if(!o)cur().at=f.d;render(true)},
   billDel(el){S.bill=S.bill.filter(x=>x.id!==el.dataset.id);save();closeSheet();render(true)},
   billBud(){sheet(`<h3>每月预算</h3><label class="f">多少钱<input type="number" id="bBud" inputmode="decimal" min="0" value="${S.billB||''}"></label><button class="btn" data-a="billBudGo">好</button>${CANCEL}`)},
   billBudGo(){const n=+$('#bBud').value;if(n>0)S.billB=n;else delete S.billB;save();closeSheet();render(true)},
